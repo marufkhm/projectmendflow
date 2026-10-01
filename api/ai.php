@@ -1,11 +1,12 @@
 <?php
 /**
- * ai.php — AI-помощник для проектов (Groq API proxy)
+ * ai.php — AI-помощник для проектов (LLM через llm_lib.php, по умолчанию Groq)
  * POST { action: "chat"|"search", message, history?, context? }
  */
 error_reporting(0);
 ini_set('display_errors', 0);
 require_once 'db.php';
+require_once __DIR__ . '/llm_lib.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -38,78 +39,14 @@ try {
     echo json_encode(['error' => 'Ошибка AI: ' . $e->getMessage()]);
 }
 
-function groqApiKey(): string {
-    $key = env('GROQ_API_KEY', '');
-    if (!$key) {
+function aiLlmChat(array $messages, float $temperature = 0.4, int $maxTokens = 1200): string {
+    try {
+        return llmChat($messages, $temperature, $maxTokens);
+    } catch (LlmNotConfiguredException $e) {
         http_response_code(503);
-        echo json_encode(['error' => 'AI не настроен. Добавьте GROQ_API_KEY в .env']);
+        echo json_encode(['error' => $e->getMessage()]);
         exit;
     }
-    return $key;
-}
-
-function groqModel(): string {
-    return env('GROQ_MODEL', 'llama-3.3-70b-versatile');
-}
-
-function callGroq(array $messages, float $temperature = 0.4, int $maxTokens = 1200): string {
-    $payload = json_encode([
-        'model'       => groqModel(),
-        'messages'    => $messages,
-        'temperature' => $temperature,
-        'max_tokens'  => $maxTokens,
-    ], JSON_UNESCAPED_UNICODE);
-
-    if (function_exists('curl_init')) {
-        $ch = curl_init('https://api.groq.com/openai/v1/chat/completions');
-        curl_setopt_array($ch, [
-            CURLOPT_POST           => true,
-            CURLOPT_POSTFIELDS     => $payload,
-            CURLOPT_HTTPHEADER     => [
-                'Content-Type: application/json',
-                'Authorization: Bearer ' . groqApiKey(),
-            ],
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT        => 45,
-        ]);
-        $resp = curl_exec($ch);
-        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-        if ($resp === false || $code < 200 || $code >= 300) {
-            throw new RuntimeException('Groq API: HTTP ' . $code . ' ' . substr((string)$resp, 0, 200));
-        }
-        $data = json_decode($resp, true);
-    } else {
-        $ctx = stream_context_create([
-            'http' => [
-                'method'  => 'POST',
-                'header'  => "Content-Type: application/json\r\nAuthorization: Bearer " . groqApiKey() . "\r\n",
-                'content' => $payload,
-                'timeout' => 45,
-            ],
-        ]);
-        $resp = @file_get_contents('https://api.groq.com/openai/v1/chat/completions', false, $ctx);
-        if ($resp === false) throw new RuntimeException('Groq API недоступен');
-        $data = json_decode($resp, true);
-    }
-
-    return trim($data['choices'][0]['message']['content'] ?? '');
-}
-
-function parseJsonFromAi(string $text) {
-    $clean = preg_replace('/```json\s*|```/i', '', $text);
-    $clean = trim($clean);
-    $decoded = json_decode($clean, true);
-    if (json_last_error() === JSON_ERROR_NONE) return $decoded;
-    if (preg_match('/\[[\s\S]*\]/', $clean, $m)) {
-        $decoded = json_decode($m[0], true);
-        if (json_last_error() === JSON_ERROR_NONE) return $decoded;
-    }
-    if (preg_match('/\{[\s\S]*\}/', $clean, $m)) {
-        $decoded = json_decode($m[0], true);
-        if (json_last_error() === JSON_ERROR_NONE) return $decoded;
-    }
-    return null;
 }
 
 function handleAiSearch(array $input): void {
@@ -142,8 +79,8 @@ function handleAiSearch(array $input): void {
         . "Верни ТОЛЬКО JSON массив (max 5): [{\"id\":number,\"score\":1-100,\"reason\":\"фраза на русском\"}]. "
         . "Сортировка по score. Если ничего не подходит — [].";
 
-    $text    = callGroq([['role' => 'user', 'content' => $prompt]], 0.2, 600);
-    $matches = parseJsonFromAi($text);
+    $text    = aiLlmChat([['role' => 'user', 'content' => $prompt]], 0.2, 600);
+    $matches = llmParseJson($text);
     if (!is_array($matches)) $matches = [];
 
     echo json_encode(['matches' => $matches], JSON_UNESCAPED_UNICODE);
@@ -285,7 +222,7 @@ function handleAiChat(array $input, int $userId): void {
 
     $messages[] = ['role' => 'user', 'content' => $message];
 
-    $reply = callGroq($messages, 0.5, 1500);
+    $reply = aiLlmChat($messages, 0.5, 1500);
 
     [$reply, $projectDraft, $tasksDraft, $rolesDraft] = extractStructuredFromReply($reply);
 
