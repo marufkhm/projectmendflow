@@ -194,6 +194,16 @@ function growthContentSourceRegistry(): array
             'terms_note' => 'П. 5.3.8 правил запрещает автосбор. Источник выключен.',
         ]),
         $row([
+            'code' => 'mendflow_notes', 'name' => 'Конспекты Mendflow',
+            'homepage_url' => 'https://mendflow.us/',
+            'fetch_kind' => 'manual', 'fetch_url' => 'https://mendflow.us/',
+            'schedule' => 'manual', 'license_code' => 'CC-BY-SA-4.0',
+            'license_url' => 'https://creativecommons.org/licenses/by-sa/4.0/',
+            'usage_mode' => 'verbatim', 'share_alike' => 1,
+            'attribution_template' => 'Конспект Mendflow, «{title}». Лицензия CC BY-SA 4.0.',
+            'terms_note' => 'Короткий учебный текст команды. Цитаты для ворот берутся из этого конспекта.',
+        ]),
+        $row([
             'code' => 'cdto_wiki', 'name' => 'cdto.wiki',
             'homepage_url' => 'https://cdto.wiki/',
             'fetch_kind' => 'api', 'fetch_url' => 'https://cdto.wiki/api.php',

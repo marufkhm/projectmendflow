@@ -16,6 +16,8 @@
 require_once __DIR__ . '/growth_quality_lib.php';
 require_once __DIR__ . '/growth_sources_lib.php';
 require_once __DIR__ . '/growth_block1_lib.php';
+require_once __DIR__ . '/growth_study_lib.php';
+require_once __DIR__ . '/growth_blocks_2_6.php';
 require_once __DIR__ . '/growth_schema_lib.php';
 require_once __DIR__ . '/growth_seed_lib.php';
 require_once __DIR__ . '/llm_lib.php';
@@ -207,19 +209,20 @@ function growthContentWriteEntity(PDO $pdo, array $candidate, int $candidateId, 
         $roleSt = $pdo->prepare('SELECT role_id FROM pd_skills WHERE id = ?');
         $roleSt->execute([$topic['skill_id']]);
         $roleId = $roleSt->fetchColumn();
+        $layer = in_array(($payload['layer'] ?? 'pro'), ['pro', 'soft', 'meta'], true) ? $payload['layer'] : 'pro';
         $skillId = growthSeedUpsert(
             $pdo,
-            'INSERT INTO pd_skills (role_id, parent_id, code, layer, importance, name_ru) VALUES (?, ?, ?, \'pro\', 0.75, ?)',
-            [$roleId !== false ? (int)$roleId : null, $topic['skill_id'], $payload['code'], $payload['name']]
+            'INSERT INTO pd_skills (role_id, parent_id, code, layer, importance, name_ru) VALUES (?, ?, ?, ?, 0.75, ?)',
+            [$roleId !== false ? (int)$roleId : null, $topic['skill_id'], $payload['code'], $layer, $payload['name']]
         );
         $conceptId = growthSeedUpsert(
             $pdo,
             'INSERT INTO pd_concepts
                 (topic_id, skill_id, ord, problem, concept, example, typical_mistake, status,
                  source_doc_id, candidate_id, source_url, license_code, derivation, attribution_text)
-             VALUES (?, ?, 1, ?, ?, ?, ?, \'probation\', ?, ?, ?, ?, ?, ?)',
+             VALUES (?, ?, ?, ?, ?, ?, ?, \'probation\', ?, ?, ?, ?, ?, ?)',
             [
-                $topic['topic_id'], $skillId, $payload['problem'], $payload['concept'],
+                $topic['topic_id'], $skillId, (int)($payload['ord'] ?? 1), $payload['problem'], $payload['concept'],
                 $payload['example'], $payload['typical_mistake'], ...$attr,
             ]
         );
@@ -346,13 +349,36 @@ function growthContentPublishCandidate(
  * @param list<array<string,mixed>> $candidates
  * @return array{published:int,rejected:int,skipped:int,items:list<array>}
  */
-function growthContentPublishMany(PDO $pdo, array $candidates, array $docIds, string $provider, string $model): array
+function growthContentPrepareCandidate(array $candidate, array $sources): array
 {
-    $sources = growthBlock1Sources();
+    if (!empty($candidate['source_url']) && !empty($candidate['attribution_text'])) {
+        $candidate['url_ok'] = $candidate['url_ok'] ?? true;
+        $candidate['usage_mode'] = $candidate['usage_mode'] ?? 'verbatim';
+        $candidate['prompt_version'] = $candidate['prompt_version'] ?? GROWTH_CONTENT_PROMPT_VERSION;
+        return $candidate;
+    }
+    return growthBlock1Prepare($candidate, $sources);
+}
+
+/** @return array<string,int> */
+function growthContentStoreDocs(PDO $pdo, array $sources): array
+{
+    $ids = [];
+    foreach ($sources as $key => $doc) {
+        $code = (string)($doc['registry'] ?? 'wikipedia');
+        $mode = (string)($doc['usage_mode'] ?? 'verbatim');
+        $ids[$key] = growthContentUpsertDoc($pdo, growthContentSourceId($pdo, $code), $doc, $mode);
+    }
+    return $ids;
+}
+
+function growthContentPublishMany(PDO $pdo, array $candidates, array $docIds, string $provider, string $model, ?array $sources = null): array
+{
+    $sources ??= growthBlock1Sources();
     $existing = [];
     $out = ['published' => 0, 'rejected' => 0, 'skipped' => 0, 'items' => []];
     foreach ($candidates as $candidate) {
-        $prepared = growthBlock1Prepare($candidate, $sources);
+        $prepared = growthContentPrepareCandidate($candidate, $sources);
         $key = (string)$prepared['source_key'];
         $doc = $sources[$key];
         $docId = $docIds[$key] ?? null;
@@ -466,25 +492,142 @@ function growthContentRunBlock1(PDO $pdo, array $opts = []): array
     ];
 }
 
+/**
+ * @param array{sources:array,candidates:list<array>} $pack
+ * @return array{docs:int,published:int,rejected:int,skipped:int,items:list<array>,llm:array}
+ */
+function growthContentRunPack(PDO $pdo, array $pack, array $opts = []): array
+{
+    ensureGrowthSchema($pdo);
+    ensureGrowthSeed($pdo);
+    growthContentSeedSources($pdo);
+    $docIds = growthContentStoreDocs($pdo, $pack['sources']);
+    $published = growthContentPublishMany($pdo, $pack['candidates'], $docIds, 'fixture', 'deterministic', $pack['sources']);
+    $llm = $opts['llm'] ?? ['ok' => false, 'note' => 'запуск без модели'];
+    return [
+        'docs' => count($docIds),
+        'published' => $published['published'],
+        'rejected' => $published['rejected'],
+        'skipped' => $published['skipped'],
+        'items' => $published['items'],
+        'llm' => $llm,
+    ];
+}
+
+/**
+ * Одна попытка Groq на конспекте интервью. Если цитаты не проходят G1, фикстура уже в базе.
+ *
+ * @return array{ok:bool,note:string}
+ */
+function growthContentLlmSampleBlocks26(PDO $pdo, array $docIds): array
+{
+    if (!llmIsConfigured()) {
+        return ['ok' => false, 'note' => llmNotConfiguredMessage()];
+    }
+    $pack = growthBlocks26Pack();
+    $key = 'note_pm.b02.interviews';
+    $doc = $pack['sources'][$key];
+    $messages = growthContentPromptMessages('Проблемное интервью', $doc['title'], $doc['text']);
+    try {
+        $raw = llmChat($messages, 0.2, 1200, [
+            'json_mode' => true,
+            'purpose' => 'generate',
+            'cache_key' => llmCacheKey('generate-blocks26', $doc['text']),
+        ]);
+    } catch (LlmNotConfiguredException $e) {
+        return ['ok' => false, 'note' => $e->getMessage()];
+    } catch (LlmQuotaException $e) {
+        return ['ok' => false, 'note' => 'Квота бесплатного ИИ исчерпана, блоки собраны фикстурой'];
+    } catch (Throwable $e) {
+        return ['ok' => false, 'note' => $e->getMessage()];
+    }
+    $parsed = llmParseJson($raw);
+    if (!is_array($parsed) || empty($parsed['concept']) || !is_array($parsed['concept'])) {
+        return ['ok' => false, 'note' => 'Модель не вернула карточку, блоки остаются на фикстуре'];
+    }
+    $c = $parsed['concept'];
+    $candidate = [
+        'target' => 'concept',
+        'topic_code' => 'pm.b02.interviews',
+        'source_key' => $key,
+        'source_url' => $doc['url'],
+        'license_code' => 'CC-BY-SA-4.0',
+        'usage_mode' => 'verbatim',
+        'derivation' => 'summary',
+        'attribution_text' => growthStudyAttribution($doc['title'], $doc['url']),
+        'url_ok' => true,
+        'payload' => [
+            'code' => 'pm.b02.interviews.llm',
+            'name' => (string)($c['name'] ?? 'Карточка модели'),
+            'problem' => (string)($c['problem'] ?? ''),
+            'concept' => (string)($c['concept'] ?? ''),
+            'example' => (string)($c['example'] ?? ''),
+            'typical_mistake' => (string)($c['typical_mistake'] ?? ''),
+            'ord' => 2,
+            'layer' => 'pro',
+        ],
+        'evidence' => is_array($c['evidence'] ?? null) ? $c['evidence'] : (is_array($parsed['evidence'] ?? null) ? $parsed['evidence'] : []),
+        'critic' => is_array($parsed['critic'] ?? null) ? $parsed['critic'] : null,
+        'cross' => is_array($parsed['cross'] ?? null) ? $parsed['cross'] : null,
+    ];
+    $provider = llmPrimaryProvider();
+    $result = growthContentPublishMany($pdo, [$candidate], $docIds, $provider, llmProviderModel($provider), $pack['sources']);
+    $row = $result['items'][0] ?? ['status' => 'rejected', 'reason' => 'пусто'];
+    return [
+        'ok' => ($row['status'] ?? '') === 'published',
+        'note' => ($row['status'] ?? '') === 'published'
+            ? 'Модель добавила карточку, ворота пройдены'
+            : 'Ответ модели не прошёл ворота, фикстура на месте: ' . ($row['reason'] ?? ''),
+    ];
+}
+
+function growthContentRunBlocks26(PDO $pdo, array $opts = []): array
+{
+    $pack = growthBlocks26Pack();
+    $mode = (string)($opts['mode'] ?? 'fixture');
+    $result = growthContentRunPack($pdo, $pack, ['llm' => ['ok' => false, 'note' => 'запуск без модели']]);
+    if ($mode !== 'fixture') {
+        $docIds = [];
+        foreach ($pack['sources'] as $key => $doc) {
+            $sel = $pdo->prepare('SELECT id FROM pd_source_docs WHERE canonical_url = ?');
+            $sel->execute([$doc['url']]);
+            $id = $sel->fetchColumn();
+            if ($id) {
+                $docIds[$key] = (int)$id;
+            }
+        }
+        $result['llm'] = growthContentLlmSampleBlocks26($pdo, $docIds);
+    }
+    return $result;
+}
+
 function growthContentCli(array $argv): void
 {
     global $pdo;
     require_once __DIR__ . '/db.php';
     $mode = 'auto';
+    $command = 'block1';
     foreach (array_slice($argv, 1) as $arg) {
         if ($arg === '--fixture') {
             $mode = 'fixture';
         } elseif ($arg === '--llm' || $arg === '--auto') {
-            $mode = $arg === '--llm' ? 'auto' : 'auto';
-        } elseif ($arg !== 'block1') {
+            $mode = 'auto';
+        } elseif ($arg === 'block1' || $arg === 'blocks2-6') {
+            $command = $arg;
+        } else {
             fwrite(STDERR, "Неизвестный аргумент {$arg}\n");
             exit(2);
         }
     }
-    $result = growthContentRunBlock1($pdo, ['mode' => $mode]);
+    if ($command === 'blocks2-6') {
+        $result = growthContentRunBlocks26($pdo, ['mode' => $mode]);
+        $label = 'блоков 2–6';
+    } else {
+        $result = growthContentRunBlock1($pdo, ['mode' => $mode]);
+        $label = 'блока 1';
+    }
     $llm = $result['llm'];
-    echo "Источников в реестре: {$result['sources']}\n";
-    echo "Документов блока 1: {$result['docs']}\n";
+    echo 'Документов ' . $label . ': ' . $result['docs'] . "\n";
     echo "Опубликовано: {$result['published']}, отклонено: {$result['rejected']}, уже было: {$result['skipped']}\n";
     echo 'ИИ: ' . $llm['note'] . "\n";
     foreach ($result['items'] as $item) {

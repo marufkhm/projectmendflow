@@ -14,6 +14,7 @@ require_once __DIR__ . '/../api/growth_sources_lib.php';
 require_once __DIR__ . '/../api/growth_block1_lib.php';
 require_once __DIR__ . '/../api/growth_schema_lib.php';
 require_once __DIR__ . '/../api/growth_content.php';
+require_once __DIR__ . '/../api/growth_blocks_2_6.php';
 require_once __DIR__ . '/../api/growth_reports_lib.php';
 
 $passed = 0;
@@ -278,6 +279,38 @@ check('кейс содержит ссылку и «что пошло не так
 $noQuote = goodQuiz();
 $noQuote['evidence'] = [];
 check('кандидат без цитаты не проходит', !growthQualityEvaluate($noQuote, $sourceText)['passed']);
+
+echo "Фикстура блоков 2–6\n";
+$pack26 = growthBlocks26Pack();
+$existing26 = [];
+$pass26 = 0;
+$topics26 = [];
+foreach ($pack26['candidates'] as $candidate) {
+    $topics26[$candidate['topic_code']] = true;
+    $doc = $pack26['sources'][$candidate['source_key']]['text'];
+    $eval = growthQualityEvaluate($candidate, $doc, $existing26);
+    if ($eval['passed']) {
+        $pass26++;
+        $existing26[] = [
+            'hash' => growthContentHash(growthPayloadStrings($candidate['payload'])),
+            'simhash' => growthSimhash(growthPayloadStrings($candidate['payload'])),
+        ];
+    } else {
+        echo '    ' . growthQualityFailedReason($eval) . ' — ' . $candidate['topic_code'] . "\n";
+    }
+}
+check('блоки 2–6: все кандидаты проходят G1–G7', $pass26 === count($pack26['candidates']), $pass26 . '/' . count($pack26['candidates']));
+check('блоки 2–6 закрывают 25 тем', count($topics26) === 25, (string)count($topics26));
+$interviewItems = 0;
+foreach ($pack26['candidates'] as $candidate) {
+    if ($candidate['topic_code'] === 'pm.b02.interviews' && $candidate['target'] === 'item') {
+        $interviewItems++;
+    }
+}
+check('у интервью хватает вопросов на мини-тест', $interviewItems >= 6, (string)$interviewItems);
+require_once __DIR__ . '/../api/growth_quota_lib.php';
+$quotaText = growthQuotaReportText(['day' => '2026-10-01', 'rows' => [], 'calls' => 3, 'from_cache' => 2]);
+check('отчёт квот называет день и кэш', str_contains($quotaText, '2026-10-01') && str_contains($quotaText, 'из кэша: 2'));
 
 if (getenv('GROWTH_SMOKE_DB') === '1') {
     echo "База\n";
