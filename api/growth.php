@@ -15,6 +15,7 @@ require_once __DIR__ . '/llm_lib.php';
 require_once __DIR__ . '/growth_engine.php';
 require_once __DIR__ . '/growth_schema_lib.php';
 require_once __DIR__ . '/growth_seed_lib.php';
+require_once __DIR__ . '/growth_reports_lib.php';
 
 const GROWTH_SESSION_MINUTES = 25;
 const GROWTH_DEFAULT_HOURS_PER_WEEK = 3;
@@ -84,12 +85,13 @@ function grBuildMap(PDO $pdo, int $roleId, int $userId): array
 
     $st = $pdo->prepare(
         "SELECT c.id, c.topic_id, c.skill_id, c.ord, c.problem, c.concept, c.example, c.typical_mistake,
+                c.status, c.attribution_text, c.source_url,
                 s.code, s.name_ru
          FROM pd_concepts c
          JOIN pd_skills s ON s.id = c.skill_id
          JOIN pd_topics t ON t.id = c.topic_id
          JOIN pd_blocks b ON b.id = t.block_id
-         WHERE b.role_id = ?
+         WHERE b.role_id = ? AND c.status IN ('probation','live')
          ORDER BY c.topic_id, c.ord, c.id"
     );
     $st->execute([$roleId]);
@@ -112,7 +114,7 @@ function grBuildMap(PDO $pdo, int $roleId, int $userId): array
     $st = $pdo->prepare(
         "SELECT i.skill_id, COUNT(*) AS n, SUM(i.difficulty_elo) AS sum_d
          FROM pd_items i JOIN pd_skills s ON s.id = i.skill_id
-         WHERE s.role_id = ? AND i.status = 'live'
+         WHERE s.role_id = ? AND i.status IN ('probation','live')
          GROUP BY i.skill_id"
     );
     $st->execute([$roleId]);
@@ -159,6 +161,9 @@ function grBuildMap(PDO $pdo, int $roleId, int $userId): array
                 'concept'         => $c['concept'],
                 'example'         => $c['example'],
                 'typical_mistake' => $c['typical_mistake'],
+                'content_status'  => $c['status'],
+                'attribution'     => $c['attribution_text'],
+                'source_url'      => $c['source_url'],
             ];
         }
         $tm = $mastery[(int)$t['skill_id']] ?? null;
@@ -186,6 +191,32 @@ function grBuildMap(PDO $pdo, int $roleId, int $userId): array
             $topics[$to]['_similar'][] = $from;
             $topics[$from]['_similar'][] = $to;
         }
+    }
+
+    $caseSt = $pdo->prepare(
+        "SELECT c.id, c.topic_id, c.context, c.problem, c.what_went_wrong, c.source_url,
+                c.status, c.attribution_text
+         FROM pd_cases c
+         JOIN pd_topics t ON t.id = c.topic_id
+         JOIN pd_blocks b ON b.id = t.block_id
+         WHERE b.role_id = ? AND c.status IN ('probation','live')
+         ORDER BY c.id"
+    );
+    $caseSt->execute([$roleId]);
+    $casesByTopic = [];
+    foreach ($caseSt->fetchAll() as $c) {
+        $casesByTopic[(int)$c['topic_id']][] = [
+            'id' => (int)$c['id'],
+            'context' => $c['context'],
+            'problem' => $c['problem'],
+            'what_went_wrong' => $c['what_went_wrong'],
+            'source_url' => $c['source_url'],
+            'content_status' => $c['status'],
+            'attribution' => $c['attribution_text'],
+        ];
+    }
+    foreach ($topics as $i => $t) {
+        $topics[$i]['_cases'] = $casesByTopic[(int)$t['id']] ?? [];
     }
 
     $stats = ['topics' => 0, 'concepts' => 0, 'mastered' => 0, 'available' => 0, 'later' => 0];
@@ -252,6 +283,7 @@ function grDueReviews(PDO $pdo, int $userId, int $roleId, string $until, int $li
          JOIN pd_items i ON i.id = rc.item_id
          JOIN pd_skills s ON s.id = i.skill_id
          WHERE rc.user_id = ? AND s.role_id = ? AND rc.due_at < ?
+           AND i.status IN ('probation','live')
          ORDER BY rc.confident_error DESC, rc.due_at ASC
          LIMIT " . max(1, $limit)
     );
@@ -332,11 +364,14 @@ function grRoleOut(array $role, ?array $goal): array
     ];
 }
 
-try {
-    if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
-        grJson(['error' => 'Метод не разрешён'], 405);
-    }
+function grReadJson(): array
+{
+    $raw = file_get_contents('php://input') ?: '';
+    $data = json_decode($raw, true);
+    return is_array($data) ? $data : [];
+}
 
+try {
     $userId = verifyToken();
     if (!checkRateLimit('growth_' . $userId, 300, 600)) {
         grJson(['error' => 'Слишком много запросов. Попробуйте через несколько минут.'], 429);
@@ -345,6 +380,30 @@ try {
     ensureGrowthSchema($pdo);
     ensureGrowthSeed($pdo);
 
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $data = grReadJson();
+        $action = trim((string)($data['action'] ?? ''));
+        if ($action !== 'report') {
+            grJson(['error' => 'Неизвестный action'], 400);
+        }
+        if (!checkRateLimit('growth_report_' . $userId, 30, 600)) {
+            grJson(['error' => 'Слишком много жалоб. Попробуйте позже.'], 429);
+        }
+        if (($data['kind'] ?? 'report') === 'flag') {
+            grJson(['error' => 'Флаг ставится из кабинета преподавателя'], 403);
+        }
+        try {
+            $result = growthSubmitReport($pdo, $userId, $data, false);
+        } catch (InvalidArgumentException $e) {
+            grJson(['error' => $e->getMessage()], 400);
+        }
+        grJson(['ok' => true] + $result, $result['already'] ? 200 : 201);
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+        grJson(['error' => 'Метод не разрешён'], 405);
+    }
+
     $action = trim((string)($_GET['action'] ?? 'map'));
     [$role, $goal] = grResolveRole($pdo, $userId);
 
@@ -352,7 +411,10 @@ try {
         $map = grBuildMap($pdo, $role['id'], $userId);
         $topicsByBlock = [];
         foreach ($map['topics'] as $i => $t) {
-            $topicsByBlock[(int)$t['block_id']][] = grTopicSummary($map['topics'], $i) + ['concepts' => $t['_concepts']];
+            $topicsByBlock[(int)$t['block_id']][] = grTopicSummary($map['topics'], $i) + [
+                'concepts' => $t['_concepts'],
+                'cases' => $t['_cases'] ?? [],
+            ];
         }
         grJson(grRoleOut($role, $goal) + [
             'blocks' => array_map(fn($b) => [
