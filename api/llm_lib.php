@@ -24,7 +24,7 @@ const LLM_PROVIDERS = [
         // llama-3.3-70b-versatile снята с Groq (авг. 2026); переопределите GROQ_MODEL в .env
         'model'    => 'openai/gpt-oss-120b',
         'fallback_model_env' => 'GROQ_FALLBACK_MODEL',
-        'fallback_model' => 'qwen/qwen3.6-27b',
+        'fallback_model' => 'qwen/qwen3.8-27b',
         'json_mode' => true,
     ],
     'gemini' => [
@@ -244,7 +244,6 @@ function llmHttpPost(string $url, string $apiKey, string $payload, int $timeout 
         ]);
         $resp = curl_exec($ch);
         $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
         return [$resp === false ? 0 : $code, $resp === false ? null : json_decode($resp, true), (string)$resp];
     }
 
@@ -305,7 +304,8 @@ function llmChat(array $messages, float $temperature = 0.4, int $maxTokens = 120
         if (llmProviderKey($provider) === '') {
             continue;
         }
-        foreach ([false, true] as $useFallback) {
+        $slots = !empty($opts['fallback_only']) ? [true] : [false, true];
+        foreach ($slots as $useFallback) {
             if ($useFallback && empty(LLM_PROVIDERS[$provider]['fallback_model_env'])) {
                 continue;
             }
