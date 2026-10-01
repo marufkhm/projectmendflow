@@ -10,6 +10,15 @@
     available: { label: 'Доступно', cls: 'is-available' },
     later: { label: 'Позже', cls: 'is-later' },
   };
+  const GR_STEP_LABEL = {
+    entry: 'Вход',
+    lesson: 'Урок',
+    test: 'Тест',
+    cases: 'Кейс',
+    sim: 'Симулятор',
+    review: 'Повтор',
+    done: 'Итог',
+  };
   const GR_ENTRY = {
     novice: 'Начнём с короткого объяснения и разобранного примера',
     base: 'Начнём с задачи «попробуйте сами», объяснение — после',
@@ -133,6 +142,11 @@
     </form>`;
   }
 
+  function grStepBar(steps) {
+    const rows = steps && steps.length ? steps : Object.keys(GR_STEP_LABEL).map((id) => ({ id, state: id === 'entry' ? 'current' : 'todo' }));
+    return `<ol class="gr-steps">${rows.map((s) => `<li class="gr-step-pip is-${esc(s.state)}">${esc(GR_STEP_LABEL[s.id] || s.id)}</li>`).join('')}</ol>`;
+  }
+
   function grTopicHtml(t) {
     const st = GR_STATUS[t.status] || GR_STATUS.available;
     const open = grState.openTopics.has(t.id);
@@ -148,6 +162,7 @@
           <span class="gr-concept-name">${esc(c.name)}</span>
           ${grLevelBar(c.p, c.touched, true)}
         </summary>
+        ${c.why ? `<p class="gr-why">${esc(c.why)}</p>` : ''}
         <dl class="gr-concept-card">
           ${GR_CARD_PARTS.filter(([k]) => c[k]).map(([k, label]) => `<dt>${esc(label)}</dt><dd>${esc(c[k])}</dd>`).join('')}
         </dl>
@@ -176,6 +191,7 @@
           ${grLevelBar(t.level, t.touched)}
           <span class="gr-topic-count">${grPlural((t.concepts || []).length, ['понятие', 'понятия', 'понятий'])} · ${t.n_items ? grPlural(t.n_items, ['задание', 'задания', 'заданий']) : 'задания готовятся'}</span>
         </button>
+        ${grStepBar(t.steps)}
         ${prereqNote}
         <div class="gr-topic-body" id="grTopicBody${t.id}">
           ${similar}

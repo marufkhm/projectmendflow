@@ -131,6 +131,30 @@ function grBuildMap(PDO $pdo, int $roleId, int $userId): array
     $st->execute([$roleId]);
     $edges = $st->fetchAll();
 
+    $attemptSt = $pdo->prepare(
+        "SELECT i.concept_id,
+                SUM(CASE WHEN a.score >= 0.999 THEN 1 ELSE 0 END) AS correct_n,
+                COUNT(*) AS total_n,
+                SUM(CASE WHEN a.score < 0.999 AND a.confidence = 3 THEN 1 ELSE 0 END) AS confident_n
+         FROM pd_attempts a
+         JOIN pd_items i ON i.id = a.item_id
+         WHERE a.user_id = ? AND a.weight > 0 AND i.concept_id IS NOT NULL
+         GROUP BY i.concept_id"
+    );
+    $attemptSt->execute([$userId]);
+    $attemptsByConcept = [];
+    foreach ($attemptSt->fetchAll() as $row) {
+        $attemptsByConcept[(int)$row['concept_id']] = $row;
+    }
+    $progressSt = $pdo->prepare(
+        'SELECT topic_id, entry_mode, step, test_fails, status, probe_score FROM pd_topic_progress WHERE user_id = ?'
+    );
+    $progressSt->execute([$userId]);
+    $progressByTopic = [];
+    foreach ($progressSt->fetchAll() as $row) {
+        $progressByTopic[(int)$row['topic_id']] = $row;
+    }
+
     $p0 = GROWTH_BKT_DEFAULTS['p0'];
     $topicBySkill = [];
     foreach ($topics as $i => $t) {
@@ -148,12 +172,24 @@ function grBuildMap(PDO $pdo, int $roleId, int $userId): array
             $ps[$c['code']] = $p;
             $nItems += $items[(int)$c['skill_id']]['n'] ?? 0;
             $sumD += $items[(int)$c['skill_id']]['sum_d'] ?? 0.0;
+            $att = $attemptsByConcept[(int)$c['id']] ?? null;
+            $days = null;
+            if ($m && !empty($m['last_seen'])) {
+                $days = (int)floor((time() - strtotime((string)$m['last_seen'])) / 86400);
+            }
             $concepts[] = [
                 'id'              => (int)$c['id'],
                 'skill_id'        => (int)$c['skill_id'],
                 'code'            => $c['code'],
                 'name'            => $c['name_ru'],
                 'p'               => grRound($p),
+                'why'             => growthExplainLevel(
+                    $p,
+                    $att ? (int)$att['correct_n'] : 0,
+                    $att ? (int)$att['total_n'] : 0,
+                    $att ? (int)$att['confident_n'] : 0,
+                    $days
+                ),
                 'touched'         => $m !== null && (int)$m['n_attempts'] > 0,
                 'n_attempts'      => $m ? (int)$m['n_attempts'] : 0,
                 'hint_stage'      => growthHintStage($p),
@@ -225,6 +261,7 @@ function grBuildMap(PDO $pdo, int $roleId, int $userId): array
         $mastered = ($t['_mastery']['status'] ?? '') === 'mastered';
         $topics[$i]['_status'] = growthSkillStatus($t['_level'], $prereqLevels, $mastered);
         $topics[$i]['_weak_prereq'] = $topics[$i]['_status'] === 'later';
+        $topics[$i]['_progress'] = $progressByTopic[(int)$t['id']] ?? null;
         $stats['topics']++;
         $stats['concepts'] += count($t['_concepts']);
         $stats[$topics[$i]['_status']]++;
@@ -255,6 +292,16 @@ function grTopicSummary(array $topics, int $i): array
         ],
         'prereqs'    => array_map($ref, $t['_prereqs']),
         'similar'    => array_map($ref, array_values(array_unique($t['_similar']))),
+        'steps'      => growthTopicStepBar(
+            (string)($t['_progress']['step'] ?? 'entry'),
+            ($t['_progress']['status'] ?? '') === 'mastered' || $t['_status'] === 'mastered'
+        ),
+        'progress'   => $t['_progress'] ? [
+            'entry_mode' => $t['_progress']['entry_mode'],
+            'step' => $t['_progress']['step'],
+            'test_fails' => (int)$t['_progress']['test_fails'],
+            'status' => $t['_progress']['status'],
+        ] : ['entry_mode' => 'novice', 'step' => 'entry', 'test_fails' => 0, 'status' => 'active'],
     ];
 }
 
