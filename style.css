@@ -22138,6 +22138,22 @@ button.art-tag-chip:hover {
 }
 .gr-concept-card dt { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
 .gr-concept-card dd { margin: 0; color: var(--ink); line-height: 1.5; }
+.gr-attr { margin: 0 14px 10px; font-size: 12px; color: var(--ink-muted); line-height: 1.45; }
+.gr-case {
+  margin-top: 10px; padding: 12px 14px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface);
+}
+.gr-case-title { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+.gr-case p { margin: 0 0 8px; color: var(--ink); line-height: 1.5; }
+.gr-case .gr-attr { margin: 0 0 8px; }
+.gr-report {
+  display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap;
+  margin: 0 14px 12px; padding-top: 8px; border-top: 1px solid var(--border);
+}
+.gr-case .gr-report { margin: 0; }
+.gr-report-label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink-soft); }
+.gr-report select { min-height: 36px; font: inherit; color: var(--ink); background: var(--surface); }
+.gr-report-note { flex-basis: 100%; margin: 0; font-size: 12px; color: var(--ink-soft); }
 
 .gr-today { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .gr-card {

@@ -23,6 +23,15 @@
   const GR_TABS = [
     { key: 'today', label: 'Сегодня' },
     { key: 'map', label: 'Карта навыков' },
+    { key: 'quality', label: 'Качество' },
+  ];
+  const GR_REPORT_REASONS = [
+    ['fact_error', 'Ошибка в факте'],
+    ['wrong_key', 'Неверный ответ'],
+    ['unclear', 'Непонятно'],
+    ['broken_link', 'Битая ссылка'],
+    ['offensive', 'Некорректно'],
+    ['other', 'Другое'],
   ];
 
   const grState = {
@@ -113,6 +122,17 @@
     </div>`;
   }
 
+  function grReportForm(entity, id) {
+    if (!id) return '';
+    return `<form class="gr-report" data-gr-report data-entity="${esc(entity)}" data-id="${+id}">
+      <label class="gr-report-label">Сообщить об ошибке
+        <select name="reason">${GR_REPORT_REASONS.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select>
+      </label>
+      <button type="submit" class="ghost-button">Отправить</button>
+      <p class="gr-report-note" hidden></p>
+    </form>`;
+  }
+
   function grTopicHtml(t) {
     const st = GR_STATUS[t.status] || GR_STATUS.available;
     const open = grState.openTopics.has(t.id);
@@ -131,7 +151,19 @@
         <dl class="gr-concept-card">
           ${GR_CARD_PARTS.filter(([k]) => c[k]).map(([k, label]) => `<dt>${esc(label)}</dt><dd>${esc(c[k])}</dd>`).join('')}
         </dl>
+        ${c.attribution ? `<p class="gr-attr">${esc(c.attribution)}</p>` : ''}
+        ${c.content_status === 'probation' ? '<p class="gr-attr">Материал на испытательном сроке: ответ идёт в уровень с половинным весом.</p>' : ''}
+        ${grReportForm('concept', c.id)}
       </details>`).join('');
+    const cases = (t.cases || []).map((c) => `
+      <article class="gr-case">
+        <h3 class="gr-case-title">Кейс</h3>
+        <p>${esc(c.context)}</p>
+        <p><strong>Что пошло не так.</strong> ${esc(c.what_went_wrong)}</p>
+        <p><a href="${esc(c.source_url)}" target="_blank" rel="noopener noreferrer">Источник</a></p>
+        ${c.attribution ? `<p class="gr-attr">${esc(c.attribution)}</p>` : ''}
+        ${grReportForm('case', c.id)}
+      </article>`).join('');
 
     return `
       <article class="gr-topic ${st.cls}${open ? ' is-open' : ''}" data-gr-topic="${t.id}" id="grTopic${t.id}">
@@ -148,6 +180,7 @@
         <div class="gr-topic-body" id="grTopicBody${t.id}">
           ${similar}
           <div class="gr-concepts">${concepts || '<p class="gr-topic-meta">Понятия темы ещё не добавлены.</p>'}</div>
+          ${cases}
         </div>
       </article>`;
   }
@@ -160,6 +193,34 @@
       ['Освоено', stats.mastered],
     ];
     return `<div class="gr-stats">${items.map(([l, n]) => `<div class="gr-stat"><strong>${+n || 0}</strong><span>${esc(l)}</span></div>`).join('')}</div>`;
+  }
+
+  function grRenderQuality(d) {
+    const body = grBody();
+    if (!body) return;
+    const candidates = d.candidates || {};
+    const total = Object.values(candidates).reduce((s, n) => s + (+n || 0), 0);
+    const gates = (d.gates || []).map((g) => `<li>${esc(g.gate)}: ${g.passed ? 'прошли' : 'отклонены'} — ${+g.n}</li>`).join('');
+    const rejected = (d.rejected || []).map((r) => `<li>${esc(r.target)} · ${esc(r.gate || '')} · ${esc(r.reason || '')}</li>`).join('');
+    const content = d.content || {};
+    const line = (table, label) => {
+      const rows = content[table] || {};
+      const bits = Object.entries(rows).map(([st, n]) => `${esc(st)} ${+n}`);
+      return `<p>${esc(label)}: ${bits.length ? bits.join(', ') : 'пока пусто'}</p>`;
+    };
+    body.innerHTML = `
+      <section class="gr-card">
+        <h2 class="gr-card-title">Ворота качества</h2>
+        <p class="gr-card-text">Кандидатов: ${total}. Публикация идёт без ручной очереди, новое задание получает статус probation.</p>
+        ${gates ? `<ul class="gr-list">${gates}</ul>` : '<p class="gr-card-text">Прогонов ещё не было.</p>'}
+        ${line('pd_concepts', 'Понятия')}
+        ${line('pd_items', 'Задания')}
+        ${line('pd_cases', 'Кейсы')}
+      </section>
+      <section class="gr-card">
+        <h2 class="gr-card-title">Почему отклонены</h2>
+        ${rejected ? `<ul class="gr-list">${rejected}</ul>` : '<p class="gr-card-text">Отклонённых кандидатов нет.</p>'}
+      </section>`;
   }
 
   function grRenderMap(d) {
@@ -268,13 +329,20 @@
       return;
     }
     const reqId = ++grState.requestId;
-    body.innerHTML = grLoadingHtml(grState.tab === 'map' ? 'Загружаем карту навыков…' : 'Собираем план на сегодня…');
+    const loading = grState.tab === 'map'
+      ? 'Загружаем карту навыков…'
+      : (grState.tab === 'quality' ? 'Загружаем ворота качества…' : 'Собираем план на сегодня…');
+    body.innerHTML = grLoadingHtml(loading);
     try {
       if (grState.tab === 'map') {
         const d = await window.api('/growth.php?action=map');
         if (reqId !== grState.requestId) return;
         grState.map = d;
         grRenderMap(d);
+      } else if (grState.tab === 'quality') {
+        const d = await window.api('/growth_admin.php?action=quality');
+        if (reqId !== grState.requestId) return;
+        grRenderQuality(d);
       } else {
         const [today, plan] = await Promise.all([
           window.api('/growth.php?action=today'),
@@ -285,6 +353,14 @@
       }
     } catch (err) {
       if (reqId !== grState.requestId) return;
+      if (grState.tab === 'quality' && err && (err.status === 403 || err.status === 401)) {
+        body.innerHTML = grMessageHtml(
+          err.status === 401 ? 'Войдите в аккаунт' : 'Панель только для преподавателя',
+          err.status === 403 ? 'Смотреть ворота и ставить флаг могут преподаватель и администратор.' : 'Карта и жалобы сохраняются в вашем профиле.',
+          false
+        );
+        return;
+      }
       body.innerHTML = grErrorHtml(err);
     }
   }
@@ -317,6 +393,12 @@
       grOpenTopic(+openBtn.dataset.grOpenTopic);
       return;
     }
+    const report = e.target.closest('[data-gr-report]');
+    if (report && e.target.closest('button[type="submit"]')) {
+      e.preventDefault();
+      grSendReport(report);
+      return;
+    }
     const toggle = e.target.closest('[data-gr-toggle]');
     if (toggle) {
       const id = +toggle.dataset.grToggle;
@@ -325,6 +407,30 @@
       if (open) grState.openTopics.add(id); else grState.openTopics.delete(id);
       card?.classList.toggle('is-open', open);
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+  }
+
+  async function grSendReport(form) {
+    const note = form.querySelector('.gr-report-note');
+    const reason = form.querySelector('select')?.value || 'other';
+    const show = (text) => {
+      if (!note) return;
+      note.hidden = false;
+      note.textContent = text;
+    };
+    try {
+      const data = await window.api('/growth.php', {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'report',
+          entity: form.dataset.entity,
+          entity_id: +form.dataset.id,
+          reason,
+        }),
+      });
+      show(data.already ? 'Вы уже отправили эту жалобу.' : 'Жалоба сохранена. Если их наберётся несколько, материал скроется.');
+    } catch (err) {
+      show((err && err.message) || 'Не удалось отправить жалобу.');
     }
   }
 
