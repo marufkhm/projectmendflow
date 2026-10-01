@@ -23,6 +23,7 @@ mysql -u mendflow -p mendflow < sql/90_check.sql
 | `00_schema.sql` | Пустая БД. Полная схема по спринтам 1→19 |
 | `10_upgrade_existing.sql` | Production без DROP TABLE |
 | `20_friendships.sql` | Старая схема `user1_id` → `sender_id` / `status` |
+| `30_growth.sql` | «Развитие»: таблицы `pd_*` (спринт 1). `api/growth.php` применяет файл сам при первом запросе, стартовая карта PM — `api/growth_seed_lib.php` |
 | `90_check.sql` | Диагностика (`./db-check.sh`) |
 | `91_reset_email_verification.sql` | Только тест: сброс `email_verified_at` |
 
