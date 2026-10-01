@@ -73,6 +73,12 @@ REQUIRED=(
   api/users.php
   api/feed_ranking.php
   api/badges_lib.php
+  api/llm_lib.php
+  api/growth.php
+  api/growth_engine.php
+  api/growth_schema_lib.php
+  api/growth_seed_lib.php
+  sql/30_growth.sql
   api/.htaccess
   api/.user.ini
   js/api-base.js
