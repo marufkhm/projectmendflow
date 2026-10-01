@@ -9,6 +9,7 @@
   const MORE_VIEWS = new Set([
     'internshipsView',
     'coursesView',
+    'growthView',
     'eventsView',
     'connectView',
     'ideasView',
