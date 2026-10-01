@@ -21,7 +21,10 @@ const LLM_PROVIDERS = [
         'url'      => 'https://api.groq.com/openai/v1/chat/completions',
         'key_env'  => 'GROQ_API_KEY',
         'model_env' => 'GROQ_MODEL',
-        'model'    => 'llama-3.3-70b-versatile',
+        // llama-3.3-70b-versatile снята с Groq (авг. 2026); переопределите GROQ_MODEL в .env
+        'model'    => 'openai/gpt-oss-120b',
+        'fallback_model_env' => 'GROQ_FALLBACK_MODEL',
+        'fallback_model' => 'qwen/qwen3.6-27b',
         'json_mode' => true,
     ],
     'gemini' => [
@@ -74,10 +77,134 @@ function llmProviderKey(string $provider): string
     return (string)env(LLM_PROVIDERS[$provider]['key_env'], '');
 }
 
-function llmProviderModel(string $provider): string
+function llmProviderModel(string $provider, bool $useFallback = false): string
 {
     $cfg = LLM_PROVIDERS[$provider];
+    if ($useFallback && !empty($cfg['fallback_model_env'])) {
+        return (string)env($cfg['fallback_model_env'], $cfg['fallback_model'] ?? $cfg['model']);
+    }
     return (string)env($cfg['model_env'], $cfg['model']);
+}
+
+function llmUserDailyCallLimit(): int
+{
+    $n = (int)env('LLM_USER_DAILY_CALLS', '20');
+    return max(0, $n);
+}
+
+/** Лениво создаёт pd_llm_* (через growth_schema_lib). */
+function llmEnsureTables(PDO $pdo): void
+{
+    require_once __DIR__ . '/growth_schema_lib.php';
+    ensureGrowthSchema($pdo);
+}
+
+function llmCacheKey(string $purpose, string $payload): string
+{
+    return hash('sha256', $purpose . "\0" . $payload);
+}
+
+function llmCacheGet(PDO $pdo, string $cacheKey): ?string
+{
+    $st = $pdo->prepare('SELECT response FROM pd_llm_cache WHERE cache_key = ? AND expires_at > NOW() LIMIT 1');
+    $st->execute([$cacheKey]);
+    $row = $st->fetchColumn();
+    if ($row === false) {
+        return null;
+    }
+    $pdo->prepare('UPDATE pd_llm_cache SET hits = hits + 1 WHERE cache_key = ?')->execute([$cacheKey]);
+    return (string)$row;
+}
+
+function llmCachePut(PDO $pdo, string $cacheKey, string $purpose, ?int $itemId, string $response, int $ttlSec = 86400): void
+{
+    $st = $pdo->prepare(
+        'INSERT INTO pd_llm_cache (cache_key, purpose, item_id, response, hits, expires_at)
+         VALUES (?, ?, ?, ?, 0, DATE_ADD(NOW(), INTERVAL ? SECOND))
+         ON DUPLICATE KEY UPDATE response = VALUES(response), expires_at = VALUES(expires_at), hits = 0'
+    );
+    $st->execute([$cacheKey, $purpose, $itemId, $response, $ttlSec]);
+}
+
+function llmCountUserCallsToday(PDO $pdo, int $userId): int
+{
+    $st = $pdo->prepare(
+        'SELECT COUNT(*) FROM pd_llm_calls
+         WHERE user_id = ? AND from_cache = 0 AND created_at >= CURDATE()'
+    );
+    $st->execute([$userId]);
+    return (int)$st->fetchColumn();
+}
+
+/** @throws LlmQuotaException */
+function llmAssertUserBudget(PDO $pdo, int $userId): void
+{
+    $limit = llmUserDailyCallLimit();
+    if ($limit <= 0) {
+        return;
+    }
+    llmEnsureTables($pdo);
+    if (llmCountUserCallsToday($pdo, $userId) >= $limit) {
+        throw new LlmQuotaException('Дневной лимит вызовов ИИ исчерпан. Попробуйте завтра или продолжайте без ИИ.');
+    }
+}
+
+function llmLogCall(
+    PDO $pdo,
+    ?int $userId,
+    string $provider,
+    string $model,
+    string $purpose,
+    int $tokensIn,
+    int $tokensOut,
+    int $httpStatus,
+    bool $fromCache,
+    ?int $latencyMs
+): void {
+    llmEnsureTables($pdo);
+    $pdo->prepare(
+        'INSERT INTO pd_llm_calls (user_id, provider, model, purpose, tokens_in, tokens_out, http_status, from_cache, latency_ms)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    )->execute([
+        $userId, $provider, $model, $purpose, $tokensIn, $tokensOut, $httpStatus,
+        $fromCache ? 1 : 0, $latencyMs,
+    ]);
+    $pdo->prepare(
+        'INSERT INTO pd_llm_quota (provider, model, day, requests_used, tokens_used)
+         VALUES (?, ?, CURDATE(), 1, ?)
+         ON DUPLICATE KEY UPDATE requests_used = requests_used + 1, tokens_used = tokens_used + VALUES(tokens_used)'
+    )->execute([$provider, $model, $tokensIn + $tokensOut]);
+}
+
+/** Один запрос к провайдеру с опциональной запасной моделью Groq. */
+function llmHttpChatProvider(string $provider, array $messages, float $temperature, int $maxTokens, array $opts, bool $useFallback): array
+{
+    $cfg = LLM_PROVIDERS[$provider];
+    $key = llmProviderKey($provider);
+    if ($key === '') {
+        return ['skip' => true];
+    }
+    $body = [
+        'model'       => llmProviderModel($provider, $useFallback),
+        'messages'    => $messages,
+        'temperature' => $temperature,
+        'max_tokens'  => $maxTokens,
+    ];
+    if (!empty($opts['json_mode']) && $cfg['json_mode']) {
+        $body['response_format'] = ['type' => 'json_object'];
+    }
+    $t0 = hrtime(true);
+    [$code, $data, $raw] = llmHttpPost($cfg['url'], $key, json_encode($body, JSON_UNESCAPED_UNICODE));
+    $latency = (int)((hrtime(true) - $t0) / 1_000_000);
+    return [
+        'provider' => $provider,
+        'model'    => $body['model'],
+        'code'     => $code,
+        'data'     => $data,
+        'raw'      => $raw,
+        'latency'  => $latency,
+        'label'    => $cfg['label'],
+    ];
 }
 
 /** Есть ли хотя бы один провайдер с ключом. */
@@ -153,47 +280,88 @@ function llmHttpPost(string $url, string $apiKey, string $payload, int $timeout 
  */
 function llmChat(array $messages, float $temperature = 0.4, int $maxTokens = 1200, array $opts = []): string
 {
+    global $pdo;
+    $purpose = (string)($opts['purpose'] ?? 'chat');
+    $userId = isset($opts['user_id']) ? (int)$opts['user_id'] : null;
+
+    if ($userId && $pdo instanceof PDO) {
+        llmAssertUserBudget($pdo, $userId);
+    }
+
+    if (!empty($opts['cache_key']) && $pdo instanceof PDO) {
+        llmEnsureTables($pdo);
+        $cached = llmCacheGet($pdo, $opts['cache_key']);
+        if ($cached !== null) {
+            llmLogCall($pdo, $userId, 'cache', 'local', $purpose, 0, 0, 200, true, 0);
+            return $cached;
+        }
+    }
+
     $lastError = null;
     $tried = 0;
     $quotaHits = 0;
 
     foreach (llmProviderChain() as $provider) {
-        $cfg = LLM_PROVIDERS[$provider];
-        $key = llmProviderKey($provider);
-        if ($key === '') {
+        if (llmProviderKey($provider) === '') {
             continue;
         }
-        $tried++;
-
-        $body = [
-            'model'       => llmProviderModel($provider),
-            'messages'    => $messages,
-            'temperature' => $temperature,
-            'max_tokens'  => $maxTokens,
-        ];
-        if (!empty($opts['json_mode']) && $cfg['json_mode']) {
-            $body['response_format'] = ['type' => 'json_object'];
-        }
-
-        [$code, $data, $raw] = llmHttpPost($cfg['url'], $key, json_encode($body, JSON_UNESCAPED_UNICODE));
-
-        if ($code >= 200 && $code < 300) {
-            return trim($data['choices'][0]['message']['content'] ?? '');
-        }
-        if ($code === 0) {
-            $lastError = new RuntimeException($cfg['label'] . ' API недоступен');
-        } else {
-            $msg = $cfg['label'] . ' API: HTTP ' . $code . ' ' . substr($raw, 0, 200);
-            if ($code === 429) {
-                $quotaHits++;
-                $lastError = new LlmQuotaException($msg);
-            } else {
-                $lastError = new RuntimeException($msg);
+        foreach ([false, true] as $useFallback) {
+            if ($useFallback && empty(LLM_PROVIDERS[$provider]['fallback_model_env'])) {
+                continue;
             }
-        }
-        $retryable = $code === 0 || $code === 429 || $code >= 500;
-        if (!$retryable) {
-            break;
+            if ($useFallback && llmProviderModel($provider, true) === llmProviderModel($provider, false)) {
+                continue;
+            }
+            $tried++;
+            $res = llmHttpChatProvider($provider, $messages, $temperature, $maxTokens, $opts, $useFallback);
+            if (!empty($res['skip'])) {
+                continue;
+            }
+            $code = $res['code'];
+            $data = $res['data'];
+            $raw = $res['raw'];
+            $cfgLabel = $res['label'];
+
+            if ($code >= 200 && $code < 300) {
+                $text = trim($data['choices'][0]['message']['content'] ?? '');
+                $usage = $data['usage'] ?? [];
+                if ($pdo instanceof PDO) {
+                    llmLogCall(
+                        $pdo,
+                        $userId,
+                        $res['provider'],
+                        $res['model'],
+                        $purpose,
+                        (int)($usage['prompt_tokens'] ?? 0),
+                        (int)($usage['completion_tokens'] ?? 0),
+                        $code,
+                        false,
+                        $res['latency']
+                    );
+                    if (!empty($opts['cache_key']) && $text !== '') {
+                        llmCachePut($pdo, $opts['cache_key'], $purpose, $opts['item_id'] ?? null, $text);
+                    }
+                }
+                return $text;
+            }
+            if ($code === 0) {
+                $lastError = new RuntimeException($cfgLabel . ' API недоступен');
+            } else {
+                $msg = $cfgLabel . ' API: HTTP ' . $code . ' ' . substr((string)$raw, 0, 200);
+                if ($code === 429) {
+                    $quotaHits++;
+                    $lastError = new LlmQuotaException($msg);
+                } else {
+                    $lastError = new RuntimeException($msg);
+                }
+            }
+            $retryable = $code === 0 || $code === 429 || $code >= 500 || ($code === 404 && $useFallback === false);
+            if (!$retryable && !$useFallback) {
+                break 2;
+            }
+            if (!$retryable && $useFallback) {
+                break;
+            }
         }
     }
 

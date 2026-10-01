@@ -27,21 +27,27 @@ $action = $input['action'] ?? 'chat';
 
 try {
     if ($action === 'search') {
-        handleAiSearch($input);
+        handleAiSearch($input, $userId);
     } elseif ($action === 'chat') {
         handleAiChat($input, $userId);
     } else {
         http_response_code(400);
         echo json_encode(['error' => 'Неизвестное действие']);
     }
+} catch (LlmQuotaException $e) {
+    http_response_code(429);
+    echo json_encode(['error' => $e->getMessage()]);
 } catch (Throwable $e) {
     http_response_code(500);
     echo json_encode(['error' => 'Ошибка AI: ' . $e->getMessage()]);
 }
 
-function aiLlmChat(array $messages, float $temperature = 0.4, int $maxTokens = 1200): string {
+function aiLlmChat(array $messages, float $temperature = 0.4, int $maxTokens = 1200, ?int $userId = null): string {
     try {
-        return llmChat($messages, $temperature, $maxTokens);
+        return llmChat($messages, $temperature, $maxTokens, [
+            'user_id' => $userId,
+            'purpose' => 'chat',
+        ]);
     } catch (LlmNotConfiguredException $e) {
         http_response_code(503);
         echo json_encode(['error' => $e->getMessage()]);
@@ -49,7 +55,7 @@ function aiLlmChat(array $messages, float $temperature = 0.4, int $maxTokens = 1
     }
 }
 
-function handleAiSearch(array $input): void {
+function handleAiSearch(array $input, int $userId): void {
     $query    = trim($input['message'] ?? $input['query'] ?? '');
     $projects = $input['projects'] ?? [];
     if (!$query) {
@@ -79,7 +85,7 @@ function handleAiSearch(array $input): void {
         . "Верни ТОЛЬКО JSON массив (max 5): [{\"id\":number,\"score\":1-100,\"reason\":\"фраза на русском\"}]. "
         . "Сортировка по score. Если ничего не подходит — [].";
 
-    $text    = aiLlmChat([['role' => 'user', 'content' => $prompt]], 0.2, 600);
+    $text    = aiLlmChat([['role' => 'user', 'content' => $prompt]], 0.2, 600, $userId);
     $matches = llmParseJson($text);
     if (!is_array($matches)) $matches = [];
 
@@ -222,7 +228,7 @@ function handleAiChat(array $input, int $userId): void {
 
     $messages[] = ['role' => 'user', 'content' => $message];
 
-    $reply = aiLlmChat($messages, 0.5, 1500);
+    $reply = aiLlmChat($messages, 0.5, 1500, $userId);
 
     [$reply, $projectDraft, $tasksDraft, $rolesDraft] = extractStructuredFromReply($reply);
 
