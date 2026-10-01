@@ -10,6 +10,8 @@ const GROWTH_TABLES = [
     'pd_roles', 'pd_skills', 'pd_skill_edges', 'pd_blocks', 'pd_topics', 'pd_concepts',
     'pd_rubrics', 'pd_items', 'pd_materials', 'pd_user_goals', 'pd_mastery',
     'pd_attempts', 'pd_rubric_anchors', 'pd_review_cards',
+    'pd_sources', 'pd_source_docs', 'pd_content_candidates', 'pd_quality_checks', 'pd_library_log',
+    'pd_llm_calls', 'pd_llm_quota', 'pd_llm_cache',
 ];
 
 function growthMissingTables(PDO $pdo): array

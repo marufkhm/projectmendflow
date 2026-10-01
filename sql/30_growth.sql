@@ -260,4 +260,137 @@ CREATE TABLE IF NOT EXISTS pd_review_cards (
     CONSTRAINT fk_pd_cards_user    FOREIGN KEY (user_id)    REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- ── Конвейер контента (п. 5.12) ───────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS pd_sources (
+    id                   INT AUTO_INCREMENT PRIMARY KEY,
+    code                 VARCHAR(80)  NOT NULL,
+    name                 VARCHAR(200) NOT NULL,
+    fetch_kind           ENUM('git','api','rss','manual') NOT NULL DEFAULT 'manual',
+    fetch_url            VARCHAR(1000) DEFAULT NULL,
+    schedule             VARCHAR(40)   DEFAULT NULL,
+    license_code         VARCHAR(40)   DEFAULT NULL,
+    license_url          VARCHAR(500)  DEFAULT NULL,
+    usage_mode           ENUM('verbatim','summary_link','link_only') NOT NULL DEFAULT 'summary_link',
+    share_alike          TINYINT(1) NOT NULL DEFAULT 0,
+    non_commercial       TINYINT(1) NOT NULL DEFAULT 0,
+    attribution_template TEXT          DEFAULT NULL,
+    terms_checked_at     DATETIME      DEFAULT NULL,
+    enabled              TINYINT(1) NOT NULL DEFAULT 1,
+    created_at           TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_pd_sources_code (code),
+    KEY idx_pd_sources_enabled (enabled, fetch_kind)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS pd_source_docs (
+    id                    INT AUTO_INCREMENT PRIMARY KEY,
+    source_id             INT           NOT NULL,
+    canonical_url         VARCHAR(1000) NOT NULL,
+    title                 VARCHAR(500)  DEFAULT NULL,
+    author                VARCHAR(200)  DEFAULT NULL,
+    published_at          DATETIME      DEFAULT NULL,
+    fetched_at            DATETIME      DEFAULT NULL,
+    content_hash          CHAR(64)      DEFAULT NULL,
+    simhash               BIGINT        DEFAULT NULL,
+    raw_text              MEDIUMTEXT    DEFAULT NULL,
+    license_code_override VARCHAR(40)   DEFAULT NULL,
+    UNIQUE KEY uq_pd_source_docs_url (canonical_url(500)),
+    KEY idx_pd_source_docs_source (source_id, fetched_at),
+    CONSTRAINT fk_pd_source_docs_source FOREIGN KEY (source_id) REFERENCES pd_sources(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS pd_content_candidates (
+    id                INT AUTO_INCREMENT PRIMARY KEY,
+    source_doc_id     INT          DEFAULT NULL,
+    topic_id          INT          NOT NULL,
+    target            ENUM('concept','case','item','rubric','material','sim','dialog') NOT NULL,
+    payload           JSON         NOT NULL,
+    evidence          JSON         DEFAULT NULL,
+    llm_provider      VARCHAR(40)  DEFAULT NULL,
+    llm_model         VARCHAR(80)  DEFAULT NULL,
+    prompt_version    VARCHAR(40)  DEFAULT NULL,
+    quality_score     DOUBLE       DEFAULT NULL,
+    status            ENUM('new','checking','passed','rejected','duplicate','published') NOT NULL DEFAULT 'new',
+    published_entity  VARCHAR(40)  DEFAULT NULL,
+    published_id      INT          DEFAULT NULL,
+    created_at        TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_pd_candidates_status (status, created_at),
+    KEY idx_pd_candidates_topic (topic_id, target),
+    CONSTRAINT fk_pd_candidates_topic FOREIGN KEY (topic_id) REFERENCES pd_topics(id) ON DELETE CASCADE,
+    CONSTRAINT fk_pd_candidates_doc FOREIGN KEY (source_doc_id) REFERENCES pd_source_docs(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS pd_quality_checks (
+    id             INT AUTO_INCREMENT PRIMARY KEY,
+    candidate_id   INT          DEFAULT NULL,
+    entity         VARCHAR(40)  DEFAULT NULL,
+    entity_id      INT          DEFAULT NULL,
+    gate           VARCHAR(20)  NOT NULL,
+    checker_model  VARCHAR(80)  DEFAULT NULL,
+    scores         JSON         DEFAULT NULL,
+    passed         TINYINT(1)   NOT NULL DEFAULT 0,
+    reason         TEXT         DEFAULT NULL,
+    created_at     TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_pd_quality_candidate (candidate_id, gate),
+    KEY idx_pd_quality_entity (entity, entity_id),
+    CONSTRAINT fk_pd_quality_candidate FOREIGN KEY (candidate_id) REFERENCES pd_content_candidates(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS pd_library_log (
+    id            INT AUTO_INCREMENT PRIMARY KEY,
+    actor_id      INT          DEFAULT NULL,
+    entity        VARCHAR(40)  NOT NULL,
+    entity_id     INT          NOT NULL,
+    action        ENUM('create','update','delete','flag','retire') NOT NULL,
+    candidate_id  INT          DEFAULT NULL,
+    source_doc_id INT          DEFAULT NULL,
+    diff          JSON         DEFAULT NULL,
+    created_at    TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_pd_library_entity (entity, entity_id, created_at),
+    KEY idx_pd_library_actor (actor_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ── Учёт бесплатного ИИ (п. 5.11) ───────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS pd_llm_calls (
+    id            BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id       INT          DEFAULT NULL,
+    provider      VARCHAR(40)  NOT NULL,
+    model         VARCHAR(80)  NOT NULL,
+    purpose       VARCHAR(40)  NOT NULL DEFAULT 'chat',
+    tokens_in     INT          NOT NULL DEFAULT 0,
+    tokens_out    INT          NOT NULL DEFAULT 0,
+    tokens_cached INT          NOT NULL DEFAULT 0,
+    http_status   INT          NOT NULL DEFAULT 200,
+    from_cache    TINYINT(1)   NOT NULL DEFAULT 0,
+    latency_ms    INT          DEFAULT NULL,
+    created_at    TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_pd_llm_calls_user_day (user_id, created_at),
+    KEY idx_pd_llm_calls_provider_day (provider, model, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS pd_llm_quota (
+    provider            VARCHAR(40) NOT NULL,
+    model               VARCHAR(80) NOT NULL,
+    day                 DATE        NOT NULL,
+    rpd_limit           INT         DEFAULT NULL,
+    tpd_limit           INT         DEFAULT NULL,
+    requests_used       INT         NOT NULL DEFAULT 0,
+    tokens_used         INT         NOT NULL DEFAULT 0,
+    learner_reserve_pct TINYINT     NOT NULL DEFAULT 70,
+    blocked_until       DATETIME    DEFAULT NULL,
+    PRIMARY KEY (provider, model, day)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS pd_llm_cache (
+    cache_key   CHAR(64)     NOT NULL,
+    purpose     VARCHAR(40)  NOT NULL,
+    item_id     INT          DEFAULT NULL,
+    response    MEDIUMTEXT   NOT NULL,
+    hits        INT          NOT NULL DEFAULT 0,
+    expires_at  DATETIME     NOT NULL,
+    created_at  TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (cache_key),
+    KEY idx_pd_llm_cache_expires (expires_at),
+    KEY idx_pd_llm_cache_item (item_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 SET FOREIGN_KEY_CHECKS = 1;
