@@ -148,5 +148,93 @@ check('без повторений бюджет уходит на новое', $
 $plan = growthPlanWeek([], [], 0);
 check('пустой бюджет — пустой план', $plan['steps'] === [] && $plan['minutes_used'] === 0);
 
+echo "Подбор задания около P = 0.7\n";
+$bank = [
+    ['id' => 1, 'difficulty' => -2, 'status' => 'live'],
+    ['id' => 2, 'difficulty' => -0.85, 'status' => 'live'],
+    ['id' => 3, 'difficulty' => 2, 'status' => 'live'],
+    ['id' => 4, 'difficulty' => -0.85, 'status' => 'hidden'],
+];
+$picked = growthPickItem(0, $bank);
+check('при θ = 0 берётся сложность около −0.85 (P≈0.7)', $picked && (int)$picked['id'] === 2, json_encode($picked));
+$near = growthPickItem(0, [
+    ['id' => 10, 'difficulty' => -0.847, 'status' => 'probation'],
+    ['id' => 11, 'difficulty' => 0, 'status' => 'live'],
+]);
+check('ближе к 0.7, чем к 0.5, даже на испытательном сроке', $near && (int)$near['id'] === 10);
+check('скрытое и снятое не выбираются', growthPickItem(0, [
+    ['id' => 1, 'difficulty' => 0, 'status' => 'hidden'],
+    ['id' => 2, 'difficulty' => 0, 'status' => 'retired'],
+]) === null);
+check('при равном расстоянии до 0.7 берётся меньшая сложность', growthPickItem(0, [
+    ['id' => 2, 'difficulty' => -0.405, 'status' => 'live'],
+    ['id' => 1, 'difficulty' => -1.386, 'status' => 'live'],
+])['id'] === 1);
+
+echo "Повторный провал (У4) и момент разбора (У6)\n";
+check('первый провал — повтор урока', growthAfterTestFail(1, false)['next_action'] === 'relesson');
+check('второй провал и слабая предпосылка — сначала она', growthAfterTestFail(2, true)['next_action'] === 'prereq');
+check('второй провал без дыры в предпосылках — другая подача', growthAfterTestFail(2, false)['next_action'] === 'relesson');
+$third = growthAfterTestFail(3, false);
+check('третий провал — пауза и статус «застрял»', $third['next_action'] === 'postpone' && $third['status'] === 'stuck' && $third['postpone_days'] === 2);
+check('10 попыток на понятие — к человеку', growthAfterTestFail(1, false, 10)['next_action'] === 'human');
+check('новичку разбор сразу', growthFeedbackMode('novice', 'low') === 'immediate');
+check('связная тема — разбор сразу даже с базой', growthFeedbackMode('base', 'high') === 'immediate');
+check('подготовленному на лёгкой теме — после теста', growthFeedbackMode('base', 'low') === 'end');
+
+echo "Полоса шагов и объяснение уровня\n";
+$bar = growthTopicStepBar('test');
+check('на тесте вход и урок уже пройдены', $bar[0]['state'] === 'done' && $bar[1]['state'] === 'done' && $bar[2]['state'] === 'current');
+check('освоенная тема закрывает все семь шагов', count(array_filter(growthTopicStepBar('entry', true), fn($s) => $s['state'] === 'done')) === 7);
+$why = growthExplainLevel(0.62, 4, 5, 1, 9);
+check('объяснение называет долю, уверенную ошибку и давность', str_contains($why, '4 из 5') && str_contains($why, 'уверенн') && str_contains($why, '9'));
+check('без ответов уровень честно стартовый', str_contains(growthExplainLevel(0.3, 0, 0), 'стартовая'));
+
+echo "FSRS\n";
+check('R(0) = 1', growthFsrsRetrievability(0, 10) === 1.0);
+check('при t = S извлекаемость 0.9', near(growthFsrsRetrievability(10, 10), 0.9, 1e-9));
+check('интервал до R=0.9 равен стабильности', near(growthFsrsIntervalDays(10), 10, 1e-6));
+check('R падает со временем', growthFsrsRetrievability(30, 10) < growthFsrsRetrievability(1, 10));
+check('стартовая стабильность «хорошо» = w[2]', near(growthFsrsInitStability(3), 2.4, 1e-9));
+check('стартовая сложность «хорошо» зажата в 1', near(growthFsrsInitDifficulty(3), 1.0, 1e-9));
+check('после «хорошо» стабильность совпадает с эталоном', near(growthFsrsNextStability(1.0, 2.4, 0.9, 3), 11.684959658273549, 1e-6));
+check('после «снова» стабильность совпадает с эталоном', near(growthFsrsNextStability(1.0, 2.4, 0.9, 1), 1.2759626626838807, 1e-6));
+$scheduled = growthScheduleReview(['source' => 'error', 'step' => 0, 'stability' => 2.4, 'difficulty' => 1], 3, 1);
+check('первая ошибка возвращается через 1 день', $scheduled['due_days'] === 1 && $scheduled['step'] === 1);
+$scheduled = growthScheduleReview(['source' => 'error', 'step' => 1, 'stability' => 2.4, 'difficulty' => 1], 3, 1);
+check('вторая ступень ошибки — 7 дней', $scheduled['due_days'] === 7 && $scheduled['step'] === 2);
+$scheduled = growthScheduleReview(['source' => 'error', 'step' => 2, 'stability' => 2.4, 'difficulty' => 1], 3, 7);
+check('третья ступень ошибки — 30 дней', $scheduled['due_days'] === 30 && $scheduled['step'] === 3);
+$scheduled = growthScheduleReview(['source' => 'error', 'step' => 3, 'stability' => 10, 'difficulty' => 5], 3, 30);
+check('с четвёртого повторения интервал назначает FSRS', $scheduled['due_days'] !== 1 && $scheduled['due_days'] !== 7 && $scheduled['due_days'] !== 30);
+$again = growthScheduleReview(['source' => 'regular', 'step' => 5, 'stability' => 20, 'difficulty' => 5], 1, 10);
+check('провал повторения возвращает карточку на 1 день', $again['due_days'] === 1 && $again['source'] === 'error' && $again['step'] === 0);
+$fresh = growthScheduleReview(['source' => 'regular', 'step' => 0], 3, 0);
+check('карточка без ошибки сразу живёт по FSRS', $fresh['source'] === 'regular' && $fresh['due_days'] >= 1);
+$eff = growthEffectiveMastery(0.9, 0.3, 10, 10);
+check('забывание тянет уровень к априору пропорционально R', near($eff, 0.3 + 0.6 * 0.9, 1e-6));
+check('нулевая стабильность обнуляет извлекаемость', growthFsrsRetrievability(3, 0) === 0.0);
+
+echo "Чередование повторений\n";
+$mixed = growthInterleaveReviews([
+    ['topic_id' => 1, 'id' => 'a'],
+    ['topic_id' => 1, 'id' => 'b'],
+    ['topic_id' => 1, 'id' => 'c'],
+    ['topic_id' => 2, 'id' => 'd'],
+]);
+$ids = array_column($mixed, 'id');
+check('не больше двух подряд из одной темы', $ids === ['a', 'b', 'd', 'c'], implode(',', $ids));
+$only = growthInterleaveReviews([['topic_id' => 1], ['topic_id' => 1], ['topic_id' => 1]]);
+check('одна тема не застревает в очереди', count($only) === 3);
+
+echo "Симуляция диагностики (1PL, та же модель, что catsim)\n";
+$sim = growthSimulateDiagnostic();
+$chosen = $sim['chosen'];
+echo '  выбрано α=' . $chosen['alpha'] . ' длина=' . $chosen['length'] . ' RMSE=' . round($chosen['rmse'], 3) . "\n";
+$curve = $sim['convergence'];
+echo '  |ошибка θ| по вопросам: ' . implode(' ', array_map(fn($x) => sprintf('%.2f', $x), $curve)) . "\n";
+check('симуляция подтверждает записанные α и длину', abs($chosen['alpha'] - GROWTH_ELO_ALPHA) < 1e-9 && $chosen['length'] === GROWTH_DIAGNOSTIC_LENGTH, 'α ' . $chosen['alpha'] . ' L ' . $chosen['length']);
+check('оценка θ к концу диагностики ближе, чем после первого вопроса', $curve[count($curve) - 1] < $curve[0]);
+
 echo "\n{$passed} passed, {$failed} failed\n";
 exit($failed ? 1 : 0);
