@@ -6,7 +6,7 @@
 -- Ученик:     pd_user_goals, pd_mastery, pd_attempts, pd_review_cards
 --
 -- Кейсы, жалобы и поля источника — sql/31_growth_sprint2.sql (спринт 2).
--- Симулятор, планы и мини-тесты остаются на следующие спринты.
+-- Планы, мини-тесты и путь по теме — sql/32_growth_sprint3.sql.
 --
 -- Идемпотентно (CREATE TABLE IF NOT EXISTS). api/growth.php применяет этот
 -- файл сам при первом запросе (api/growth_schema_lib.php), вручную:

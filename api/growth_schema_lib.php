@@ -1,11 +1,12 @@
 <?php
 /**
  * growth_schema_lib.php — ленивое создание таблиц «Развития» (pd_*).
- * Единственный источник DDL — sql/30_growth.sql; здесь он только применяется.
+ * DDL — sql/30_growth.sql и файлы следующих спринтов; здесь они только применяются.
  */
 
 const GROWTH_SCHEMA_FILE = __DIR__ . '/../sql/30_growth.sql';
 const GROWTH_SCHEMA_SPRINT2_FILE = __DIR__ . '/../sql/31_growth_sprint2.sql';
+const GROWTH_SCHEMA_SPRINT3_FILE = __DIR__ . '/../sql/32_growth_sprint3.sql';
 
 const GROWTH_TABLES = [
     'pd_roles', 'pd_skills', 'pd_skill_edges', 'pd_blocks', 'pd_topics', 'pd_concepts',
@@ -14,6 +15,8 @@ const GROWTH_TABLES = [
     'pd_sources', 'pd_source_docs', 'pd_content_candidates', 'pd_quality_checks', 'pd_library_log',
     'pd_cases', 'pd_item_reports', 'pd_item_stats',
     'pd_llm_calls', 'pd_llm_quota', 'pd_llm_cache',
+    'pd_level_claims', 'pd_topic_progress', 'pd_topic_tests',
+    'pd_plans', 'pd_plan_steps', 'pd_reflections', 'pd_review_queue', 'pd_worked_examples',
 ];
 
 /**
@@ -129,6 +132,30 @@ function growthMigrateItemStatus(PDO $pdo): void
     );
 }
 
+/** Внешние ключи попытки на план и мини-тест: таблицы появляются в спринте 3. */
+function growthLinkAttemptForeignKeys(PDO $pdo): void
+{
+    $names = [
+        'fk_pd_attempts_plan_step' => 'ALTER TABLE pd_attempts ADD CONSTRAINT fk_pd_attempts_plan_step FOREIGN KEY (plan_step_id) REFERENCES pd_plan_steps(id) ON DELETE SET NULL',
+        'fk_pd_attempts_topic_test' => 'ALTER TABLE pd_attempts ADD CONSTRAINT fk_pd_attempts_topic_test FOREIGN KEY (topic_test_id) REFERENCES pd_topic_tests(id) ON DELETE SET NULL',
+    ];
+    $st = $pdo->prepare(
+        'SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS
+         WHERE TABLE_SCHEMA = DATABASE() AND CONSTRAINT_NAME = ?'
+    );
+    foreach ($names as $name => $sql) {
+        $st->execute([$name]);
+        if ((int)$st->fetchColumn() > 0) {
+            continue;
+        }
+        try {
+            $pdo->exec($sql);
+        } catch (PDOException $e) {
+            // Родитель без InnoDB или колонка ещё не создана — уровень не теряется.
+        }
+    }
+}
+
 function ensureGrowthSchema(PDO $pdo): void
 {
     static $done = false;
@@ -139,7 +166,9 @@ function ensureGrowthSchema(PDO $pdo): void
 
     growthExecSqlFile($pdo, GROWTH_SCHEMA_FILE);
     growthExecSqlFile($pdo, GROWTH_SCHEMA_SPRINT2_FILE);
+    growthExecSqlFile($pdo, GROWTH_SCHEMA_SPRINT3_FILE);
     growthMigrateItemStatus($pdo);
+    growthLinkAttemptForeignKeys($pdo);
     $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
 
     $missing = growthMissingTables($pdo);
