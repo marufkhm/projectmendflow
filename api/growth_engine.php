@@ -16,6 +16,17 @@ const GROWTH_DEFAULT_TEST_THRESHOLD = 0.8;
 const GROWTH_ENTRY_BASE_P = 0.5;
 const GROWTH_PREREQ_PENALTY = 0.3;
 const GROWTH_ERROR_REVIEW_DAYS = [1, 7, 30];
+const GROWTH_PROBATION_WEIGHT = 0.5;
+
+/** Испытательный срок даёт половину шага; скрытое и снятое задание уровень не двигает. */
+function growthItemStatusWeight(string $status): float
+{
+    return match ($status) {
+        'probation' => GROWTH_PROBATION_WEIGHT,
+        'live' => 1.0,
+        default => 0.0,
+    };
+}
 
 // ── Эло ─────────────────────────────────────────────────────────────────────
 
@@ -92,15 +103,16 @@ function growthBktRun(array $scores, ?float $p0 = null, array $params = GROWTH_B
  * Вес шага Эло/BKT по шагу алгоритма, ступени подсказки и источнику оценки.
  * «Попробуйте сами» (pf) и самообъяснение в уроке — 0; подсказка 1/2/3 — 0.75/0.5/0;
  * оценка LLM — 0.5 · agreement; человек и автопроверка — полный шаг.
+ * Задание на испытательном сроке (probation) дополнительно умножается на 0.5.
  */
-function growthAttemptWeight(string $phase, int $hintLevel = 0, string $gradeSource = 'auto', ?float $agreement = null): float
+function growthAttemptWeight(string $phase, int $hintLevel = 0, string $gradeSource = 'auto', ?float $agreement = null, string $itemStatus = 'live'): float
 {
     if ($phase === 'pf' || $phase === 'lesson') {
         return 0.0;
     }
     $hint = [0 => 1.0, 1 => 0.75, 2 => 0.5][$hintLevel] ?? 0.0;
     $source = $gradeSource === 'llm' ? 0.5 * growthClamp01($agreement ?? 0.0) : 1.0;
-    return $hint * $source;
+    return $hint * $source * growthItemStatusWeight($itemStatus);
 }
 
 // ── Пороги (п. 5.0.9) ───────────────────────────────────────────────────────

@@ -73,6 +73,9 @@ check('после частичного разбора — 0', growthAttemptWeigh
 check('LLM с agreement 1 — 0.5', near(growthAttemptWeight('case', 0, 'llm', 1.0), 0.5, 1e-9));
 check('LLM с agreement 0.67 — 0.335', near(growthAttemptWeight('case', 0, 'llm', 0.67), 0.335, 1e-9));
 check('преподаватель — полный шаг', growthAttemptWeight('project', 0, 'teacher') === 1.0);
+check('испытательный срок — половина шага', growthAttemptWeight('test', 0, 'auto', null, 'probation') === 0.5);
+check('скрытое задание не двигает уровень', growthAttemptWeight('test', 0, 'auto', null, 'hidden') === 0.0);
+check('снятое задание не двигает уровень', growthAttemptWeight('test', 0, 'teacher', null, 'retired') === 0.0);
 
 echo "Порог прохода темы (тест ≥ порога И p ≥ 0.7 по каждому понятию)\n";
 $r = growthCanAdvanceTopic(0.8, 0.8, ['a' => 0.75, 'b' => 0.9]);

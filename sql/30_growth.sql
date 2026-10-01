@@ -5,8 +5,8 @@
 --             pd_concepts, pd_rubrics, pd_items, pd_rubric_anchors, pd_materials
 -- Ученик:     pd_user_goals, pd_mastery, pd_attempts, pd_review_cards
 --
--- Остальные таблицы ER-диаграммы (кейсы, симулятор, планы, мини-тесты,
--- прогресс по теме, наставник, журнал) добавляются в спринте 2.
+-- Кейсы, жалобы и поля источника — sql/31_growth_sprint2.sql (спринт 2).
+-- Симулятор, планы и мини-тесты остаются на следующие спринты.
 --
 -- Идемпотентно (CREATE TABLE IF NOT EXISTS). api/growth.php применяет этот
 -- файл сам при первом запросе (api/growth_schema_lib.php), вручную:
@@ -117,9 +117,11 @@ CREATE TABLE IF NOT EXISTS pd_rubrics (
     UNIQUE KEY uq_pd_rubrics_code (code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- origin: manual — внесено человеком, llm — сгенерировано и прошло автопроверки
--- (решение владельца: сгенерированные задания сразу живут в базе).
--- case_id ссылается на pd_cases (спринт 2), внешний ключ добавится вместе с таблицей.
+-- origin: manual — внесено человеком, llm — сгенерировано и прошло автопроверки.
+-- status: probation (испытательный срок, вес 0.5) | live | hidden | retired.
+-- Старые значения draft/reviewed/flagged переносятся без удаления строк
+-- в growthMigrateItemStatus() (sql/31_growth_sprint2.sql).
+-- case_id → pd_cases: внешний ключ добавляет sql/31_growth_sprint2.sql.
 CREATE TABLE IF NOT EXISTS pd_items (
     id             INT AUTO_INCREMENT PRIMARY KEY,
     skill_id       INT     NOT NULL,
@@ -134,7 +136,7 @@ CREATE TABLE IF NOT EXISTS pd_items (
     difficulty_elo DOUBLE  NOT NULL DEFAULT 0,
     n_answers      INT     NOT NULL DEFAULT 0,
     bloom_level    TINYINT NOT NULL DEFAULT 1,
-    status         ENUM('draft','reviewed','live','flagged') NOT NULL DEFAULT 'draft',
+    status         ENUM('probation','live','hidden','retired') NOT NULL DEFAULT 'probation',
     origin         ENUM('manual','llm') NOT NULL DEFAULT 'manual',
     est_minutes    TINYINT NOT NULL DEFAULT 2,
     created_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
