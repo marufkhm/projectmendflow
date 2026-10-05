@@ -113,10 +113,10 @@ function growthKeyIdeaHits(string $text, array $ideas): array
  * @param array{difficulty?:float,status?:string,n_answers?:int,card_source?:string,card_step?:int,card_stability?:?float,card_difficulty?:?float,elapsed_days?:float} $item
  * @return array{p:float,theta:float,difficulty:float,n:int,weight:float,counted:bool,review:?array,stability:?float,fsrs_difficulty:?float}
  */
-function growthApplyAnswer(array $mastery, array $item, float $score, string $phase, int $confidence = 2, int $hintLevel = 0): array
+function growthApplyAnswer(array $mastery, array $item, float $score, string $phase, int $confidence = 2, int $hintLevel = 0, string $gradeSource = 'auto', ?float $agreement = null): array
 {
     $status = (string)($item['status'] ?? 'live');
-    $weight = growthAttemptWeight($phase, $hintLevel, 'auto', null, $status);
+    $weight = growthAttemptWeight($phase, $hintLevel, $gradeSource, $agreement, $status);
     $p0 = (float)($mastery['p'] ?? GROWTH_BKT_DEFAULTS['p0']);
     $theta0 = (float)($mastery['theta'] ?? 0);
     $n = (int)($mastery['n'] ?? 0);
