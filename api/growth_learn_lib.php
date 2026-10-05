@@ -283,6 +283,7 @@ function growthUserDataTables(): array
         'pd_item_reports',
         'pd_consents',
         'pd_llm_calls',
+        'pd_coach_turns',
     ];
 }
 
@@ -867,6 +868,51 @@ function growthTopicEntryMode(PDO $pdo, int $userId, array $topic): string
     return growthEntryMode($pSuccess, null, 3, (bool)$topic['pf_allowed']);
 }
 
+function growthTopicCase(PDO $pdo, int $topicId): ?array
+{
+    $st = $pdo->prepare(
+        "SELECT id, context, problem, method, result, what_went_wrong, source_url, attribution_text
+         FROM pd_cases
+         WHERE topic_id = ? AND status IN ('probation','live')
+         ORDER BY id LIMIT 1"
+    );
+    $st->execute([$topicId]);
+    $row = $st->fetch();
+    if (!$row) {
+        return null;
+    }
+    return [
+        'id' => (int)$row['id'],
+        'context' => $row['context'],
+        'problem' => $row['problem'],
+        'method' => $row['method'],
+        'result' => $row['result'],
+        'what_went_wrong' => $row['what_went_wrong'],
+        'source_url' => $row['source_url'],
+        'attribution' => $row['attribution_text'],
+    ];
+}
+
+function growthTopicOpenItem(PDO $pdo, int $topicId): ?array
+{
+    $st = $pdo->prepare(
+        "SELECT i.id
+         FROM pd_items i
+         LEFT JOIN pd_concepts c ON c.id = i.concept_id
+         LEFT JOIN pd_topics ts ON ts.skill_id = i.skill_id
+         WHERE i.status IN ('probation','live') AND i.type IN ('explain','task')
+           AND (c.topic_id = ? OR (i.concept_id IS NULL AND ts.id = ?))
+         ORDER BY i.id LIMIT 1"
+    );
+    $st->execute([$topicId, $topicId]);
+    $id = $st->fetchColumn();
+    if (!$id) {
+        return null;
+    }
+    $item = growthLoadItem($pdo, (int)$id);
+    return $item ? growthPublicItem($item) : null;
+}
+
 function growthLearnTopic(PDO $pdo, int $userId, int $topicId): array
 {
     $topic = growthLoadTopic($pdo, $topicId);
@@ -913,6 +959,8 @@ function growthLearnTopic(PDO $pdo, int $userId, int $topicId): array
             'source_url' => $card['source_url'],
         ] : null,
         'try_item' => $try,
+        'case' => growthTopicCase($pdo, $topicId),
+        'open_item' => growthTopicOpenItem($pdo, $topicId),
         'consent' => growthConsentGet($pdo, $userId),
         'ai_available' => $ai,
         'ai_note' => $ai ? null : 'ИИ сейчас недоступен — вопрос проверяется по ключу, без модели.',

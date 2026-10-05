@@ -8,6 +8,7 @@ const GROWTH_SCHEMA_FILE = __DIR__ . '/../sql/30_growth.sql';
 const GROWTH_SCHEMA_SPRINT2_FILE = __DIR__ . '/../sql/31_growth_sprint2.sql';
 const GROWTH_SCHEMA_SPRINT3_FILE = __DIR__ . '/../sql/32_growth_sprint3.sql';
 const GROWTH_SCHEMA_SPRINT4_FILE = __DIR__ . '/../sql/33_growth_sprint4.sql';
+const GROWTH_SCHEMA_SPRINT5_FILE = __DIR__ . '/../sql/34_growth_sprint5.sql';
 
 const GROWTH_TABLES = [
     'pd_roles', 'pd_skills', 'pd_skill_edges', 'pd_blocks', 'pd_topics', 'pd_concepts',
@@ -18,7 +19,7 @@ const GROWTH_TABLES = [
     'pd_llm_calls', 'pd_llm_quota', 'pd_llm_cache',
     'pd_level_claims', 'pd_topic_progress', 'pd_topic_tests',
     'pd_plans', 'pd_plan_steps', 'pd_reflections', 'pd_review_queue', 'pd_worked_examples',
-    'pd_consents',
+    'pd_consents', 'pd_coach_turns',
 ];
 
 /**
@@ -158,6 +159,50 @@ function growthLinkAttemptForeignKeys(PDO $pdo): void
     }
 }
 
+/**
+ * Полнотекст по каталогу. Уроки курсов создаются лениво в api/courses.php,
+ * поэтому отсутствующая таблица или повторный индекс не роняют схему.
+ */
+function growthEnsureSprint5Search(PDO $pdo): void
+{
+    growthAddFulltext($pdo, 'pd_materials', 'ft_pd_materials_text', 'title, summary');
+    try {
+        $st = $pdo->query(
+            "SELECT COUNT(*) FROM information_schema.TABLES
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'mf_course_lessons'"
+        );
+        if ($st && (int)$st->fetchColumn() > 0) {
+            growthAddFulltext($pdo, 'mf_course_lessons', 'ft_mf_lessons_title', 'title');
+        }
+    } catch (PDOException $e) {
+        // Таблица уроков необязательна для «Развития».
+    }
+}
+
+function growthAddFulltext(PDO $pdo, string $table, string $index, string $columns): void
+{
+    $allowed = [
+        'pd_materials' => ['ft_pd_materials_text' => 'title, summary'],
+        'mf_course_lessons' => ['ft_mf_lessons_title' => 'title'],
+    ];
+    if (($allowed[$table][$index] ?? '') !== $columns) {
+        return;
+    }
+    $st = $pdo->prepare(
+        'SELECT COUNT(*) FROM information_schema.STATISTICS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?'
+    );
+    $st->execute([$table, $index]);
+    if ((int)$st->fetchColumn() > 0) {
+        return;
+    }
+    try {
+        $pdo->exec('ALTER TABLE `' . $table . '` ADD FULLTEXT INDEX `' . $index . '` (' . $columns . ')');
+    } catch (PDOException $e) {
+        // Движок без полнотекста или таблица ещё не InnoDB.
+    }
+}
+
 function ensureGrowthSchema(PDO $pdo): void
 {
     static $done = false;
@@ -170,6 +215,8 @@ function ensureGrowthSchema(PDO $pdo): void
     growthExecSqlFile($pdo, GROWTH_SCHEMA_SPRINT2_FILE);
     growthExecSqlFile($pdo, GROWTH_SCHEMA_SPRINT3_FILE);
     growthExecSqlFile($pdo, GROWTH_SCHEMA_SPRINT4_FILE);
+    growthExecSqlFile($pdo, GROWTH_SCHEMA_SPRINT5_FILE);
+    growthEnsureSprint5Search($pdo);
     growthMigrateItemStatus($pdo);
     growthLinkAttemptForeignKeys($pdo);
     $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');

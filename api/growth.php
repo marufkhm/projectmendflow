@@ -2,9 +2,10 @@
 /**
  * growth.php — «Развитие»: помощник личного развития (спринт 1).
  *
- * GET  action=map | today | plan | consent | diagnostic | topic | week_summary | catalog | item
- * POST action=report | consent | diagnostic | answer | begin_test | reflect | level_claim | delete_my_data
- * Квизы, план и повторения считаются без LLM. report — прежний обработчик жалоб.
+ * GET  action=map | today | plan | consent | diagnostic | topic | week_summary | catalog | item | coach
+ * POST action=report | consent | diagnostic | answer | begin_test | reflect | level_claim | delete_my_data | submit_task | coach
+ * Квизы, план и повторения считаются без LLM. Открытая сдача идёт в Groq или в очередь.
+ * report — прежний обработчик жалоб, в том числе «не согласен с оценкой».
  *
  * Роль берётся из активной цели пользователя (pd_user_goals), иначе ?role, иначе pm.
  */
@@ -17,6 +18,8 @@ require_once __DIR__ . '/growth_schema_lib.php';
 require_once __DIR__ . '/growth_seed_lib.php';
 require_once __DIR__ . '/growth_reports_lib.php';
 require_once __DIR__ . '/growth_learn_lib.php';
+require_once __DIR__ . '/growth_task_lib.php';
+require_once __DIR__ . '/growth_coach.php';
 
 const GROWTH_SESSION_MINUTES = 25;
 const GROWTH_DEFAULT_HOURS_PER_WEEK = 3;
@@ -32,6 +35,21 @@ function grJson($data, int $code = 200): void
 function grRound(?float $x, int $digits = 3): ?float
 {
     return $x === null ? null : round($x, $digits);
+}
+
+/** Имя, почта и id снимаются до промпта. В промпт уходит только результат growthAnonymizeText. */
+function grLearnerSecrets(PDO $pdo, int $userId): array
+{
+    $st = $pdo->prepare('SELECT first_name, last_name, email FROM users WHERE id = ?');
+    $st->execute([$userId]);
+    $row = $st->fetch() ?: [];
+    $first = trim((string)($row['first_name'] ?? ''));
+    $last = trim((string)($row['last_name'] ?? ''));
+    $full = trim($first . ' ' . $last);
+    return array_values(array_filter(
+        [$first, $last, $full, trim((string)($row['email'] ?? '')), (string)$userId],
+        fn($s) => $s !== ''
+    ));
 }
 
 /** @return array{0: array, 1: ?array} [роль, активная цель] */
@@ -449,7 +467,21 @@ try {
         }
         [$role, $goal] = grResolveRole($pdo, $userId);
         try {
-            $out = growthLearnPost($pdo, $userId, $action, $data, $role, $goal);
+            if ($action === 'submit_task') {
+                $out = growthSubmitTask($pdo, $userId, $data, grLearnerSecrets($pdo, $userId));
+            } elseif ($action === 'coach') {
+                $topicId = isset($data['topic_id']) ? (int)$data['topic_id'] : null;
+                $out = growthCoachAsk(
+                    $pdo,
+                    $userId,
+                    (int)$role['id'],
+                    (string)($data['question'] ?? ''),
+                    grLearnerSecrets($pdo, $userId),
+                    $topicId
+                );
+            } else {
+                $out = growthLearnPost($pdo, $userId, $action, $data, $role, $goal);
+            }
         } catch (GrowthConsentException $e) {
             grJson(['error' => $e->getMessage(), 'needs_consent' => true], 403);
         } catch (InvalidArgumentException $e) {
@@ -467,6 +499,10 @@ try {
 
     $action = trim((string)($_GET['action'] ?? 'map'));
     [$role, $goal] = grResolveRole($pdo, $userId);
+
+    if ($action === 'coach') {
+        grJson(growthCoachBudget($pdo, $userId));
+    }
 
     if (in_array($action, ['consent', 'diagnostic', 'topic', 'item', 'week_summary', 'catalog'], true)) {
         try {

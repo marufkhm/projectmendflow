@@ -138,5 +138,12 @@ check('днём контент не съедает резерв учеников
 check('днём контент берёт только остаток', growthContentMaySpend(14, 10, 10, 100));
 check('ночью контент берёт общий остаток', growthContentMaySpend(3, 10, 50, 100));
 
+$taskSrc = file_get_contents(__DIR__ . '/../api/growth_task_lib.php');
+$coachSrc = file_get_contents(__DIR__ . '/../api/growth_coach.php');
+check('сдача не вызывает общую цепочку llmChat', !str_contains($taskSrc, 'llmChat(') && !str_contains($coachSrc, 'llmChat('));
+check('сдача не адресует Gemini', !str_contains($taskSrc, "llmHttpChatProvider('gemini'") && !str_contains($coachSrc, 'gemini'));
+$learnSrc = file_get_contents(__DIR__ . '/../api/growth_learn_lib.php');
+check('модуль ответа по-прежнему без LLM', !str_contains($learnSrc, 'llmChat') && !str_contains($learnSrc, 'llm_lib'));
+
 echo "\n{$passed} passed, {$failed} failed\n";
 exit($failed ? 1 : 0);
