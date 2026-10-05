@@ -22099,6 +22099,20 @@ button.art-tag-chip:hover {
   margin: 0; padding: 10px 14px; border-radius: var(--radius-sm);
   background: var(--tag-bg); color: var(--tag-ink); font-size: 14px;
 }
+.gr-flash { margin: 0; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border); }
+.gr-check, .gr-field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--ink); }
+.gr-field input, .gr-field textarea { width: 100%; box-sizing: border-box; }
+.gr-options, .gr-confs, .gr-card-actions { display: flex; flex-direction: column; gap: 8px; }
+.gr-option, .gr-conf {
+  min-height: 44px; text-align: left; padding: 10px 12px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer;
+}
+.gr-option.is-on, .gr-conf.is-on { border-color: var(--accent); background: var(--tag-bg); }
+.gr-confs { flex-direction: row; flex-wrap: wrap; }
+.gr-conf { flex: 1 1 120px; text-align: center; }
+@media (max-width: 720px) {
+  .gr-confs { flex-direction: column; }
+}
 
 .gr-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .gr-stat {

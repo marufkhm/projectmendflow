@@ -31,8 +31,14 @@
   ];
   const GR_TABS = [
     { key: 'today', label: 'Сегодня' },
+    { key: 'session', label: 'Сессия' },
     { key: 'map', label: 'Карта навыков' },
     { key: 'quality', label: 'Качество' },
+  ];
+  const GR_CONF = [
+    [1, 'Сомневаюсь'],
+    [2, 'Нормально'],
+    [3, 'Уверен'],
   ];
   const GR_REPORT_REASONS = [
     ['fact_error', 'Ошибка в факте'],
@@ -48,6 +54,13 @@
     map: null,
     openTopics: new Set(),
     requestId: 0,
+    pick: '',
+    confidence: 2,
+    testId: 0,
+    phase: 'test',
+    topicId: 0,
+    claimId: 0,
+    deleteArmed: false,
   };
 
   function grPct(p) {
@@ -90,6 +103,7 @@
       <div class="gr-body" id="grBody" aria-live="polite"></div>`;
 
     root.addEventListener('click', grOnClick);
+    root.addEventListener('submit', grOnSubmit);
   }
 
   function grSyncTabs() {
@@ -292,8 +306,8 @@
         ${next.next_concept ? `<p class="gr-card-text">Понятие: <strong>${esc(next.next_concept.name)}</strong></p>` : ''}
         <p class="gr-card-text">${esc(GR_ENTRY[next.entry_mode] || GR_ENTRY.novice)}</p>
         <div class="gr-card-actions">
-          <button type="button" class="primary-button" data-gr-open-topic="${next.topic_id}">Открыть тему</button>
-          <span class="gr-card-hint">Сессия — ${+d.session_minutes || 25} мин</span>
+          <button type="button" class="primary-button" data-gr-session-topic="${next.topic_id}">Начать сессию (${+d.session_minutes || 25} мин)</button>
+          <button type="button" class="ghost-button" data-gr-open-topic="${next.topic_id}">На карте</button>
         </div>
       </section>`
       : `<section class="gr-card"><h2 class="gr-card-title">Все темы освоены</h2><p class="gr-card-text">Новые темы появятся, когда библиотека роли пополнится.</p></section>`;
@@ -303,6 +317,7 @@
       ? `<ul class="gr-list">${reviews.map((r) => `<li class="gr-review${r.confident_error ? ' is-confident' : ''}">
           <span class="gr-review-skill">${esc(r.skill_name)}${r.confident_error ? ' · уверенная ошибка' : ''}</span>
           <span class="gr-review-prompt">${esc(r.prompt)}</span>
+          <button type="button" class="ghost-button" data-gr-session-review="${r.item_id}">Ответить</button>
         </li>`).join('')}</ul>`
       : '<p class="gr-card-text">На сегодня повторений нет. Ошибки из тестов вернутся сюда через день, неделю и месяц.</p>';
 
@@ -333,6 +348,279 @@
       </div>`;
   }
 
+  function grAiNote(ai, note) {
+    if (ai) return '';
+    return `<p class="gr-notice">${esc(note || 'ИИ сейчас недоступен — проверка идёт по ключу ответа, без модели.')}</p>`;
+  }
+
+  function grConsentHtml(consent) {
+    const c = consent || {};
+    return `<form class="gr-card gr-consent" data-gr-consent>
+      <h2 class="gr-card-title">Согласие</h2>
+      <p class="gr-card-text">Без согласия на обработку ответов «Развитие» их не сохраняет. Согласие на ИИ отдельно: без него ответы не уходят зарубежному провайдеру. Квизы проверяются локально в любом случае.</p>
+      <label class="gr-check"><input type="checkbox" name="data_ok" ${c.data_ok ? 'checked' : ''}> Обрабатывать мои ответы в «Развитии»</label>
+      <label class="gr-check"><input type="checkbox" name="ai_ok" ${c.ai_ok ? 'checked' : ''}> Можно отправлять ответы зарубежному ИИ-провайдеру</label>
+      <button type="submit" class="primary-button">Сохранить</button>
+    </form>`;
+  }
+
+  function grQuestionHtml(item) {
+    if (!item) {
+      return '<p class="gr-card-text">Вопросов с автопроверкой пока нет. Когда библиотека пополнится, они появятся здесь.</p>';
+    }
+    grState.pick = '';
+    const options = (item.options || []).map((o) =>
+      `<button type="button" class="gr-option" data-gr-opt="${esc(o.id)}">${esc(o.text)}</button>`
+    ).join('');
+    const conf = GR_CONF.map(([n, label]) =>
+      `<button type="button" class="gr-conf${n === grState.confidence ? ' is-on' : ''}" data-gr-conf="${n}">${esc(label)}</button>`
+    ).join('');
+    const field = item.needs_text
+      ? '<label class="gr-field">Ответ<textarea name="text" rows="4" maxlength="4000"></textarea></label>'
+      : `<div class="gr-options" role="group" aria-label="Варианты">${options}</div>`;
+    return `<form class="gr-card gr-q" data-gr-answer data-item="${+item.id || 0}">
+      <p class="gr-card-kicker">${item.status === 'probation' ? 'Испытательный срок · вес ответа 0.5' : 'Вопрос'}</p>
+      <h2 class="gr-card-title">${esc(item.prompt)}</h2>
+      ${field}
+      <div class="gr-confs" role="group" aria-label="Уверенность">${conf}</div>
+      <button type="submit" class="primary-button">Ответить</button>
+    </form>
+    ${grReportForm('item', item.id)}`;
+  }
+
+  function grFlashHtml(text) {
+    return text ? `<p class="gr-flash">${esc(text)}</p>` : '';
+  }
+
+  async function grPost(body) {
+    return window.api('/growth.php', { method: 'POST', body: JSON.stringify(body) });
+  }
+
+  function grAnswerFlash(data) {
+    if (!data) return '';
+    if (data.deferred) return data.message || 'Оценим позже.';
+    if (data.show_now === false) return data.message || 'Ответ записан. Разбор после мини-теста.';
+    const bits = [];
+    if (data.explanation) bits.push(data.explanation);
+    if (data.review && data.review.due_days) bits.push('Повторение вернётся через ' + data.review.due_days + ' дн.');
+    if (data.test) {
+      bits.push(data.test.passed ? 'Мини-тест сдан.' : 'Мини-тест пока не сдан.');
+      (data.test.reasons || []).forEach((r) => bits.push(r));
+    }
+    if (data.mastery && data.counted) bits.push('Уровень понятия: ' + Math.round(data.mastery.p * 100) + '%.');
+    return bits.join(' ');
+  }
+
+  async function grRenderSessionHome() {
+    const body = grBody();
+    if (!body) return;
+    body.innerHTML = grLoadingHtml('Открываем сессию…');
+    const reqId = grState.requestId;
+    try {
+      const [consent, diag, week] = await Promise.all([
+        window.api('/growth.php?action=consent'),
+        window.api('/growth.php?action=diagnostic'),
+        window.api('/growth.php?action=week_summary'),
+      ]);
+      if (reqId !== grState.requestId) return;
+      const c = consent.consent || {};
+      const asked = +diag.asked || 0;
+      const length = +diag.length || 12;
+      const diagBtn = diag.done
+        ? `<p class="gr-card-text">${esc(diag.message || 'Диагностика уже пройдена.')}</p>`
+        : `<button type="button" class="primary-button" data-gr-go="diagnostic">${asked ? `Продолжить диагностику (${asked} из ${length})` : `Диагностика (${length} вопросов)`}</button>`;
+      body.innerHTML = `
+        ${grAiNote(consent.ai_available, diag.ai_note)}
+        ${c.data_ok ? '' : grConsentHtml(c)}
+        <section class="gr-card">
+          <h2 class="gr-card-title">Сессия</h2>
+          <p class="gr-card-text">25 минут: диагностика или одна тема. Ошибка в тесте возвращается завтра.</p>
+          <div class="gr-card-actions">${diagBtn}
+            <button type="button" class="ghost-button" data-gr-tab="today">К плану на сегодня</button>
+          </div>
+        </section>
+        <section class="gr-card">
+          <h2 class="gr-card-title">Неделя</h2>
+          <p class="gr-card-text">${+week.attempts || 0} ответов, верных ${+week.correct || 0}. Повторений на сегодня: ${+week.reviews_due || 0}.</p>
+          <form class="gr-reflect" data-gr-reflect>
+            <label class="gr-field">${esc(week.prompt || 'Что сдвинулось за неделю?')}
+              <textarea name="answer" rows="3" maxlength="4000"></textarea>
+            </label>
+            <button type="submit" class="ghost-button">Сохранить рефлексию</button>
+          </form>
+        </section>
+        <section class="gr-card">
+          <h2 class="gr-card-title">Поиск по каталогу</h2>
+          <p class="gr-card-text">Без модели: находятся карточки понятий из вашей ветки.</p>
+          <form class="gr-catalog" data-gr-catalog>
+            <label class="gr-field">Запрос<input name="q" maxlength="80" placeholder="Например, воронка"></label>
+            <button type="submit" class="ghost-button">Найти</button>
+          </form>
+          <div class="gr-catalog-out"></div>
+        </section>
+        <section class="gr-card">
+          <h2 class="gr-card-title">Мои данные</h2>
+          <p class="gr-card-text">Удаляются ответы, уровни, план, повторения и согласия. Карта навыков роли остаётся.</p>
+          <button type="button" class="ghost-button" data-gr-delete>${grState.deleteArmed ? 'Подтвердить удаление' : 'Удалить мои данные'}</button>
+        </section>`;
+    } catch (err) {
+      if (reqId !== grState.requestId) return;
+      body.innerHTML = grErrorHtml(err);
+    }
+  }
+
+  async function grShowItem(item, flash, extra) {
+    const body = grBody();
+    if (!body) return;
+    const more = extra || '';
+    body.innerHTML = `${grFlashHtml(flash)}${grQuestionHtml(item)}${more}`;
+  }
+
+  async function grRunDiagnostic(payload) {
+    const body = grBody();
+    if (!body) return;
+    body.innerHTML = grLoadingHtml('Следующий вопрос диагностики…');
+    try {
+      const data = payload || await window.api('/growth.php?action=diagnostic');
+      if (data.needs_consent) {
+        grState.tab = 'session';
+        grSyncTabs();
+        body.innerHTML = grAiNote(data.ai_available) + grConsentHtml(data.consent) + '<p class="gr-card-hint">Диагностика начнётся после согласия на обработку ответов.</p>';
+        return;
+      }
+      const flash = grAnswerFlash(data.last);
+      if (data.done) {
+        body.innerHTML = `${grAiNote(data.ai_available, data.ai_note)}${grFlashHtml(flash)}
+          <section class="gr-card"><h2 class="gr-card-title">Диагностика</h2>
+          <p class="gr-card-text">${esc(data.message || 'Готово.')}</p>
+          <button type="button" class="primary-button" data-gr-tab="map">Открыть карту</button></section>`;
+        return;
+      }
+      grState.phase = 'probe';
+      grState.testId = 0;
+      body.innerHTML = `${grAiNote(data.ai_available, data.ai_note)}
+        <p class="gr-card-hint">Диагностика · ${+data.asked || 0} из ${+data.length || 12}</p>
+        ${grFlashHtml(flash)}${grQuestionHtml(data.item)}`;
+    } catch (err) {
+      if (err && err.status === 403 && err.data && err.data.needs_consent) {
+        body.innerHTML = grConsentHtml(null);
+        return;
+      }
+      body.innerHTML = grErrorHtml(err);
+    }
+  }
+
+  async function grOpenTopicSession(topicId) {
+    const body = grBody();
+    if (!body) return;
+    grState.tab = 'session';
+    grSyncTabs();
+    grState.topicId = topicId;
+    body.innerHTML = grLoadingHtml('Открываем тему…');
+    try {
+      const data = await window.api('/growth.php?action=topic&id=' + topicId);
+      grState.phase = data.entry_mode === 'base' && data.try_item ? 'pf' : 'lesson';
+      const card = data.card ? `<section class="gr-card">
+        <p class="gr-card-kicker">${esc(data.entry_note || '')}</p>
+        <h2 class="gr-card-title">${esc(data.topic.name)}</h2>
+        ${grStepBar(data.steps)}
+        ${data.card.problem ? `<p class="gr-card-text"><strong>Зачем.</strong> ${esc(data.card.problem)}</p>` : ''}
+        ${data.card.concept ? `<p class="gr-card-text">${esc(data.card.concept)}</p>` : ''}
+        ${data.card.example ? `<p class="gr-card-text"><strong>Пример.</strong> ${esc(data.card.example)}</p>` : ''}
+        ${data.card.typical_mistake ? `<p class="gr-card-text"><strong>Ошибка.</strong> ${esc(data.card.typical_mistake)}</p>` : ''}
+        ${data.card.attribution ? `<p class="gr-attr">${esc(data.card.attribution)}</p>` : ''}
+        ${grReportForm('concept', data.card.id)}
+        <div class="gr-card-actions">
+          <button type="button" class="primary-button" data-gr-begin="${topicId}">К мини-тесту</button>
+          <button type="button" class="ghost-button" data-gr-claim="know" data-topic="${topicId}">Я это знаю</button>
+          <button type="button" class="ghost-button" data-gr-claim="dont_know" data-topic="${topicId}">Я это не знаю</button>
+        </div>
+      </section>` : `<section class="gr-card"><h2 class="gr-card-title">${esc(data.topic.name)}</h2><p class="gr-card-text">Карточка темы ещё не опубликована.</p></section>`;
+      if (data.try_item) {
+        grState.phase = 'pf';
+        body.innerHTML = `${grAiNote(data.ai_available, data.ai_note)}
+          <p class="gr-card-hint">${esc(data.entry_note || '')} Этот ответ уровень не меняет.</p>
+          ${grQuestionHtml(data.try_item)}`;
+        return;
+      }
+      body.innerHTML = `${grAiNote(data.ai_available, data.ai_note)}${card}`;
+    } catch (err) {
+      body.innerHTML = grErrorHtml(err);
+    }
+  }
+
+  async function grOpenReview(itemId) {
+    const body = grBody();
+    if (!body) return;
+    grState.tab = 'session';
+    grSyncTabs();
+    grState.phase = 'review';
+    grState.testId = 0;
+    body.innerHTML = grLoadingHtml('Открываем повторение…');
+    try {
+      const data = await window.api('/growth.php?action=item&id=' + itemId);
+      body.innerHTML = `<p class="gr-card-hint">Повторение. Ошибка снова вернётся завтра.</p>${grQuestionHtml(data.item)}`;
+    } catch (err) {
+      body.innerHTML = grErrorHtml(err);
+    }
+  }
+
+  async function grSendAnswer(form) {
+    const body = grBody();
+    const itemId = +form.dataset.item;
+    const text = form.querySelector('textarea[name="text"]')?.value || '';
+    const button = form.querySelector('button[type="submit"]');
+    if (form.querySelector('[data-gr-opt]') && !grState.pick) {
+      form.insertAdjacentHTML('beforeend', '<p class="gr-flash">Выберите вариант.</p>');
+      return;
+    }
+    if (button) button.disabled = true;
+    try {
+      const data = await grPost({
+        action: grState.phase === 'probe' ? 'diagnostic' : 'answer',
+        item_id: itemId,
+        option_id: grState.pick,
+        text,
+        confidence: grState.confidence,
+        phase: grState.phase === 'probe' ? 'probe' : grState.phase,
+        topic_test_id: grState.testId || undefined,
+        diagnostic: grState.phase === 'probe' ? 1 : 0,
+      });
+      if (grState.phase === 'probe') {
+        await grRunDiagnostic(data);
+        return;
+      }
+      const flash = grAnswerFlash(data);
+      if (data.next_item) {
+        await grShowItem(data.next_item, flash);
+        return;
+      }
+      if (data.test) {
+        body.innerHTML = `${grFlashHtml(flash)}<section class="gr-card"><h2 class="gr-card-title">${data.test.passed ? 'Можно идти дальше' : 'Пока рано закрывать тему'}</h2>
+          <button type="button" class="primary-button" data-gr-tab="today">К сегодня</button></section>`;
+        return;
+      }
+      if (grState.phase === 'pf' && grState.topicId) {
+        body.innerHTML = grFlashHtml(flash);
+        const keep = body.innerHTML;
+        await grOpenTopicSession(grState.topicId);
+        body.insertAdjacentHTML('afterbegin', keep);
+        return;
+      }
+      body.innerHTML = `${grFlashHtml(flash || 'Ответ сохранён.')}<button type="button" class="ghost-button" data-gr-tab="today">К сегодня</button>`;
+    } catch (err) {
+      if (button) button.disabled = false;
+      if (err && err.status === 403 && err.data && err.data.needs_consent) {
+        body.innerHTML = grConsentHtml(null) + `<p class="gr-flash">${esc(err.message)}</p>`;
+        return;
+      }
+      const note = form.querySelector('.gr-report-note') || document.createElement('p');
+      note.className = 'gr-flash';
+      note.textContent = (err && err.message) || 'Не удалось сохранить ответ.';
+      form.appendChild(note);
+    }
+  }
+
   async function grLoadTab(tab) {
     grRenderShell();
     grState.tab = tab || grState.tab;
@@ -347,10 +635,13 @@
     const reqId = ++grState.requestId;
     const loading = grState.tab === 'map'
       ? 'Загружаем карту навыков…'
-      : (grState.tab === 'quality' ? 'Загружаем ворота качества…' : 'Собираем план на сегодня…');
+      : (grState.tab === 'quality' ? 'Загружаем ворота качества…' : (grState.tab === 'session' ? 'Открываем сессию…' : 'Собираем план на сегодня…'));
     body.innerHTML = grLoadingHtml(loading);
     try {
-      if (grState.tab === 'map') {
+      if (grState.tab === 'session') {
+        if (reqId !== grState.requestId) return;
+        await grRenderSessionHome();
+      } else if (grState.tab === 'map') {
         const d = await window.api('/growth.php?action=map');
         if (reqId !== grState.requestId) return;
         grState.map = d;
@@ -404,6 +695,47 @@
       grLoadTab(grState.tab);
       return;
     }
+    const go = e.target.closest('[data-gr-go]');
+    if (go && go.dataset.grGo === 'diagnostic') {
+      grRunDiagnostic();
+      return;
+    }
+    const topicBtn = e.target.closest('[data-gr-session-topic]');
+    if (topicBtn) {
+      grOpenTopicSession(+topicBtn.dataset.grSessionTopic);
+      return;
+    }
+    const reviewBtn = e.target.closest('[data-gr-session-review]');
+    if (reviewBtn) {
+      grOpenReview(+reviewBtn.dataset.grSessionReview);
+      return;
+    }
+    const opt = e.target.closest('[data-gr-opt]');
+    if (opt) {
+      grState.pick = opt.dataset.grOpt;
+      opt.parentElement?.querySelectorAll('[data-gr-opt]').forEach((b) => b.classList.toggle('is-on', b === opt));
+      return;
+    }
+    const conf = e.target.closest('[data-gr-conf]');
+    if (conf) {
+      grState.confidence = +conf.dataset.grConf || 2;
+      conf.parentElement?.querySelectorAll('[data-gr-conf]').forEach((b) => b.classList.toggle('is-on', b === conf));
+      return;
+    }
+    const begin = e.target.closest('[data-gr-begin]');
+    if (begin) {
+      grBeginTest(+begin.dataset.grBegin);
+      return;
+    }
+    const claim = e.target.closest('[data-gr-claim]');
+    if (claim) {
+      grStartClaim(claim.dataset.grClaim, +claim.dataset.topic);
+      return;
+    }
+    if (e.target.closest('[data-gr-delete]')) {
+      grDeleteData();
+      return;
+    }
     const openBtn = e.target.closest('[data-gr-open-topic]');
     if (openBtn) {
       grOpenTopic(+openBtn.dataset.grOpenTopic);
@@ -423,6 +755,148 @@
       if (open) grState.openTopics.add(id); else grState.openTopics.delete(id);
       card?.classList.toggle('is-open', open);
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+  }
+
+  async function grBeginTest(topicId) {
+    const body = grBody();
+    if (!body) return;
+    body.innerHTML = grLoadingHtml('Собираем мини-тест…');
+    try {
+      const data = await grPost({ action: 'begin_test', topic_id: topicId });
+      grState.phase = 'test';
+      grState.testId = +data.test_id || 0;
+      grState.topicId = topicId;
+      const hint = data.feedback_mode === 'end'
+        ? 'Разбор откроется после всего мини-теста.'
+        : 'Разбор виден после каждого ответа.';
+      body.innerHTML = `${grAiNote(data.ai_available)}<p class="gr-card-hint">${esc(hint)} Вопрос 1 из ${+data.total || 1}. Порог ${Math.round((+data.threshold || 0.8) * 100)}%.</p>${grQuestionHtml(data.item)}`;
+    } catch (err) {
+      if (err && err.status === 403 && err.data && err.data.needs_consent) {
+        body.innerHTML = grConsentHtml(null);
+        return;
+      }
+      body.innerHTML = grErrorHtml(err);
+    }
+  }
+
+  async function grStartClaim(claim, topicId) {
+    const body = grBody();
+    if (!body) return;
+    try {
+      const data = await grPost({ action: 'level_claim', topic_id: topicId, claim });
+      grState.claimId = +data.claim_id || 0;
+      grState.phase = 'probe';
+      const items = data.items || [];
+      if (!items.length) {
+        body.innerHTML = `<section class="gr-card"><p class="gr-card-text">${esc(data.note || 'Проверочных вопросов пока нет.')}</p></section>`;
+        return;
+      }
+      grState.claimQueue = items;
+      body.innerHTML = `<p class="gr-card-hint">${esc(data.note || '')}</p>${grQuestionHtml(items[0])}`;
+    } catch (err) {
+      body.innerHTML = grErrorHtml(err);
+    }
+  }
+
+  async function grDeleteData() {
+    const body = grBody();
+    if (!grState.deleteArmed) {
+      grState.deleteArmed = true;
+      await grRenderSessionHome();
+      return;
+    }
+    grState.deleteArmed = false;
+    try {
+      await grPost({ action: 'delete_my_data' });
+      body.innerHTML = '<section class="gr-card"><h2 class="gr-card-title">Данные «Развития» удалены</h2><p class="gr-card-text">Ответы, уровни, план и согласия стёрты. Карта роли на месте.</p></section>';
+    } catch (err) {
+      body.innerHTML = grErrorHtml(err);
+    }
+  }
+
+  async function grOnSubmit(e) {
+    const consent = e.target.closest('[data-gr-consent]');
+    if (consent) {
+      e.preventDefault();
+      try {
+        await grPost({
+          action: 'consent',
+          data_ok: !!consent.querySelector('[name="data_ok"]')?.checked,
+          ai_ok: !!consent.querySelector('[name="ai_ok"]')?.checked,
+        });
+        await grRenderSessionHome();
+      } catch (err) {
+        consent.insertAdjacentHTML('beforeend', `<p class="gr-flash">${esc(err.message || 'Не сохранилось')}</p>`);
+      }
+      return;
+    }
+    const answer = e.target.closest('[data-gr-answer]');
+    if (answer) {
+      e.preventDefault();
+      if (grState.claimId && grState.claimQueue) {
+        await grSendClaim(answer);
+        return;
+      }
+      await grSendAnswer(answer);
+      return;
+    }
+    const reflect = e.target.closest('[data-gr-reflect]');
+    if (reflect) {
+      e.preventDefault();
+      const text = reflect.querySelector('textarea')?.value || '';
+      try {
+        await grPost({ action: 'reflect', kind: 'week', answer: text });
+        reflect.insertAdjacentHTML('beforeend', '<p class="gr-flash">Рефлексия сохранена.</p>');
+      } catch (err) {
+        reflect.insertAdjacentHTML('beforeend', `<p class="gr-flash">${esc((err && err.message) || 'Не сохранилось')}</p>`);
+      }
+      return;
+    }
+    const catalog = e.target.closest('[data-gr-catalog]');
+    if (catalog) {
+      e.preventDefault();
+      const q = catalog.querySelector('input')?.value || '';
+      const out = catalog.parentElement?.querySelector('.gr-catalog-out');
+      try {
+        const data = await window.api('/growth.php?action=catalog&q=' + encodeURIComponent(q));
+        const rows = (data.items || []).map((c) => `<li><button type="button" class="gr-link" data-gr-session-topic="${c.topic_id}">${esc(c.name)}</button> · ${esc(c.topic)}<p class="gr-card-text">${esc(c.concept || c.problem || '')}</p></li>`).join('');
+        if (out) out.innerHTML = rows ? `<ul class="gr-list">${rows}</ul><p class="gr-card-hint">${esc(data.note || '')}</p>` : '<p class="gr-card-text">Ничего не нашлось.</p>';
+      } catch (err) {
+        if (out) out.innerHTML = `<p class="gr-flash">${esc(err.message || 'Поиск не удался')}</p>`;
+      }
+    }
+  }
+
+  async function grSendClaim(form) {
+    const itemId = +form.dataset.item;
+    const queue = grState.claimQueue || [];
+    grState.claimAnswers = grState.claimAnswers || [];
+    grState.claimAnswers.push({
+      item_id: itemId,
+      option_id: grState.pick,
+      text: form.querySelector('textarea[name="text"]')?.value || '',
+      confidence: grState.confidence,
+    });
+    const rest = queue.filter((item) => !grState.claimAnswers.some((a) => a.item_id === item.id));
+    if (rest.length) {
+      grState.claimQueue = rest;
+      await grShowItem(rest[0], '');
+      return;
+    }
+    const body = grBody();
+    try {
+      const data = await grPost({
+        action: 'level_claim',
+        claim_id: grState.claimId,
+        answers: grState.claimAnswers,
+      });
+      grState.claimId = 0;
+      grState.claimQueue = null;
+      grState.claimAnswers = null;
+      body.innerHTML = `<section class="gr-card"><h2 class="gr-card-title">${data.outcome === 'confirmed' ? 'Проверка совпала с самооценкой' : 'Проверка разошлась с самооценкой'}</h2><p class="gr-card-text">${esc(data.note || '')} Верных: ${+data.correct || 0} из ${+data.n || 0}.</p></section>`;
+    } catch (err) {
+      body.innerHTML = grErrorHtml(err);
     }
   }
 

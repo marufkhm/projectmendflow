@@ -592,6 +592,11 @@ function growthLearnAnswer(PDO $pdo, int $userId, array $in, string $now = 'now'
         if ($applied['review']) {
             growthUpsertReview($pdo, $userId, $item, $applied['review'], $clock, $phase === 'review');
         }
+        if ($phase === 'pf' && !empty($item['topic_id'])) {
+            $pdo->prepare(
+                "UPDATE pd_topic_progress SET step = 'lesson' WHERE user_id = ? AND topic_id = ? AND step = 'entry'"
+            )->execute([$userId, (int)$item['topic_id']]);
+        }
 
         $closed = null;
         $nextItem = null;
