@@ -66,12 +66,21 @@ function gaQualitySummary(PDO $pdo): array
         'SELECT provider, model, requests_used, tokens_used
          FROM pd_llm_quota WHERE day = CURDATE() ORDER BY provider, model'
     )->fetchAll();
+    $retired = (int)$pdo->query("SELECT COUNT(*) FROM pd_items WHERE status = 'retired'")->fetchColumn();
+    $reports = $pdo->query(
+        "SELECT id, entity, entity_id, reason, status, kind
+         FROM pd_item_reports
+         ORDER BY id DESC
+         LIMIT 20"
+    )->fetchAll();
     return [
         'candidates' => $byStatus,
         'gates' => $gates,
         'rejected' => $rejected,
         'content' => $live,
         'quota_today' => $quota,
+        'retired' => $retired,
+        'reports' => $reports,
     ];
 }
 

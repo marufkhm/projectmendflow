@@ -2,8 +2,8 @@
 /**
  * growth.php — «Развитие»: помощник личного развития (спринт 1).
  *
- * GET  action=map | today | plan | consent | diagnostic | topic | week_summary | catalog | item | coach
- * POST action=report | consent | diagnostic | answer | begin_test | reflect | level_claim | delete_my_data | submit_task | coach
+ * GET  action=map | today | plan | consent | diagnostic | topic | week_summary | catalog | item | coach | practice
+ * POST action=report | consent | diagnostic | answer | begin_test | reflect | level_claim | delete_my_data | submit_task | coach | sim_start | sim_hint | sim_choose | sim_debrief | dialog_start | dialog_reply | finale | kanban
  * Квизы, план и повторения считаются без LLM. Открытая сдача идёт в Groq или в очередь.
  * report — прежний обработчик жалоб, в том числе «не согласен с оценкой».
  *
@@ -20,6 +20,7 @@ require_once __DIR__ . '/growth_reports_lib.php';
 require_once __DIR__ . '/growth_learn_lib.php';
 require_once __DIR__ . '/growth_task_lib.php';
 require_once __DIR__ . '/growth_coach.php';
+require_once __DIR__ . '/growth_practice_lib.php';
 
 const GROWTH_SESSION_MINUTES = 25;
 const GROWTH_DEFAULT_HOURS_PER_WEEK = 3;
@@ -479,6 +480,10 @@ try {
                     grLearnerSecrets($pdo, $userId),
                     $topicId
                 );
+            } elseif (in_array($action, ['sim_start', 'sim_hint', 'sim_choose', 'sim_debrief', 'dialog_start', 'dialog_reply', 'finale', 'kanban'], true)) {
+                growthRequireDataConsent($pdo, $userId);
+                $live = $action === 'sim_debrief' && growthLearnAiAvailable($pdo, $userId);
+                $out = growthPracticePost($pdo, $userId, $action, $data, $live);
             } else {
                 $out = growthLearnPost($pdo, $userId, $action, $data, $role, $goal);
             }
@@ -502,6 +507,13 @@ try {
 
     if ($action === 'coach') {
         grJson(growthCoachBudget($pdo, $userId));
+    }
+
+    if ($action === 'practice') {
+        grJson(growthPracticeCatalog() + [
+            'ai_available' => growthLearnAiAvailable($pdo, $userId),
+            'ai_note' => 'Последствия считает движок. Если ИИ выключен, разбор — готовый шаблон, квизы и план работают как раньше.',
+        ]);
     }
 
     if (in_array($action, ['consent', 'diagnostic', 'topic', 'item', 'week_summary', 'catalog'], true)) {
