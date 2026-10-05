@@ -25,7 +25,7 @@ function growthGrowthCallsToday(PDO $pdo, int $userId): int
     $st = $pdo->prepare(
         "SELECT COUNT(*) FROM pd_llm_calls
          WHERE user_id = ? AND from_cache = 0
-           AND purpose IN ('grade','coach')
+           AND purpose IN ('grade','coach','debrief')
            AND created_at >= CURDATE()"
     );
     $st->execute([$userId]);
@@ -103,7 +103,7 @@ function growthItemRubric(array $item): array
  */
 function growthLearnerGroqChat(PDO $pdo, int $userId, array $messages, string $purpose, float $temperature = 0.7): string
 {
-    if (!in_array($purpose, ['grade', 'coach'], true)) {
+    if (!in_array($purpose, ['grade', 'coach', 'debrief'], true)) {
         throw new InvalidArgumentException('Назначение вызова');
     }
     growthAssertAiGrowthBudget($pdo, $userId);

@@ -313,6 +313,60 @@ function growthCapstoneGrade(array $question, string $optionId): array
     return ['known' => $known, 'score' => $correct ? 1.0 : 0.0];
 }
 
+/** Экран сквозного кейса: без отметки верного варианта. */
+function growthCapstonePublic(array $question): array
+{
+    $options = [];
+    foreach ($question['options'] ?? [] as $opt) {
+        if (!is_array($opt)) {
+            continue;
+        }
+        $options[] = [
+            'id' => (string)($opt['id'] ?? ''),
+            'text' => (string)($opt['text'] ?? ''),
+        ];
+    }
+    return [
+        'block' => (string)($question['block'] ?? ''),
+        'prompt' => (string)($question['prompt'] ?? ''),
+        'options' => $options,
+    ];
+}
+
+/**
+ * Успешное повторение не раньше чем через день после первого ответа по теме.
+ *
+ * @param list<array{score?:float,phase?:string,at?:int}> $attempts
+ */
+function growthHasDelayedReview(array $attempts, int $minGap = 86400): bool
+{
+    $first = null;
+    foreach ($attempts as $attempt) {
+        $at = (int)($attempt['at'] ?? 0);
+        if ($at <= 0) {
+            continue;
+        }
+        if ($first === null || $at < $first) {
+            $first = $at;
+        }
+    }
+    if ($first === null) {
+        return false;
+    }
+    foreach ($attempts as $attempt) {
+        if (($attempt['phase'] ?? '') !== 'review') {
+            continue;
+        }
+        if ((float)($attempt['score'] ?? 0) < 1) {
+            continue;
+        }
+        if ((int)($attempt['at'] ?? 0) >= $first + $minGap) {
+            return true;
+        }
+    }
+    return false;
+}
+
 function growthKanbanCard(string $stepTitle): array
 {
     $title = trim($stepTitle);

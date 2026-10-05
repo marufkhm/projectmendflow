@@ -90,6 +90,30 @@ function growthSimScenario(string $code): ?array
     return $all[$code] ?? null;
 }
 
+/** Каталог для экрана: названия и сквозные вопросы без ключа. */
+function growthPracticeCatalog(): array
+{
+    $sims = [];
+    $finales = [];
+    foreach (growthSimBlockRows() as $row) {
+        $scenario = growthSimScenarioFromRow($row);
+        $sims[] = [
+            'code' => $scenario['code'],
+            'title' => $scenario['title'],
+            'minutes' => (int)$scenario['minutes'],
+        ];
+        $finales[] = growthCapstonePublic(growthSimCapstoneFromRow($row)) + [
+            'title' => (string)$row[1],
+        ];
+    }
+    $dialog = growthDialogStakeholder();
+    return [
+        'sims' => $sims,
+        'dialog' => ['code' => $dialog['code'], 'title' => $dialog['title']],
+        'finales' => $finales,
+    ];
+}
+
 function growthSimCapstone(string $blockCode): ?array
 {
     foreach (growthSimBlockRows() as $row) {

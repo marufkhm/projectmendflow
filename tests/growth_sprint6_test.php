@@ -10,6 +10,7 @@ if (PHP_SAPI !== 'cli') {
 
 require_once __DIR__ . '/../api/growth_sim_fixture.php';
 require_once __DIR__ . '/../api/growth_stats_lib.php';
+require_once __DIR__ . '/../api/growth_learn_lib.php';
 
 $passed = 0;
 $failed = 0;
@@ -157,10 +158,36 @@ check('одна жалоба идёт на перепроверку', growthRepo
 check('провал G5 подтверждает скрытие', growthReportNext(1, 100, ['G3' => true, 'G4' => true, 'G5' => false]) === 'hide_confirmed');
 check('пройденные G3–G5 оставляют задание', growthReportNext(1, 40, ['G3' => true, 'G4' => true, 'G5' => true]) === 'keep');
 
+$publicCap = growthCapstonePublic(growthSimCapstone('pm.b01_role'));
+check('сквозной кейс на экране без ключа', !str_contains(json_encode($publicCap), 'correct') && count($publicCap['options']) === 4);
+
+$catalog = growthPracticeCatalog();
+check('каталог показывает 13 симуляторов и диалог', count($catalog['sims']) === 13 && $catalog['dialog']['title'] === 'Недовольный стейкхолдер');
+
+$day = 86400;
+check('повтор в тот же день не отложенный', !growthHasDelayedReview([
+    ['score' => 0, 'phase' => 'test', 'at' => 1000],
+    ['score' => 1, 'phase' => 'review', 'at' => 2000],
+]));
+check('верный повтор через день засчитан', growthHasDelayedReview([
+    ['score' => 0, 'phase' => 'test', 'at' => 1000],
+    ['score' => 1, 'phase' => 'review', 'at' => 1000 + $day],
+]));
+
+$tables = growthUserDataTables();
+foreach (['pd_sim_runs', 'pd_coach_threads', 'pd_block_finales'] as $table) {
+    check('удаление забирает ' . $table, in_array($table, $tables, true));
+}
+
+$schema = file_get_contents(__DIR__ . '/../sql/35_growth_sprint6.sql');
+check('схема хранит зерно и разбор', str_contains($schema, 'pd_sim_runs') && str_contains($schema, 'pd_sim_debriefs') && str_contains($schema, 'pd_coach_threads'));
+
 $src = file_get_contents(__DIR__ . '/../api/growth_sim_lib.php')
     . file_get_contents(__DIR__ . '/../api/growth_stats_lib.php')
-    . file_get_contents(__DIR__ . '/../api/growth_sim_fixture.php');
+    . file_get_contents(__DIR__ . '/../api/growth_sim_fixture.php')
+    . file_get_contents(__DIR__ . '/../api/growth_practice_lib.php');
 check('новые правила не вызывают модель', !str_contains($src, 'llmChat') && !str_contains($src, 'llmHttp'));
+check('живая фраза разбора идёт только в Groq', str_contains(file_get_contents(__DIR__ . '/../api/growth_practice_lib.php'), 'growthLearnerGroqChat') && !str_contains($src, "llmHttpChatProvider('gemini'"));
 
 echo "\n{$passed} passed, {$failed} failed\n";
 exit($failed ? 1 : 0);
