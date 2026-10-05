@@ -980,7 +980,7 @@ function growthLearnDiagnostic(PDO $pdo, int $userId, array $role, ?array $goal,
             'consent' => $consent,
         ];
     }
-    if (!$goal) {
+    if (!$goal && !empty($in['item_id'])) {
         $goal = growthEnsureGoal($pdo, $userId, (int)$role['id']);
     }
     $last = null;
