@@ -2,3 +2,4 @@
 # 15 6 * * * cd /var/www/html/mendflow && php api/growth_quota_report.php >> /var/log/mendflow-growth-quota.log 2>&1
 # 30 2 * * * cd /var/www/html/mendflow && php api/growth_content.php blocks2-6 --fixture
 # 40 2 * * * cd /var/www/html/mendflow && php api/growth_content.php blocks7-10 --fixture
+# 50 2 * * * cd /var/www/html/mendflow && php api/growth_content.php blocks11-13 --fixture
