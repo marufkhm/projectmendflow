@@ -284,6 +284,9 @@ function growthUserDataTables(): array
         'pd_consents',
         'pd_llm_calls',
         'pd_coach_turns',
+        'pd_sim_runs',
+        'pd_coach_threads',
+        'pd_block_finales',
     ];
 }
 
