@@ -2,9 +2,9 @@
 /**
  * growth.php — «Развитие»: помощник личного развития (спринт 1).
  *
- * GET action=map   [&role=pm]  карта навыков: блоки → темы → понятия с уровнями
- * GET action=today [&role=pm]  экран «Сегодня»: повторения, следующий шаг, неделя
- * GET action=plan  [&role=pm]  план недели (считается на лету, pd_plans — спринт 2)
+ * GET  action=map | today | plan | consent | diagnostic | topic | week_summary | catalog | item
+ * POST action=report | consent | diagnostic | answer | begin_test | reflect | level_claim | delete_my_data
+ * Квизы, план и повторения считаются без LLM. report — прежний обработчик жалоб.
  *
  * Роль берётся из активной цели пользователя (pd_user_goals), иначе ?role, иначе pm.
  */
@@ -16,6 +16,7 @@ require_once __DIR__ . '/growth_engine.php';
 require_once __DIR__ . '/growth_schema_lib.php';
 require_once __DIR__ . '/growth_seed_lib.php';
 require_once __DIR__ . '/growth_reports_lib.php';
+require_once __DIR__ . '/growth_learn_lib.php';
 
 const GROWTH_SESSION_MINUTES = 25;
 const GROWTH_DEFAULT_HOURS_PER_WEEK = 3;
@@ -396,11 +397,13 @@ function grBuildPlan(PDO $pdo, int $userId, array $role, ?array $goal, array $ma
         return $s;
     }, $plan['steps']);
 
-    return $plan + [
+    $ready = $plan + [
         'week_start' => grWeekStart(),
         'hours_per_week' => (float)$hours,
-        'persisted' => false,
     ];
+    $ready['id'] = growthPersistPlan($pdo, $userId, $goal['id'] ?? null, $ready);
+    $ready['persisted'] = true;
+    return $ready;
 }
 
 function grRoleOut(array $role, ?array $goal): array
@@ -430,21 +433,32 @@ try {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $data = grReadJson();
         $action = trim((string)($data['action'] ?? ''));
-        if ($action !== 'report') {
-            grJson(['error' => 'Неизвестный action'], 400);
+        if ($action === 'report') {
+            if (!checkRateLimit('growth_report_' . $userId, 30, 600)) {
+                grJson(['error' => 'Слишком много жалоб. Попробуйте позже.'], 429);
+            }
+            if (($data['kind'] ?? 'report') === 'flag') {
+                grJson(['error' => 'Флаг ставится из кабинета преподавателя'], 403);
+            }
+            try {
+                $result = growthSubmitReport($pdo, $userId, $data, false);
+            } catch (InvalidArgumentException $e) {
+                grJson(['error' => $e->getMessage()], 400);
+            }
+            grJson(['ok' => true] + $result, $result['already'] ? 200 : 201);
         }
-        if (!checkRateLimit('growth_report_' . $userId, 30, 600)) {
-            grJson(['error' => 'Слишком много жалоб. Попробуйте позже.'], 429);
-        }
-        if (($data['kind'] ?? 'report') === 'flag') {
-            grJson(['error' => 'Флаг ставится из кабинета преподавателя'], 403);
-        }
+        [$role, $goal] = grResolveRole($pdo, $userId);
         try {
-            $result = growthSubmitReport($pdo, $userId, $data, false);
+            $out = growthLearnPost($pdo, $userId, $action, $data, $role, $goal);
+        } catch (GrowthConsentException $e) {
+            grJson(['error' => $e->getMessage(), 'needs_consent' => true], 403);
         } catch (InvalidArgumentException $e) {
             grJson(['error' => $e->getMessage()], 400);
         }
-        grJson(['ok' => true] + $result, $result['already'] ? 200 : 201);
+        if ($out === null) {
+            grJson(['error' => 'Неизвестный action'], 400);
+        }
+        grJson($out, !empty($out['created']) ? 201 : 200);
     }
 
     if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
@@ -453,6 +467,18 @@ try {
 
     $action = trim((string)($_GET['action'] ?? 'map'));
     [$role, $goal] = grResolveRole($pdo, $userId);
+
+    if (in_array($action, ['consent', 'diagnostic', 'topic', 'item', 'week_summary', 'catalog'], true)) {
+        try {
+            $out = growthLearnGet($pdo, $userId, $action, $role, $goal);
+        } catch (InvalidArgumentException $e) {
+            grJson(['error' => $e->getMessage()], 400);
+        }
+        if ($out === null) {
+            grJson(['error' => 'Неизвестный action'], 400);
+        }
+        grJson($out);
+    }
 
     if ($action === 'map') {
         $map = grBuildMap($pdo, $role['id'], $userId);
@@ -510,7 +536,7 @@ try {
                 'minutes_budget' => $plan['minutes_budget'],
             ],
             'stats'           => $map['stats'],
-            'ai_available'    => llmIsConfigured(),
+            'ai_available'    => growthLearnAiAvailable($pdo, $userId),
         ]);
     }
 
@@ -520,6 +546,8 @@ try {
     }
 
     grJson(['error' => 'Неизвестный action'], 400);
+} catch (GrowthConsentException $e) {
+    grJson(['error' => $e->getMessage(), 'needs_consent' => true], 403);
 } catch (PDOException $e) {
     grJson(['error' => 'DB: ' . $e->getMessage()], 500);
 } catch (Throwable $e) {

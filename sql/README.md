@@ -26,6 +26,7 @@ mysql -u mendflow -p mendflow < sql/90_check.sql
 | `30_growth.sql` | «Развитие»: таблицы `pd_*` (спринт 1). `api/growth.php` применяет файл сам при первом запросе, стартовая карта PM — `api/growth_seed_lib.php` |
 | `31_growth_sprint2.sql` | Спринт 2: кейсы, жалобы, поля источника. Статусы `pd_items` `draft/reviewed/flagged` → `probation/live/hidden` переносит `growthMigrateItemStatus()` без удаления строк |
 | `32_growth_sprint3.sql` | Спринт 3: путь по теме, мини-тесты, план недели, рефлексия, заявки уровня, очередь проверки |
+| `33_growth_sprint4.sql` | Спринт 4: согласие на данные и отдельно на ИИ, состав мини-теста |
 | `90_check.sql` | Диагностика (`./db-check.sh`) |
 | `91_reset_email_verification.sql` | Только тест: сброс `email_verified_at` |
 

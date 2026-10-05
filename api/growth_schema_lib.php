@@ -7,6 +7,7 @@
 const GROWTH_SCHEMA_FILE = __DIR__ . '/../sql/30_growth.sql';
 const GROWTH_SCHEMA_SPRINT2_FILE = __DIR__ . '/../sql/31_growth_sprint2.sql';
 const GROWTH_SCHEMA_SPRINT3_FILE = __DIR__ . '/../sql/32_growth_sprint3.sql';
+const GROWTH_SCHEMA_SPRINT4_FILE = __DIR__ . '/../sql/33_growth_sprint4.sql';
 
 const GROWTH_TABLES = [
     'pd_roles', 'pd_skills', 'pd_skill_edges', 'pd_blocks', 'pd_topics', 'pd_concepts',
@@ -17,6 +18,7 @@ const GROWTH_TABLES = [
     'pd_llm_calls', 'pd_llm_quota', 'pd_llm_cache',
     'pd_level_claims', 'pd_topic_progress', 'pd_topic_tests',
     'pd_plans', 'pd_plan_steps', 'pd_reflections', 'pd_review_queue', 'pd_worked_examples',
+    'pd_consents',
 ];
 
 /**
@@ -167,6 +169,7 @@ function ensureGrowthSchema(PDO $pdo): void
     growthExecSqlFile($pdo, GROWTH_SCHEMA_FILE);
     growthExecSqlFile($pdo, GROWTH_SCHEMA_SPRINT2_FILE);
     growthExecSqlFile($pdo, GROWTH_SCHEMA_SPRINT3_FILE);
+    growthExecSqlFile($pdo, GROWTH_SCHEMA_SPRINT4_FILE);
     growthMigrateItemStatus($pdo);
     growthLinkAttemptForeignKeys($pdo);
     $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
