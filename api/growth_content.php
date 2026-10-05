@@ -18,6 +18,7 @@ require_once __DIR__ . '/growth_sources_lib.php';
 require_once __DIR__ . '/growth_block1_lib.php';
 require_once __DIR__ . '/growth_study_lib.php';
 require_once __DIR__ . '/growth_blocks_2_6.php';
+require_once __DIR__ . '/growth_blocks_7_10.php';
 require_once __DIR__ . '/growth_schema_lib.php';
 require_once __DIR__ . '/growth_seed_lib.php';
 require_once __DIR__ . '/llm_lib.php';
@@ -601,6 +602,14 @@ function growthContentRunBlocks26(PDO $pdo, array $opts = []): array
     return $result;
 }
 
+function growthContentRunBlocks710(PDO $pdo, array $opts = []): array
+{
+    $pack = growthBlocks710Pack();
+    return growthContentRunPack($pdo, $pack, [
+        'llm' => ['ok' => false, 'note' => 'блоки 7–10 и soft skills собраны фикстурой, без вызова модели'],
+    ]);
+}
+
 function growthContentCli(array $argv): void
 {
     global $pdo;
@@ -612,7 +621,7 @@ function growthContentCli(array $argv): void
             $mode = 'fixture';
         } elseif ($arg === '--llm' || $arg === '--auto') {
             $mode = 'auto';
-        } elseif ($arg === 'block1' || $arg === 'blocks2-6') {
+        } elseif ($arg === 'block1' || $arg === 'blocks2-6' || $arg === 'blocks7-10') {
             $command = $arg;
         } else {
             fwrite(STDERR, "Неизвестный аргумент {$arg}\n");
@@ -622,6 +631,9 @@ function growthContentCli(array $argv): void
     if ($command === 'blocks2-6') {
         $result = growthContentRunBlocks26($pdo, ['mode' => $mode]);
         $label = 'блоков 2–6';
+    } elseif ($command === 'blocks7-10') {
+        $result = growthContentRunBlocks710($pdo, ['mode' => $mode]);
+        $label = 'блоков 7–10 и soft skills';
     } else {
         $result = growthContentRunBlock1($pdo, ['mode' => $mode]);
         $label = 'блока 1';

@@ -15,6 +15,7 @@ require_once __DIR__ . '/../api/growth_block1_lib.php';
 require_once __DIR__ . '/../api/growth_schema_lib.php';
 require_once __DIR__ . '/../api/growth_content.php';
 require_once __DIR__ . '/../api/growth_blocks_2_6.php';
+require_once __DIR__ . '/../api/growth_blocks_7_10.php';
 require_once __DIR__ . '/../api/growth_reports_lib.php';
 
 $passed = 0;
@@ -308,6 +309,33 @@ foreach ($pack26['candidates'] as $candidate) {
     }
 }
 check('у интервью хватает вопросов на мини-тест', $interviewItems >= 6, (string)$interviewItems);
+
+echo "Фикстура блоков 7–10 и soft skills\n";
+$pack710 = growthBlocks710Pack();
+$existing710 = [];
+$pass710 = 0;
+$topics710 = [];
+$soft710 = 0;
+foreach ($pack710['candidates'] as $candidate) {
+    $topics710[$candidate['topic_code']] = true;
+    if (str_starts_with((string)$candidate['topic_code'], 'soft.')) {
+        $soft710++;
+    }
+    $doc = $pack710['sources'][$candidate['source_key']]['text'];
+    $eval = growthQualityEvaluate($candidate, $doc, $existing710);
+    if ($eval['passed']) {
+        $pass710++;
+        $existing710[] = [
+            'hash' => growthContentHash(growthPayloadStrings($candidate['payload'])),
+            'simhash' => growthSimhash(growthPayloadStrings($candidate['payload'])),
+        ];
+    } else {
+        echo '    ' . growthQualityFailedReason($eval) . ' — ' . $candidate['topic_code'] . ' ' . $candidate['target'] . "\n";
+    }
+}
+check('блоки 7–10 и soft skills проходят G1–G7', $pass710 === count($pack710['candidates']), $pass710 . '/' . count($pack710['candidates']));
+check('закрыты 20 тем PM и 10 soft skills', count($topics710) === 30, (string)count($topics710));
+check('есть карточки soft skills', $soft710 >= 10, (string)$soft710);
 require_once __DIR__ . '/../api/growth_quota_lib.php';
 $quotaText = growthQuotaReportText(['day' => '2026-10-01', 'rows' => [], 'calls' => 3, 'from_cache' => 2]);
 check('отчёт квот называет день и кэш', str_contains($quotaText, '2026-10-01') && str_contains($quotaText, 'из кэша: 2'));
