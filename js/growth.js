@@ -104,6 +104,10 @@
 
     root.addEventListener('click', grOnClick);
     root.addEventListener('submit', grOnSubmit);
+    root.addEventListener('change', (e) => {
+      const block = e.target.closest('[data-gr-finale-block]');
+      if (block) grFinaleOptions(block.value);
+    });
   }
 
   function grSyncTabs() {
@@ -246,10 +250,15 @@
         ${line('pd_concepts', 'Понятия')}
         ${line('pd_items', 'Задания')}
         ${line('pd_cases', 'Кейсы')}
+        <p class="gr-card-text">Снято по статистике: ${+d.retired || 0}.</p>
       </section>
       <section class="gr-card">
         <h2 class="gr-card-title">Почему отклонены</h2>
         ${rejected ? `<ul class="gr-list">${rejected}</ul>` : '<p class="gr-card-text">Отклонённых кандидатов нет.</p>'}
+      </section>
+      <section class="gr-card">
+        <h2 class="gr-card-title">Жалобы</h2>
+        ${(d.reports || []).length ? `<ul class="gr-list">${(d.reports || []).map((r) => `<li>${esc(r.entity)} ${+r.entity_id || ''} · ${esc(r.reason || '')} · ${esc(r.status || '')}</li>`).join('')}</ul>` : '<p class="gr-card-text">Жалоб пока нет.</p>'}
       </section>`;
   }
 
@@ -282,12 +291,14 @@
 
   function grPlanStepHtml(s) {
     if (s.kind === 'review') {
-      return `<li class="gr-step"><span class="gr-chip is-review">Повторение</span><span class="gr-step-title">${esc(s.title)}</span><span class="gr-step-min">${+s.minutes} мин</span></li>`;
+      return `<li class="gr-step"><span class="gr-chip is-review">Повторение</span><span class="gr-step-title">${esc(s.title)}</span><span class="gr-step-min">${+s.minutes} мин</span>
+        <button type="button" class="ghost-button" data-gr-kanban="${esc(s.title)}">Добавить в Kanban</button></li>`;
     }
     return `<li class="gr-step">
       <span class="gr-chip ${s.layer === 'soft' ? 'is-soft' : 'is-available'}">${s.layer === 'soft' ? 'Soft skill' : 'Тема'}</span>
       <button type="button" class="gr-step-title gr-link" data-gr-open-topic="${s.topic_id}">${esc(s.title)}</button>
       <span class="gr-step-min">${+s.minutes} мин</span>
+      <button type="button" class="ghost-button" data-gr-kanban="${esc(s.title)}">Добавить в Kanban</button>
     </li>`;
   }
 
@@ -465,6 +476,177 @@
     return bits.join(' ');
   }
 
+  function grPracticeCard(practice) {
+    const sims = (practice && practice.sims) || [];
+    if (!sims.length) {
+      return `<section class="gr-card"><h2 class="gr-card-title">Практика блока</h2><p class="gr-card-text">Симулятор, тренажёр и итог откроются вместе с остальной сессией.</p></section>`;
+    }
+    const options = sims.map((s) => `<option value="${esc(s.code)}">${esc(s.title)} · ${+s.minutes || 8} мин</option>`).join('');
+    const dialog = practice.dialog || {};
+    return `<section class="gr-card">
+      <h2 class="gr-card-title">Практика блока</h2>
+      <p class="gr-card-text">${esc(practice.ai_note || 'Последствия считает движок. Разбор без модели — шаблон.')}</p>
+      <label class="gr-field">Симулятор
+        <select data-gr-sim-code>${options}</select>
+      </label>
+      <div class="gr-card-actions">
+        <button type="button" class="primary-button" data-gr-sim-open>Начать симулятор</button>
+        <button type="button" class="ghost-button" data-gr-dialog-open>${esc(dialog.title || 'Недовольный стейкхолдер')}</button>
+        <button type="button" class="ghost-button" data-gr-finale-open>Итог блока</button>
+      </div>
+    </section>`;
+  }
+
+  function grRenderSim(data) {
+    const body = grBody();
+    if (!body) return;
+    const params = Object.entries(data.params || {}).map(([k, v]) => `${esc(k)} ${+v}`).join(' · ');
+    const choices = (data.choices || []).map((c) =>
+      `<button type="button" class="gr-option" data-gr-sim-choice="${esc(c.id)}" data-run="${+data.run_id}">${esc(c.label)}</button>`
+    ).join('');
+    const debriefBtn = data.finished && !data.debrief
+      ? `<button type="button" class="primary-button" data-gr-sim-debrief="${+data.run_id}">Разобрать</button>`
+      : '';
+    body.innerHTML = `<section class="gr-card gr-sim">
+      <p class="gr-card-kicker">${esc(data.title || 'Симулятор')} · зерно ${+data.seed || ''}</p>
+      <h2 class="gr-card-title">${esc(data.prompt || '')}</h2>
+      <p class="gr-sim-params">${params || 'Показатели появятся после старта.'}</p>
+      ${data.hint ? `<p class="gr-card-hint">${esc(data.hint)}</p>` : ''}
+      ${data.hints_allowed ? `<button type="button" class="ghost-button" data-gr-sim-hint="${+data.run_id}">Подсказка</button>` : ''}
+      ${choices ? `<div class="gr-options">${choices}</div>` : ''}
+      <p class="gr-card-hint">${data.counted ? 'Прохождение засчитано.' : 'Без разбора прохождение не считается.'}</p>
+      <div class="gr-card-actions">${debriefBtn}<button type="button" class="ghost-button" data-gr-tab="session">К сессии</button></div>
+    </section>
+    ${data.debrief ? `<section class="gr-card"><h2 class="gr-card-title">Разбор</h2><p class="gr-card-text">${esc(data.debrief)}</p></section>` : ''}`;
+  }
+
+  function grRenderDialog(data) {
+    const body = grBody();
+    if (!body) return;
+    const replies = (data.replies || []).map((r) =>
+      `<button type="button" class="gr-option" data-gr-dialog-reply="${esc(r.id)}" data-thread="${+data.thread_id}">${esc(r.text)}</button>`
+    ).join('');
+    const best = data.best_line ? `<p class="gr-best">Лучшая реплика: ${esc(data.best_line)}</p>` : '';
+    const worst = data.worst_line ? `<p class="gr-worst">Слабая реплика: ${esc(data.worst_line)}</p>` : '';
+    body.innerHTML = `<section class="gr-card">
+      <p class="gr-card-kicker">${esc(data.title || 'Тренажёр')} · ход ${+data.turns || 0}</p>
+      <h2 class="gr-card-title">${esc(data.speaker || '')}</h2>
+      <p class="gr-card-text">${esc(data.line || '')}</p>
+      ${replies ? `<div class="gr-options">${replies}</div>` : ''}
+      ${data.debrief ? `<p class="gr-card-text">${esc(data.debrief)}</p>${best}${worst}` : '<p class="gr-card-hint">Диалог идёт по веткам, без модели.</p>'}
+      <button type="button" class="ghost-button" data-gr-tab="session">К сессии</button>
+    </section>`;
+  }
+
+  function grRenderFinale(practice) {
+    const body = grBody();
+    if (!body) return;
+    const finales = (practice && practice.finales) || [];
+    grState.finales = finales;
+    const first = finales[0] || { block: '', prompt: '', options: [] };
+    const blocks = finales.map((f) => `<option value="${esc(f.block)}">${esc(f.title || f.block)}</option>`).join('');
+    body.innerHTML = `<form class="gr-card" data-gr-finale>
+      <h2 class="gr-card-title">Итог блока</h2>
+      <p class="gr-card-text">Сначала мини-проект по своему продукту, затем сквозной кейс. Бейдж виден только когда тема освоена.</p>
+      <label class="gr-field">Блок<select name="block" data-gr-finale-block>${blocks}</select></label>
+      <label class="gr-field">Мини-проект<textarea name="project_text" rows="4" maxlength="4000" placeholder="Что сделаете в своём продукте"></textarea></label>
+      <p class="gr-card-text" data-gr-finale-prompt>${esc(first.prompt || '')}</p>
+      <div class="gr-options" data-gr-finale-options>
+        ${(first.options || []).map((o) => `<button type="button" class="gr-option" data-gr-finale-opt="${esc(o.id)}">${esc(o.text)}</button>`).join('')}
+      </div>
+      <button type="submit" class="primary-button">Сдать итог</button>
+    </form>`;
+  }
+
+  function grFinaleOptions(block) {
+    const finale = (grState.finales || []).find((f) => f.block === block) || { prompt: '', options: [] };
+    const prompt = document.querySelector('[data-gr-finale-prompt]');
+    const box = document.querySelector('[data-gr-finale-options]');
+    if (prompt) prompt.textContent = finale.prompt || '';
+    if (box) {
+      box.innerHTML = (finale.options || []).map((o) =>
+        `<button type="button" class="gr-option" data-gr-finale-opt="${esc(o.id)}">${esc(o.text)}</button>`
+      ).join('');
+    }
+    grState.finalePick = '';
+  }
+
+  async function grOpenSim() {
+    const body = grBody();
+    const code = document.querySelector('[data-gr-sim-code]')?.value || '';
+    if (!body || !code) return;
+    body.innerHTML = grLoadingHtml('Собираем неделю симулятора…');
+    try {
+      grRenderSim(await grPost({ action: 'sim_start', code, p: 0.3 }));
+    } catch (err) {
+      body.innerHTML = grErrorHtml(err);
+    }
+  }
+
+  async function grSimChoose(runId, choiceId) {
+    const body = grBody();
+    if (!body) return;
+    try {
+      grRenderSim(await grPost({ action: 'sim_choose', run_id: runId, choice_id: choiceId }));
+    } catch (err) {
+      body.innerHTML = grErrorHtml(err);
+    }
+  }
+
+  async function grSimHint(runId) {
+    const body = grBody();
+    if (!body) return;
+    try {
+      grRenderSim(await grPost({ action: 'sim_hint', run_id: runId }));
+    } catch (err) {
+      body.innerHTML = grErrorHtml(err);
+    }
+  }
+
+  async function grSimDebrief(runId) {
+    const body = grBody();
+    if (!body) return;
+    body.innerHTML = grLoadingHtml('Собираем разбор…');
+    try {
+      grRenderSim(await grPost({ action: 'sim_debrief', run_id: runId }));
+    } catch (err) {
+      body.innerHTML = grErrorHtml(err);
+    }
+  }
+
+  async function grOpenDialog() {
+    const body = grBody();
+    if (!body) return;
+    body.innerHTML = grLoadingHtml('Открываем разговор…');
+    try {
+      grRenderDialog(await grPost({ action: 'dialog_start' }));
+    } catch (err) {
+      body.innerHTML = grErrorHtml(err);
+    }
+  }
+
+  async function grDialogReply(threadId, replyId) {
+    const body = grBody();
+    if (!body) return;
+    try {
+      grRenderDialog(await grPost({ action: 'dialog_reply', thread_id: threadId, reply_id: replyId }));
+    } catch (err) {
+      body.innerHTML = grErrorHtml(err);
+    }
+  }
+
+  async function grAddKanban(title, button) {
+    if (button) button.disabled = true;
+    try {
+      const data = await grPost({ action: 'kanban', title });
+      const note = `Шаг стоит в «${data.project_title || 'Мой план развития'}».`;
+      if (button) button.insertAdjacentHTML('afterend', `<p class="gr-flash">${esc(note)}</p>`);
+    } catch (err) {
+      if (button) button.insertAdjacentHTML('afterend', `<p class="gr-flash">${esc((err && err.message) || 'Не добавилось')}</p>`);
+    }
+    if (button) button.disabled = false;
+  }
+
   async function grRenderSessionHome() {
     const body = grBody();
     if (!body) return;
@@ -477,6 +659,13 @@
         window.api('/growth.php?action=week_summary'),
         window.api('/growth.php?action=coach'),
       ]);
+      let practice = null;
+      try {
+        practice = await window.api('/growth.php?action=practice');
+      } catch (practiceErr) {
+        practice = null;
+      }
+      grState.practice = practice;
       if (reqId !== grState.requestId) return;
       const c = consent.consent || {};
       const asked = +diag.asked || 0;
@@ -513,6 +702,7 @@
           </form>
           <div class="gr-catalog-out"></div>
         </section>
+        ${grPracticeCard(practice)}
         ${grCoachForm(coach)}
         <section class="gr-card">
           <h2 class="gr-card-title">Мои данные</h2>
@@ -823,6 +1013,52 @@
       });
       return;
     }
+    const simOpen = e.target.closest('[data-gr-sim-open]');
+    if (simOpen) {
+      grOpenSim();
+      return;
+    }
+    const simChoice = e.target.closest('[data-gr-sim-choice]');
+    if (simChoice) {
+      grSimChoose(+simChoice.dataset.run, simChoice.dataset.grSimChoice);
+      return;
+    }
+    const simHint = e.target.closest('[data-gr-sim-hint]');
+    if (simHint) {
+      grSimHint(+simHint.dataset.grSimHint);
+      return;
+    }
+    const simDebrief = e.target.closest('[data-gr-sim-debrief]');
+    if (simDebrief) {
+      grSimDebrief(+simDebrief.dataset.grSimDebrief);
+      return;
+    }
+    const dialogOpen = e.target.closest('[data-gr-dialog-open]');
+    if (dialogOpen) {
+      grOpenDialog();
+      return;
+    }
+    const dialogReply = e.target.closest('[data-gr-dialog-reply]');
+    if (dialogReply) {
+      grDialogReply(+dialogReply.dataset.thread, dialogReply.dataset.grDialogReply);
+      return;
+    }
+    const finaleOpen = e.target.closest('[data-gr-finale-open]');
+    if (finaleOpen) {
+      grRenderFinale(grState.practice);
+      return;
+    }
+    const finaleOpt = e.target.closest('[data-gr-finale-opt]');
+    if (finaleOpt) {
+      grState.finalePick = finaleOpt.dataset.grFinaleOpt;
+      finaleOpt.parentElement?.querySelectorAll('[data-gr-finale-opt]').forEach((b) => b.classList.toggle('is-on', b === finaleOpt));
+      return;
+    }
+    const kanban = e.target.closest('[data-gr-kanban]');
+    if (kanban) {
+      grAddKanban(kanban.dataset.grKanban || '', kanban);
+      return;
+    }
     const openBtn = e.target.closest('[data-gr-open-topic]');
     if (openBtn) {
       grOpenTopic(+openBtn.dataset.grOpenTopic);
@@ -926,6 +1162,34 @@
         return;
       }
       await grSendAnswer(answer);
+      return;
+    }
+    const finale = e.target.closest('[data-gr-finale]');
+    if (finale) {
+      e.preventDefault();
+      const block = finale.querySelector('[name="block"]')?.value || '';
+      const project = finale.querySelector('[name="project_text"]')?.value || '';
+      if (!grState.finalePick) {
+        finale.insertAdjacentHTML('beforeend', '<p class="gr-flash">Выберите ответ сквозного кейса.</p>');
+        return;
+      }
+      try {
+        const data = await grPost({
+          action: 'finale',
+          block_code: block,
+          project_text: project,
+          option_id: grState.finalePick,
+        });
+        const badges = (data.badges || []).map((b) => esc(b.key)).join(', ');
+        finale.insertAdjacentHTML('afterend', `<section class="gr-card">
+          <h2 class="gr-card-title">${data.portfolio ? 'Проект в портфолио' : 'Текст проекта пустой'}</h2>
+          <p class="gr-card-text">${data.transfer ? 'Сквозной кейс засчитан как перенос.' : 'Переноса нет: сквозной кейс неверный.'}</p>
+          <p class="gr-card-text">${esc(data.badge_note || '')}${badges ? ' ' + badges : ''}</p>
+          <button type="button" class="ghost-button" data-gr-kanban="${esc(project.slice(0, 180) || 'Итог блока')}">Добавить в Kanban</button>
+        </section>`);
+      } catch (err) {
+        finale.insertAdjacentHTML('beforeend', `<p class="gr-flash">${esc(err.message || 'Не сохранилось')}</p>`);
+      }
       return;
     }
     const reflect = e.target.closest('[data-gr-reflect]');

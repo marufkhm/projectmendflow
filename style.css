@@ -22270,4 +22270,10 @@ button.art-tag-chip:hover {
   .gr-level--sm { min-width: 0; width: 100%; }
   .gr-step { grid-template-columns: 1fr auto; }
   .gr-step .gr-chip { grid-column: 1 / -1; justify-self: start; }
+  .gr-step .ghost-button { grid-column: 1 / -1; }
 }
+
+.gr-sim-params { margin: 0; font-variant-numeric: tabular-nums; color: var(--ink); }
+.gr-best, .gr-worst { margin: 0; line-height: 1.45; }
+.gr-best { color: var(--ink); }
+.gr-worst { color: var(--ink-soft); }
