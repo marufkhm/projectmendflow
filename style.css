@@ -22113,6 +22113,9 @@ button.art-tag-chip:hover {
 @media (max-width: 720px) {
   .gr-confs { flex-direction: column; }
 }
+.gr-grade, .gr-case-screen, .gr-coach { display: flex; flex-direction: column; gap: 8px; }
+.gr-quotes { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.gr-coach-out { display: flex; flex-direction: column; gap: 8px; }
 
 .gr-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .gr-stat {

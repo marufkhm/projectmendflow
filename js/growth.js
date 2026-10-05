@@ -375,17 +375,71 @@
     const conf = GR_CONF.map(([n, label]) =>
       `<button type="button" class="gr-conf${n === grState.confidence ? ' is-on' : ''}" data-gr-conf="${n}">${esc(label)}</button>`
     ).join('');
+    const open = !!item.needs_text && (item.type === 'explain' || item.type === 'task');
     const field = item.needs_text
       ? '<label class="gr-field">Ответ<textarea name="text" rows="4" maxlength="4000"></textarea></label>'
       : `<div class="gr-options" role="group" aria-label="Варианты">${options}</div>`;
-    return `<form class="gr-card gr-q" data-gr-answer data-item="${+item.id || 0}">
-      <p class="gr-card-kicker">${item.status === 'probation' ? 'Испытательный срок · вес ответа 0.5' : 'Вопрос'}</p>
+    return `<form class="gr-card gr-q" data-gr-answer data-item="${+item.id || 0}" data-open="${open ? '1' : '0'}">
+      <p class="gr-card-kicker">${open ? 'Задание' : (item.status === 'probation' ? 'Испытательный срок · вес ответа 0.5' : 'Вопрос')}</p>
       <h2 class="gr-card-title">${esc(item.prompt)}</h2>
       ${field}
       <div class="gr-confs" role="group" aria-label="Уверенность">${conf}</div>
-      <button type="submit" class="primary-button">Ответить</button>
+      <button type="submit" class="primary-button">${open ? 'Проверить' : 'Ответить'}</button>
     </form>
     ${grReportForm('item', item.id)}`;
+  }
+
+  function grGradePanel(data) {
+    if (!data) return '';
+    if (data.deferred || data.queued) {
+      return `<p class="gr-notice gr-later">${esc(data.message || 'Оценим позже. Уровень не изменился.')}</p>`;
+    }
+    const quotes = (data.criteria || []).map((c) =>
+      `<li><strong>${esc(c.criterion)}</strong> — уровень ${+c.level || 0}. «${esc(c.evidence_quote || '')}» ${c.advice ? esc(c.advice) : ''}</li>`
+    ).join('');
+    if (!quotes) return '';
+    const disagree = data.attempt_id
+      ? `<button type="button" class="ghost-button" data-gr-disagree="${+data.attempt_id}">Не согласен с оценкой</button>`
+      : '';
+    return `<section class="gr-grade">
+      <h3 class="gr-card-title">Разбор</h3>
+      <ul class="gr-quotes">${quotes}</ul>
+      <div class="gr-card-actions">
+        <button type="button" class="ghost-button" data-gr-revise>Доработать ответ</button>
+        ${disagree}
+      </div>
+    </section>`;
+  }
+
+  function grCaseHtml(c, openItem) {
+    if (!c) return '';
+    const task = openItem ? grQuestionHtml(openItem) : '<p class="gr-card-hint">Открытый вопрос появится, когда в теме будет задание без вариантов. Вопрос «какой метод» проверяется по ключу.</p>';
+    return `<article class="gr-card gr-case-screen">
+      <p class="gr-card-kicker">Кейс · условие</p>
+      <h2 class="gr-card-title">Что произошло</h2>
+      <p class="gr-card-text">${esc(c.context)}</p>
+      <p class="gr-card-text"><strong>Проблема.</strong> ${esc(c.problem)}</p>
+      <p class="gr-card-text"><strong>Что сделали.</strong> ${esc(c.method)}</p>
+      <p class="gr-card-text"><strong>Чем кончилось.</strong> ${esc(c.result)}</p>
+      <p class="gr-card-text"><strong>Что пошло не так.</strong> ${esc(c.what_went_wrong)}</p>
+      ${c.source_url ? `<p><a href="${esc(c.source_url)}" target="_blank" rel="noopener noreferrer">Источник</a></p>` : ''}
+      ${c.attribution ? `<p class="gr-attr">${esc(c.attribution)}</p>` : ''}
+      ${task}
+    </article>`;
+  }
+
+  function grCoachForm(coach) {
+    const left = coach && coach.hints_left != null ? coach.hints_left : '—';
+    const limit = coach && coach.hints_limit != null ? coach.hints_limit : 20;
+    return `<section class="gr-card gr-coach">
+      <h2 class="gr-card-title">Наставник</h2>
+      <p class="gr-card-text">Подсказка только из каталога платформы. Курс вне каталога не появится. Осталось подсказок сегодня: <strong class="gr-hints">${esc(left)}</strong> из ${esc(limit)}.</p>
+      <form data-gr-coach>
+        <label class="gr-field">Вопрос<textarea name="question" rows="3" maxlength="2000"></textarea></label>
+        <button type="submit" class="ghost-button">Спросить</button>
+      </form>
+      <div class="gr-coach-out"></div>
+    </section>`;
   }
 
   function grFlashHtml(text) {
@@ -417,10 +471,11 @@
     body.innerHTML = grLoadingHtml('Открываем сессию…');
     const reqId = grState.requestId;
     try {
-      const [consent, diag, week] = await Promise.all([
+      const [consent, diag, week, coach] = await Promise.all([
         window.api('/growth.php?action=consent'),
         window.api('/growth.php?action=diagnostic'),
         window.api('/growth.php?action=week_summary'),
+        window.api('/growth.php?action=coach'),
       ]);
       if (reqId !== grState.requestId) return;
       const c = consent.consent || {};
@@ -458,6 +513,7 @@
           </form>
           <div class="gr-catalog-out"></div>
         </section>
+        ${grCoachForm(coach)}
         <section class="gr-card">
           <h2 class="gr-card-title">Мои данные</h2>
           <p class="gr-card-text">Удаляются ответы, уровни, план, повторения и согласия. Карта навыков роли остаётся.</p>
@@ -518,7 +574,10 @@
     grState.topicId = topicId;
     body.innerHTML = grLoadingHtml('Открываем тему…');
     try {
-      const data = await window.api('/growth.php?action=topic&id=' + topicId);
+      const [data, coach] = await Promise.all([
+        window.api('/growth.php?action=topic&id=' + topicId),
+        window.api('/growth.php?action=coach'),
+      ]);
       grState.phase = data.entry_mode === 'base' && data.try_item ? 'pf' : 'lesson';
       const card = data.card ? `<section class="gr-card">
         <p class="gr-card-kicker">${esc(data.entry_note || '')}</p>
@@ -543,7 +602,7 @@
           ${grQuestionHtml(data.try_item)}`;
         return;
       }
-      body.innerHTML = `${grAiNote(data.ai_available, data.ai_note)}${card}`;
+      body.innerHTML = `${grAiNote(data.ai_available, data.ai_note)}${card}${grCaseHtml(data.case, data.open_item)}${grCoachForm(coach)}`;
     } catch (err) {
       body.innerHTML = grErrorHtml(err);
     }
@@ -576,16 +635,25 @@
     }
     if (button) button.disabled = true;
     try {
+      const open = form.dataset.open === '1';
       const data = await grPost({
-        action: grState.phase === 'probe' ? 'diagnostic' : 'answer',
+        action: open ? 'submit_task' : (grState.phase === 'probe' ? 'diagnostic' : 'answer'),
         item_id: itemId,
         option_id: grState.pick,
         text,
         confidence: grState.confidence,
-        phase: grState.phase === 'probe' ? 'probe' : grState.phase,
+        phase: grState.phase === 'probe' ? 'probe' : (open && grState.phase !== 'review' ? 'case' : grState.phase),
         topic_test_id: grState.testId || undefined,
         diagnostic: grState.phase === 'probe' ? 1 : 0,
       });
+      if (open) {
+        form.parentElement?.querySelectorAll('.gr-grade, .gr-later').forEach((node) => node.remove());
+        form.insertAdjacentHTML('beforebegin', grGradePanel(data));
+        const hints = grBody()?.querySelector('.gr-hints');
+        if (hints && data.hints_left != null) hints.textContent = String(data.hints_left);
+        if (button) button.disabled = false;
+        return;
+      }
       if (grState.phase === 'probe') {
         await grRunDiagnostic(data);
         return;
@@ -736,6 +804,25 @@
       grDeleteData();
       return;
     }
+    const revise = e.target.closest('[data-gr-revise]');
+    if (revise) {
+      grBody()?.querySelector('textarea[name="text"]')?.focus();
+      return;
+    }
+    const disagree = e.target.closest('[data-gr-disagree]');
+    if (disagree) {
+      grPost({
+        action: 'report',
+        entity: 'grade',
+        entity_id: +disagree.dataset.grDisagree,
+        reason: 'disagree_grade',
+      }).then(() => {
+        disagree.insertAdjacentHTML('afterend', '<p class="gr-flash">Несогласие отправлено. Оценку посмотрит человек.</p>');
+      }).catch((err) => {
+        disagree.insertAdjacentHTML('afterend', `<p class="gr-flash">${esc((err && err.message) || 'Не отправилось')}</p>`);
+      });
+      return;
+    }
     const openBtn = e.target.closest('[data-gr-open-topic]');
     if (openBtn) {
       grOpenTopic(+openBtn.dataset.grOpenTopic);
@@ -850,6 +937,32 @@
         reflect.insertAdjacentHTML('beforeend', '<p class="gr-flash">Рефлексия сохранена.</p>');
       } catch (err) {
         reflect.insertAdjacentHTML('beforeend', `<p class="gr-flash">${esc((err && err.message) || 'Не сохранилось')}</p>`);
+      }
+      return;
+    }
+    const coach = e.target.closest('[data-gr-coach]');
+    if (coach) {
+      e.preventDefault();
+      const q = coach.querySelector('textarea')?.value || '';
+      const out = coach.parentElement?.querySelector('.gr-coach-out');
+      try {
+        const data = await grPost({
+          action: 'coach',
+          question: q,
+          topic_id: grState.topicId || undefined,
+        });
+        const left = coach.parentElement?.querySelector('.gr-hints');
+        if (left && data.hints_left != null) left.textContent = String(data.hints_left);
+        const link = data.source_url
+          ? `<p><a href="${esc(data.source_url)}" target="_blank" rel="noopener noreferrer">Источник в каталоге</a></p>`
+          : '';
+        if (out) {
+          out.innerHTML = data.show
+            ? `<p class="gr-card-text">${esc(data.answer)}</p>${link}`
+            : `<p class="gr-notice">${esc(data.message || 'Курс не будет выдуман.')}</p>`;
+        }
+      } catch (err) {
+        if (out) out.innerHTML = `<p class="gr-flash">${esc((err && err.message) || 'Наставник сейчас недоступен. Каталог выше работает без него.')}</p>`;
       }
       return;
     }
