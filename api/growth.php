@@ -2,8 +2,8 @@
 /**
  * growth.php — «Развитие»: помощник личного развития (спринт 1).
  *
- * GET  action=map | today | plan | consent | diagnostic | topic | week_summary | catalog | item | coach | practice
- * POST action=report | consent | diagnostic | answer | begin_test | reflect | level_claim | delete_my_data | submit_task | coach | sim_start | sim_hint | sim_choose | sim_debrief | dialog_start | dialog_reply | finale | kanban
+ * GET  action=map | today | plan | consent | diagnostic | topic | week_summary | catalog | item | coach | practice | my_groups
+ * POST action=report | consent | diagnostic | answer | begin_test | reflect | level_claim | delete_my_data | submit_task | coach | sim_start | sim_hint | sim_choose | sim_debrief | dialog_start | dialog_reply | finale | kanban | join_group | group_consent
  * Квизы, план и повторения считаются без LLM. Открытая сдача идёт в Groq или в очередь.
  * report — прежний обработчик жалоб, в том числе «не согласен с оценкой».
  *
@@ -21,6 +21,7 @@ require_once __DIR__ . '/growth_learn_lib.php';
 require_once __DIR__ . '/growth_task_lib.php';
 require_once __DIR__ . '/growth_coach.php';
 require_once __DIR__ . '/growth_practice_lib.php';
+require_once __DIR__ . '/growth_groups_lib.php';
 
 const GROWTH_SESSION_MINUTES = 25;
 const GROWTH_DEFAULT_HOURS_PER_WEEK = 3;
@@ -409,6 +410,11 @@ function grBuildPlan(PDO $pdo, int $userId, array $role, ?array $goal, array $ma
     );
 
     $plan = growthPlanWeek($candidates, $reviews, $budget);
+    $assigned = growthTeacherOpenAssignments($pdo, $userId);
+    if ($assigned) {
+        $plan['steps'] = array_values(array_merge($assigned, $plan['steps']));
+        $plan['minutes_used'] = (int)($plan['minutes_used'] ?? 0) + count($assigned) * GROWTH_SESSION_MINUTES;
+    }
     $plan['steps'] = array_map(function ($s) {
         if (isset($s['value'])) {
             $s['value'] = grRound($s['value']);
@@ -461,6 +467,9 @@ try {
             }
             try {
                 $result = growthSubmitReport($pdo, $userId, $data, false);
+                if (($data['reason'] ?? '') === 'disagree_grade' && !empty($data['entity_id'])) {
+                    growthTeacherMarkAppeal($pdo, $userId, (int)$data['entity_id']);
+                }
             } catch (InvalidArgumentException $e) {
                 grJson(['error' => $e->getMessage()], 400);
             }
@@ -484,6 +493,16 @@ try {
                 growthRequireDataConsent($pdo, $userId);
                 $live = $action === 'sim_debrief' && growthLearnAiAvailable($pdo, $userId);
                 $out = growthPracticePost($pdo, $userId, $action, $data, $live);
+            } elseif ($action === 'join_group') {
+                $out = growthTeacherJoinGroup($pdo, $userId, (string)($data['code'] ?? ''));
+            } elseif ($action === 'group_consent') {
+                $out = growthTeacherSetMemberConsent(
+                    $pdo,
+                    $userId,
+                    (int)($data['group_id'] ?? 0),
+                    !empty($data['consent_visible']),
+                    array_key_exists('push_ok', $data) ? (bool)$data['push_ok'] : null
+                );
             } else {
                 $out = growthLearnPost($pdo, $userId, $action, $data, $role, $goal);
             }
@@ -514,6 +533,10 @@ try {
             'ai_available' => growthLearnAiAvailable($pdo, $userId),
             'ai_note' => 'Последствия считает движок. Если ИИ выключен, разбор — готовый шаблон, квизы и план работают как раньше.',
         ]);
+    }
+
+    if ($action === 'my_groups') {
+        grJson(['groups' => growthTeacherMyGroups($pdo, $userId)]);
     }
 
     if (in_array($action, ['consent', 'diagnostic', 'topic', 'item', 'week_summary', 'catalog'], true)) {

@@ -11,6 +11,7 @@
 
 require_once __DIR__ . '/growth_grade_lib.php';
 require_once __DIR__ . '/llm_lib.php';
+require_once __DIR__ . '/growth_groups_lib.php';
 
 function growthHintsLimit(): int
 {
@@ -274,7 +275,11 @@ function growthSubmitTask(PDO $pdo, int $userId, array $in, array $secrets, stri
                 $source,
             ]);
             $attemptId = (int)$pdo->lastInsertId();
-            $pdo->prepare("INSERT INTO pd_review_queue (attempt_id, status) VALUES (?, 'open')")->execute([$attemptId]);
+            if (function_exists('growthTeacherEnqueueAttempt')) {
+                growthTeacherEnqueueAttempt($pdo, $attemptId, $userId, false, (float)($route['agreement'] ?? 0));
+            } else {
+                $pdo->prepare("INSERT INTO pd_review_queue (attempt_id, status) VALUES (?, 'open')")->execute([$attemptId]);
+            }
             if ($own) {
                 $pdo->commit();
             }

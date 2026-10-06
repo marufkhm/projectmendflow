@@ -9,6 +9,7 @@ if (PHP_SAPI !== 'cli') {
 }
 
 require_once __DIR__ . '/../api/growth_teacher_lib.php';
+require_once __DIR__ . '/../api/growth_learn_lib.php';
 
 $passed = 0;
 $failed = 0;
@@ -82,6 +83,16 @@ check('скрытие в группе по списку', growthTeacherItemHidde
 
 $src = file_get_contents(__DIR__ . '/../api/growth_teacher_lib.php');
 check('правила кабинета не вызывают модель', !str_contains($src, 'llmChat') && !str_contains($src, 'llmHttp') && !str_contains($src, 'growthLearnerGroqChat'));
+
+$schema = file_get_contents(__DIR__ . '/../sql/36_growth_sprint7.sql');
+check('схема групп и журнала на месте', str_contains($schema, 'pd_groups') && str_contains($schema, 'pd_group_members') && str_contains($schema, 'pd_teacher_access_log') && str_contains($schema, 'pd_assignments'));
+
+$tables = growthUserDataTables();
+check('удаление забирает членство в группе', in_array('pd_group_members', $tables, true));
+
+$groupsSrc = file_get_contents(__DIR__ . '/../api/growth_groups_lib.php')
+    . file_get_contents(__DIR__ . '/../api/growth_teacher.php');
+check('кабинет не зовёт общую цепочку llmChat', !str_contains($groupsSrc, 'llmChat('));
 
 echo "\n{$passed} passed, {$failed} failed\n";
 exit($failed ? 1 : 0);
