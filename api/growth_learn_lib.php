@@ -287,6 +287,8 @@ function growthUserDataTables(): array
         'pd_sim_runs',
         'pd_coach_threads',
         'pd_block_finales',
+        'pd_group_members',
+        'pd_teacher_access_log',
     ];
 }
 
@@ -542,7 +544,11 @@ function growthLearnAnswer(PDO $pdo, int $userId, array $in, string $now = 'now'
                 json_encode($stored, JSON_UNESCAPED_UNICODE), $confidence,
             ]);
             $attemptId = (int)$pdo->lastInsertId();
-            $pdo->prepare('INSERT INTO pd_review_queue (attempt_id, status) VALUES (?, \'open\')')->execute([$attemptId]);
+            if (function_exists('growthTeacherEnqueueAttempt')) {
+                growthTeacherEnqueueAttempt($pdo, $attemptId, $userId, false, 0.0);
+            } else {
+                $pdo->prepare('INSERT INTO pd_review_queue (attempt_id, status) VALUES (?, \'open\')')->execute([$attemptId]);
+            }
             if ($own) {
                 $pdo->commit();
             }
@@ -788,6 +794,10 @@ function growthBeginTest(PDO $pdo, int $userId, int $topicId): array
         throw new InvalidArgumentException('Тема не найдена');
     }
     $items = growthAssembleTest(growthTopicItems($pdo, $topicId), 6);
+    if (function_exists('growthTeacherHiddenItemIds')) {
+        $hidden = array_flip(growthTeacherHiddenItemIds($pdo, $userId));
+        $items = array_values(array_filter($items, static fn($item) => !isset($hidden[(int)$item['id']])));
+    }
     if (!$items) {
         throw new InvalidArgumentException('В теме пока нет вопросов с автопроверкой');
     }
