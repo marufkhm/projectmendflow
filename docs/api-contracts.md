@@ -121,3 +121,44 @@
 
 `200`: `{ "success": true, "application_id": 12 }`; к отклику прикладывается снимок резюме.
 Ошибки: `400` вакансия закрыта, `403` недоступна для профиля, `409` уже откликнулся.
+
+## Развитие (спринт 8)
+
+### GET `growth.php?action=privacy` (auth)
+
+Сводка согласий и флага «видно преподавателю»:
+
+```json
+{
+  "privacy": {
+    "data_ok": true,
+    "ai_ok": false,
+    "portfolio_ok": false,
+    "teacher_visible": false,
+    "note": "ai_ok — согласие на трансграничную передачу…",
+    "consent": { "data_ok": 1, "ai_ok": 0, "portfolio_ok": 0 }
+  }
+}
+```
+
+### POST `growth.php` — согласия
+
+```json
+{ "action": "consent", "data_ok": true, "ai_ok": false, "portfolio_ok": false }
+```
+
+`ai_ok` = трансграничная передача зарубежному ИИ. Без него квизы, план и повторения считаются локально.
+`portfolio_ok` — можно публиковать итоги в портфолио. Удаление: `{ "action": "delete_my_data" }`.
+
+### GET `growth_admin.php` — панель качества (staff)
+
+| action | Ответ |
+|---|---|
+| `quality` | ворота, квоты, `metrics`, `pilot_day`, `sample` (20 заданий), `checklist_open`, `pilot` |
+| `metrics` | жалобы/1000, калибровка, перенос, retired_30d + день пилота |
+| `sample` | выборка на просмотр (`seed` опционально) |
+| `pilot` | `pd_pilot_settings` + полный чек-лист 152-ФЗ |
+| `checklist` | чек-лист и открытые пункты |
+
+CLI без БД/LLM: `php api/growth_pilot_day.php [learners] [grades] [models]`.
+Документы: `docs/growth-152-checklist.md`, `docs/growth-pilot-plan.md`, `docs/growth-model-review.md`.
