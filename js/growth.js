@@ -405,12 +405,23 @@
     const gates = (d.gates || []).map((g) => `<li>${esc(g.gate)}: ${g.passed ? 'прошли' : 'отклонены'} — ${+g.n}</li>`).join('');
     const rejected = (d.rejected || []).map((r) => `<li>${esc(r.target)} · ${esc(r.gate || '')} · ${esc(r.reason || '')}</li>`).join('');
     const content = d.content || {};
+    const m = d.metrics || {};
+    const pilot = d.pilot_day || {};
+    const sample = d.sample || [];
+    const open = d.checklist_open || [];
     const line = (table, label) => {
       const rows = content[table] || {};
       const bits = Object.entries(rows).map(([st, n]) => `${esc(st)} ${+n}`);
       return `<p>${esc(label)}: ${bits.length ? bits.join(', ') : 'пока пусто'}</p>`;
     };
+    const pct = (x) => (x == null ? '—' : Math.round((+x) * 1000) / 10 + '%');
     body.innerHTML = `
+      <section class="gr-card">
+        <h2 class="gr-card-title">Метрики пилота</h2>
+        <p class="gr-card-text">Жалобы на 1000 показов: ${m.complaints_per_thousand == null ? '—' : Math.round(m.complaints_per_thousand * 10) / 10} (цель &lt; ${+m.target_complaints_per_thousand || 20}). ${m.complaints_ok === false ? 'Выше цели.' : 'В норме или данных мало.'}</p>
+        <p class="gr-card-text">Калибровка уверенности: ${pct(m.calibration)}. Рост переноса: ${m.transfer_gain == null ? '—' : Math.round(m.transfer_gain * 1000) / 10 + ' п.п.'}. Снято за 30 дней: ${+m.retired_30d || 0}.</p>
+        <p class="gr-card-text">День пилота (40 учеников): ${pilot.fits ? 'укладывается в квоту' : 'нужны очередь / режим без ИИ'}. ${esc(pilot.note || '')}</p>
+      </section>
       <section class="gr-card">
         <h2 class="gr-card-title">Ворота качества</h2>
         <p class="gr-card-text">Кандидатов: ${total}. Публикация идёт без ручной очереди, новое задание получает статус probation.</p>
@@ -419,6 +430,15 @@
         ${line('pd_items', 'Задания')}
         ${line('pd_cases', 'Кейсы')}
         <p class="gr-card-text">Снято по статистике: ${+d.retired || 0}.</p>
+      </section>
+      <section class="gr-card">
+        <h2 class="gr-card-title">Выборка на просмотр</h2>
+        <p class="gr-card-text">Необязательные 20 заданий недели. На пилоте можно ужесточить, если жалобы ≥ 2%.</p>
+        ${sample.length ? `<ul class="gr-list">${sample.map((s) => `<li>#${+s.id} · ${esc(s.status)} · ${esc(s.prompt)}</li>`).join('')}</ul>` : '<p class="gr-card-text">Пока нет заданий для выборки.</p>'}
+      </section>
+      <section class="gr-card">
+        <h2 class="gr-card-title">152-ФЗ: открытые пункты</h2>
+        ${open.length ? `<ul class="gr-list">${open.map((r) => `<li>${esc(r.title || r.id)} · ${esc(r.status || '')}</li>`).join('')}</ul>` : '<p class="gr-card-text">Кодовые пункты закрыты. Юрист и дата пилота — снаружи.</p>'}
       </section>
       <section class="gr-card">
         <h2 class="gr-card-title">Почему отклонены</h2>
@@ -535,10 +555,11 @@
   function grConsentHtml(consent) {
     const c = consent || {};
     return `<form class="gr-card gr-consent" data-gr-consent>
-      <h2 class="gr-card-title">Согласие</h2>
-      <p class="gr-card-text">Без согласия на обработку ответов «Развитие» их не сохраняет. Согласие на ИИ отдельно: без него ответы не уходят зарубежному провайдеру. Квизы проверяются локально в любом случае.</p>
+      <h2 class="gr-card-title">Приватность</h2>
+      <p class="gr-card-text">Без согласия на обработку ответов «Развитие» их не сохраняет. Согласие на ИИ — это и трансграничная передача зарубежному провайдеру: без него квизы, план и повторения работают локально. Портфолио публикуется только с отдельной галочкой.</p>
       <label class="gr-check"><input type="checkbox" name="data_ok" ${c.data_ok ? 'checked' : ''}> Обрабатывать мои ответы в «Развитии»</label>
-      <label class="gr-check"><input type="checkbox" name="ai_ok" ${c.ai_ok ? 'checked' : ''}> Можно отправлять ответы зарубежному ИИ-провайдеру</label>
+      <label class="gr-check"><input type="checkbox" name="ai_ok" ${c.ai_ok ? 'checked' : ''}> Можно отправлять ответы зарубежному ИИ (трансграничная передача)</label>
+      <label class="gr-check"><input type="checkbox" name="portfolio_ok" ${c.portfolio_ok ? 'checked' : ''}> Публиковать итоги в портфолио</label>
       <button type="submit" class="primary-button">Сохранить</button>
     </form>`;
   }
@@ -821,8 +842,9 @@
     body.innerHTML = grLoadingHtml('Открываем сессию…');
     const reqId = grState.requestId;
     try {
-      const [consent, diag, week, coach] = await Promise.all([
+      const [consent, privacyRes, diag, week, coach] = await Promise.all([
         window.api('/growth.php?action=consent'),
+        window.api('/growth.php?action=privacy').catch(() => null),
         window.api('/growth.php?action=diagnostic'),
         window.api('/growth.php?action=week_summary'),
         window.api('/growth.php?action=coach'),
@@ -842,18 +864,28 @@
       }
       grState.practice = practice;
       if (reqId !== grState.requestId) return;
-      const c = consent.consent || {};
+      const privacy = (privacyRes && (privacyRes.privacy || privacyRes)) || {};
+      const c = Object.assign({}, consent.consent || {}, {
+        portfolio_ok: privacy.portfolio_ok != null ? privacy.portfolio_ok : (consent.consent || {}).portfolio_ok,
+        data_ok: privacy.data_ok != null ? privacy.data_ok : (consent.consent || {}).data_ok,
+        ai_ok: privacy.ai_ok != null ? privacy.ai_ok : (consent.consent || {}).ai_ok,
+      });
       const asked = +diag.asked || 0;
       const length = +diag.length || 12;
       const diagBtn = diag.done
         ? `<p class="gr-card-text">${esc(diag.message || 'Диагностика уже пройдена.')}</p>`
         : `<button type="button" class="primary-button" data-gr-go="diagnostic">${asked ? `Продолжить диагностику (${asked} из ${length})` : `Диагностика (${length} вопросов)`}</button>`;
+      const teacherNote = privacy.teacher_visible
+        ? 'В хотя бы одной группе преподаватель видит ваши ответы (флаг «видно преподавателю»).'
+        : 'Преподаватель видит только факт участия, пока вы не включите «видно преподавателю» в группе.';
       body.innerHTML = `
         ${grAiNote(consent.ai_available, diag.ai_note)}
-        ${c.data_ok ? '' : grConsentHtml(c)}
+        ${grConsentHtml(c)}
+        <p class="gr-card-hint">${esc(privacy.note || teacherNote)}</p>
+        <p class="gr-card-hint">${esc(teacherNote)}</p>
         <section class="gr-card">
           <h2 class="gr-card-title">Сессия</h2>
-          <p class="gr-card-text">25 минут: диагностика или одна тема. Ошибка в тесте возвращается завтра.</p>
+          <p class="gr-card-text">25 минут: диагностика или одна тема. Ошибка в тесте возвращается завтра. Без согласия на ИИ квизы и план работают локально.</p>
           <div class="gr-card-actions">${diagBtn}
             <button type="button" class="ghost-button" data-gr-tab="today">К плану на сегодня</button>
           </div>
@@ -882,7 +914,7 @@
         ${grCoachForm(coach)}
         <section class="gr-card">
           <h2 class="gr-card-title">Мои данные</h2>
-          <p class="gr-card-text">Удаляются ответы, уровни, план, повторения и согласия. Карта навыков роли остаётся.</p>
+          <p class="gr-card-text">Удаляются ответы, уровни, план, повторения и согласия по 152-ФЗ. Карта навыков роли остаётся.</p>
           <button type="button" class="ghost-button" data-gr-delete>${grState.deleteArmed ? 'Подтвердить удаление' : 'Удалить мои данные'}</button>
         </section>`;
     } catch (err) {
@@ -1402,6 +1434,7 @@
           action: 'consent',
           data_ok: !!consent.querySelector('[name="data_ok"]')?.checked,
           ai_ok: !!consent.querySelector('[name="ai_ok"]')?.checked,
+          portfolio_ok: !!consent.querySelector('[name="portfolio_ok"]')?.checked,
         });
         await grRenderSessionHome();
       } catch (err) {
