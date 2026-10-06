@@ -30,7 +30,7 @@ if [ -n "$(git status --porcelain --untracked-files=no)" ] || { [ $# -gt 0 ] && 
     exit 1
   fi
   git add -u
-  git add api js sql docs deploy icons 2>/dev/null || true
+  git add api js css sql docs deploy icons 2>/dev/null || true
   if git diff --cached --name-only | grep -qE '(^|/)\.env$'; then
     echo "✗ .env попал в коммит — отмена"; git reset -q; exit 1
   fi

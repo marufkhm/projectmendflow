@@ -1,0 +1,923 @@
+/* Mendflow — проекты и канбан. Токены (:root, кнопки) остаются в /style.css */
+
+/* ============================================================
+   PROJECTS WORKSPACE — new design
+   ============================================================ */
+
+.pw-workspace {
+  display: none !important;
+  flex-direction: column;
+  gap: 20px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  position: relative;
+}
+
+.pw-workspace.app-view-active {
+  display: flex !important;
+}
+
+/* Header */
+.pw-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+
+.pw-breadcrumb-sep { color: var(--border); }
+.pw-breadcrumb-active { color: var(--accent); }
+
+.pw-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pw-title {
+  margin: 0;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.pw-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pw-team-avatars {
+  display: flex;
+  align-items: center;
+}
+
+.pw-team-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #fff;
+  border: 2px solid #fff;
+  margin-left: -8px;
+}
+
+.pw-team-avatars .pw-team-avatar:first-child { margin-left: 0; }
+
+.pw-team-count {
+  background: var(--surface-muted);
+  color: var(--ink-soft);
+  border: 2px solid var(--border);
+}
+
+.pw-share-btn { padding: 12px 22px; }
+
+/* Stats row */
+.pw-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.pw-stat-card {
+  display: grid;
+  gap: 8px;
+  padding: 20px 22px;
+}
+
+.pw-stat-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.pw-stat-value {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.pw-stat-value > strong {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.pw-stat-delta-pos {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #16a34a;
+}
+
+.pw-stat-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--primary);
+  overflow: hidden;
+}
+
+.pw-stat-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), #a855f7);
+}
+
+.pw-deadline-value {
+  align-items: center;
+  gap: 10px;
+}
+
+.pw-calendar-icon { font-size: 1.3rem; }
+
+.pw-tasks-num {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.pw-tasks-of {
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+  align-self: flex-end;
+  margin-bottom: 4px;
+}
+
+.pw-stat-sub {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+/* Main layout */
+.pw-main-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 16px;
+  align-items: start;
+}
+
+/* Kanban panel */
+.pw-kanban-panel {
+  padding: 24px;
+  display: grid;
+  gap: 20px;
+}
+
+.pw-kanban-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pw-kanban-header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.pw-add-col-btn {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  border-color: transparent;
+  background: transparent;
+  padding: 8px 12px;
+}
+
+.pw-kanban-board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.pw-kanban-col { display: grid; gap: 10px; }
+
+.pw-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.pw-col-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  color: var(--ink-muted);
+}
+
+.pw-col-active { color: var(--accent); }
+.pw-col-done   { color: #16a34a; }
+
+.pw-col-count {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+
+.pw-count-active { background: var(--primary); color: var(--accent); border-color: transparent; }
+.pw-count-done   { background: #dcfce7; color: #16a34a; border-color: transparent; }
+
+.pw-kanban-cards { display: grid; gap: 10px; }
+
+.pw-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+}
+
+.pw-card-done {
+  opacity: 0.7;
+}
+
+.pw-card-tag {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  width: fit-content;
+}
+
+.pw-tag-research { background: #ede9fe; color: #5b21b6; }
+.pw-tag-urgent   { background: #fef3c7; color: #92400e; }
+.pw-tag-design   { background: #d1fae5; color: #065f46; }
+
+.pw-card-text {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.pw-card-text-done {
+  text-decoration: line-through;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.pw-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.pw-card-icon { font-size: 1rem; color: var(--ink-muted); }
+
+.pw-card-time {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.pw-card-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.pw-avatar-muted {
+  background: var(--surface-muted);
+  border: 2px dashed var(--border);
+}
+
+.pw-done-check {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #dcfce7;
+  color: #16a34a;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+/* Sidebar */
+.pw-sidebar {
+  display: grid;
+  gap: 14px;
+}
+
+/* AI card */
+.pw-ai-card {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+}
+
+.pw-ai-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pw-ai-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--primary);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.pw-ai-name {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.pw-ai-status {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #16a34a;
+}
+
+.pw-ai-messages {
+  display: grid;
+  gap: 10px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.pw-ai-msg {
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+.pw-ai-msg-in {
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  color: var(--ink-soft);
+  border-radius: 14px 14px 14px 4px;
+}
+
+.pw-ai-msg-out {
+  background: var(--accent);
+  color: #fff;
+  border-radius: 14px 14px 4px 14px;
+}
+
+.pw-ai-input-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.pw-ai-input {
+  min-height: 44px;
+  font-size: 0.85rem;
+}
+
+.pw-ai-send {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 1.2rem;
+  display: grid;
+  place-items: center;
+}
+
+/* Files card */
+.pw-files-card {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+}
+
+.pw-files-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pw-files-more {
+  padding: 4px 8px;
+  font-size: 1rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-muted);
+}
+
+.pw-file-list { display: grid; gap: 10px; }
+
+.pw-file-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pw-file-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 0.62rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  color: #fff;
+}
+
+.pw-file-pdf { background: #ef4444; }
+.pw-file-doc { background: #3b82f6; }
+.pw-file-xls { background: #16a34a; }
+
+.pw-file-info { display: grid; gap: 1px; }
+
+.pw-file-info strong {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 190px;
+}
+
+.pw-file-info span {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.pw-upload-btn {
+  border: 1px dashed var(--border) !important;
+  background: var(--surface-muted) !important;
+  color: var(--ink-muted) !important;
+  font-size: 0.82rem;
+  cursor: pointer;
+  text-align: center;
+  padding: 12px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+}
+
+/* FAB */
+.pw-fab {
+  position: fixed;
+  bottom: 32px;
+  right: 32px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  font-size: 1.6rem;
+  padding: 0;
+  display: none;
+  place-items: center;
+  box-shadow: 0 4px 20px rgba(124,58,237,0.4);
+  z-index: 50;
+}
+
+#projectsView.app-view-active ~ * .pw-fab,
+.pw-workspace.app-view-active .pw-fab {
+  display: grid;
+}
+
+@media (max-width: 1060px) {
+  .pw-main-layout {
+    grid-template-columns: 1fr;
+  }
+  .pw-kanban-board {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pw-stats-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   PROJECTS LIST VIEW
+   ============================================================ */
+
+/* ── Project list / detail toggle ── */
+.pw-list-view { display: grid; gap: 28px; }
+.pw-detail-view { display: grid; gap: 20px; }
+
+/* List header */
+.pw-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pw-list-header h1 {
+  margin: 0 0 4px;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #16131d;
+}
+
+.pw-list-sub {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #857d93;
+}
+
+/* ── Project grid ── */
+.pw-project-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+/* ── Project card ── */
+.pw-project-card {
+  background: #ffffff;
+  border: 1.5px solid #ece7f4;
+  border-radius: 20px;
+  padding: 22px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+}
+
+.pw-project-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 30px rgba(124,58,237,0.12);
+  border-color: #7c3aed;
+}
+
+/* Card top row: badge + status */
+.pw-pcard-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pw-pcard-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.pw-pbadge-research { background: #ede9fe; color: #5b21b6; }
+.pw-pbadge-design   { background: #d1fae5; color: #065f46; }
+.pw-pbadge-ai       { background: #dbeafe; color: #1e40af; }
+
+.pw-pcard-status {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.pw-pstatus-active {
+  background: #f0ebff;
+  color: #7c3aed;
+}
+.pw-pstatus-done {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+/* Title & desc */
+.pw-pcard-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: #16131d;
+}
+
+.pw-pcard-desc {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #625b70;
+  line-height: 1.55;
+  flex: 1;
+}
+
+/* Progress */
+.pw-pcard-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pw-pcard-prog-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #857d93;
+}
+
+.pw-pcard-prog-meta strong {
+  color: #7c3aed;
+  font-size: 0.82rem;
+}
+
+/* Footer: team + deadline */
+.pw-pcard-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px solid #ece7f4;
+}
+
+.pw-pcard-team {
+  display: flex;
+  gap: 0;
+}
+
+.pw-pcard-team .pw-team-avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 0.6rem;
+  margin-left: -6px;
+  border: 2px solid #fff;
+}
+
+.pw-pcard-team .pw-team-avatar:first-child {
+  margin-left: 0;
+}
+
+.pw-pcard-deadline {
+  font-size: 0.72rem;
+  color: #857d93;
+  font-weight: 600;
+}
+
+/* ── New project placeholder ── */
+.pw-new-project-card {
+  background: #fafaf8;
+  border: 2px dashed #ece7f4;
+  border-radius: 20px;
+  padding: 22px;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  color: #857d93;
+  font-weight: 700;
+  font-size: 0.85rem;
+  transition: background 0.18s, border-color 0.18s, color 0.18s;
+}
+
+.pw-new-project-card:hover {
+  background: #f0ebff;
+  border-color: #7c3aed;
+  color: #7c3aed;
+}
+
+.pw-new-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ede9fe;
+  color: #7c3aed;
+  font-size: 1.6rem;
+  font-weight: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+@media (max-width: 900px) {
+  .pw-project-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 580px) {
+  .pw-project-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Detail view back + title row */
+.pw-back-and-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.pw-back-btn {
+  font-size: 0.85rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+
+/* ── Kanban ── */
+[data-theme="dark"] .kanban-column {
+  background: #1a1625;
+}
+
+[data-theme="dark"] .kanban-card {
+  background: #231c3a;
+  border-color: var(--border);
+  color: var(--ink);
+}
+
+[data-theme="dark"] .pw-card {
+  background: #1f1830;
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .pw-new-project-card {
+  background: #120e1d;
+  border-color: var(--border);
+  color: var(--ink-muted);
+}
+
+[data-theme="dark"] .pw-new-project-card:hover {
+  background: var(--primary);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+[data-theme="dark"] .pw-new-icon {
+  background: #2d1f5e;
+  color: var(--accent);
+}
+
+[data-theme="dark"] .pw-project-card {
+  background: #1a1625;
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .pw-project-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 10px 30px rgba(167,139,250,0.1);
+}
+
+[data-theme="dark"] .pw-pcard-title {
+  color: var(--ink);
+}
+
+[data-theme="dark"] .pw-pcard-desc {
+  color: var(--ink-soft);
+}
+
+[data-theme="dark"] .pw-pcard-footer {
+  border-top-color: var(--border);
+}
+
+[data-theme="dark"] .pw-team-avatar {
+  border-color: #1a1625;
+}
+
+[data-theme="dark"] .pw-list-header h1 {
+  color: var(--ink);
+}
+
+[data-theme="dark"] .pw-list-sub {
+  color: var(--ink-soft);
+}
+
+[data-theme="dark"] .pw-pstatus-active {
+  background: #2d1f5e;
+  color: var(--accent);
+}
+
+[data-theme="dark"] .pw-pstatus-done {
+  background: #14532d;
+  color: #86efac;
+}
+
+[data-theme="dark"] .pw-pbadge-research {
+  background: #2d1f5e;
+  color: #c4b5fd;
+}
+
+[data-theme="dark"] .pw-pbadge-design {
+  background: #14532d;
+  color: #86efac;
+}
+
+[data-theme="dark"] .pw-pbadge-ai {
+  background: #1e3a5f;
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .pw-tag-research {
+  background: #2d1f5e;
+  color: #c4b5fd;
+}
+
+[data-theme="dark"] .pw-tag-urgent {
+  background: #3d2a10;
+  color: #fcd34d;
+}
+
+[data-theme="dark"] .pw-tag-design {
+  background: #14532d;
+  color: #86efac;
+}
+
+/* ── PWs (projects workspace) ── */
+[data-theme="dark"] .pw-kanban-panel {
+  background: #1a1625;
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .pw-ai-card,
+[data-theme="dark"] .pw-files-card {
+  background: #1a1625;
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .pw-ai-msg-in {
+  background: #231c3a;
+  border-color: var(--border);
+  color: var(--ink-soft);
+}
+
+[data-theme="dark"] .pw-col-count {
+  background: #231c3a;
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .pw-count-active {
+  background: var(--primary);
+  color: var(--accent);
+}
+
+[data-theme="dark"] .pw-count-done {
+  background: #14532d;
+  color: #86efac;
+}
+
+[data-theme="dark"] .pw-done-check {
+  background: #14532d;
+  color: #86efac;
+}
+
+[data-theme="dark"] .pw-avatar-muted {
+  background: #231c3a;
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .pw-upload-btn {
+  background: #1f1830 !important;
+  border-color: var(--border) !important;
+  color: var(--ink-muted) !important;
+}
+
