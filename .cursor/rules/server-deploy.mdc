@@ -23,7 +23,7 @@ Production: **Google Cloud VM** `mendflow` (зона `us-central1-c`), ката�
 - `api/auth.php` — middleware для `presence.php`, `typing.php`, `sse.php`
 - `api/notify_email.php` — письма о новых уведомлениях Inbox
 - `js/api-base.js` — `installRegisterVerificationPatch`
-- `index.html` — `needsVerify` в обработчике регистрации
+- `js/auth.js` — `needsVerify` в обработчике регистрации
 
 ## Не заливать поверх production
 

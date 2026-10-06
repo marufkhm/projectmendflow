@@ -51,6 +51,9 @@ REQUIRED=(
   sitemap.php
   robots.txt
   style.css
+  css/feed.css
+  css/chat.css
+  css/projects.css
   sw.js
   manifest.json
   mobile.css
@@ -78,6 +81,13 @@ REQUIRED=(
   api/.htaccess
   api/.user.ini
   js/api-base.js
+  js/app.js
+  js/auth.js
+  js/feed.js
+  js/chat.js
+  js/projects.js
+  js/profile.js
+  js/boot.js
   js/pwa.js
   js/realtime.js
   uploads/.htaccess
@@ -131,9 +141,9 @@ grep -q 'installRegisterVerificationPatch' js/api-base.js \
   && ok 'api-base.js → патч верификации' \
   || fail 'api-base.js без installRegisterVerificationPatch'
 
-grep -q 'needsVerify' index.html \
-  && ok 'index.html → needsVerify' \
-  || fail 'index.html без needsVerify'
+grep -q 'needsVerify' js/auth.js \
+  && ok 'js/auth.js → needsVerify' \
+  || fail 'js/auth.js без needsVerify'
 
 grep -q 'email_verified_at = NOW()' api/auth_email.php && \
   grep -q 'ALTER TABLE users ADD COLUMN email_verified_at' api/auth_email.php && \
@@ -154,6 +164,20 @@ while IFS= read -r src; do
   fi
 done < <(grep -oE 'src="[^"]+\.js[^"]*"' index.html | sed 's/src="//;s/"$//' | grep -v '^https://')
 [[ "$js_missing" -eq 0 ]] && ok "все локальные .js из index.html найдены"
+
+echo "→ Стили из index.html..."
+css_missing=0
+while IFS= read -r href; do
+  [[ -z "$href" ]] && continue
+  href="${href#./}"
+  href="${href#/}"
+  href="${href%%\?*}"
+  if [[ ! -f "$href" ]]; then
+    fail "index.html подключает отсутствующий файл: $href"
+    css_missing=1
+  fi
+done < <(grep -oE 'href="[^"]+\.css[^"]*"' index.html | sed 's/href="//;s/"$//' | grep -v '^https://')
+[[ "$css_missing" -eq 0 ]] && ok "все локальные .css из index.html найдены"
 echo ""
 
 # ── Realtime API ──────────────────────────────────────────────

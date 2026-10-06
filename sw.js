@@ -1,7 +1,12 @@
 /* Mendflow Service Worker — Sprint 19 */
-const CACHE = 'mendflow-v4';
+const CACHE = 'mendflow-v5-split';
 const PRECACHE = [
   './style.css',
+  './css/feed.css',
+  './css/chat.css',
+  './css/projects.css',
+  './mobile.css',
+  './js/app.js',
   './js/mendflow-emojis.js',
   './js/pwa.js',
   './icons/icon.svg',

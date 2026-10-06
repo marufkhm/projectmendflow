@@ -42,9 +42,9 @@ grep -q 'installRegisterVerificationPatch' js/api-base.js \
   && ok 'api-base.js — патч верификации' \
   || fail 'api-base.js СТАРЫЙ'
 
-grep -q 'needsVerify' index.html \
-  && ok 'index.html — шаг verify' \
-  || fail 'index.html СТАРЫЙ'
+grep -q 'needsVerify' js/auth.js \
+  && ok 'js/auth.js — шаг verify' \
+  || fail 'js/auth.js СТАРЫЙ (нет needsVerify)'
 echo ""
 
 # ── .env ──────────────────────────────────────────────────────
