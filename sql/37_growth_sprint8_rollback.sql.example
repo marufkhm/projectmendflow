@@ -1,0 +1,6 @@
+-- Пример отката спринта 8. Только на стенде после бэкапа.
+-- mysql -u mendflow -p mendflow < sql/37_growth_sprint8_rollback.sql.example
+--
+-- ALTER TABLE pd_consents DROP COLUMN portfolio_ok;
+-- ALTER TABLE pd_consents DROP COLUMN portfolio_at;
+-- DROP TABLE IF EXISTS pd_pilot_settings;

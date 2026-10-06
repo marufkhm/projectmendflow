@@ -11,6 +11,7 @@ const GROWTH_SCHEMA_SPRINT4_FILE = __DIR__ . '/../sql/33_growth_sprint4.sql';
 const GROWTH_SCHEMA_SPRINT5_FILE = __DIR__ . '/../sql/34_growth_sprint5.sql';
 const GROWTH_SCHEMA_SPRINT6_FILE = __DIR__ . '/../sql/35_growth_sprint6.sql';
 const GROWTH_SCHEMA_SPRINT7_FILE = __DIR__ . '/../sql/36_growth_sprint7.sql';
+const GROWTH_SCHEMA_SPRINT8_FILE = __DIR__ . '/../sql/37_growth_sprint8.sql';
 
 const GROWTH_TABLES = [
     'pd_roles', 'pd_skills', 'pd_skill_edges', 'pd_blocks', 'pd_topics', 'pd_concepts',
@@ -24,6 +25,7 @@ const GROWTH_TABLES = [
     'pd_consents', 'pd_coach_turns',
     'pd_sim_scenarios', 'pd_sim_runs', 'pd_sim_debriefs', 'pd_coach_threads', 'pd_block_finales',
     'pd_groups', 'pd_group_members', 'pd_teacher_access_log', 'pd_assignments', 'pd_group_item_hides',
+    'pd_pilot_settings',
 ];
 
 /**
@@ -222,6 +224,7 @@ function ensureGrowthSchema(PDO $pdo): void
     growthExecSqlFile($pdo, GROWTH_SCHEMA_SPRINT5_FILE);
     growthExecSqlFile($pdo, GROWTH_SCHEMA_SPRINT6_FILE);
     growthExecSqlFile($pdo, GROWTH_SCHEMA_SPRINT7_FILE);
+    growthExecSqlFile($pdo, GROWTH_SCHEMA_SPRINT8_FILE);
     growthEnsureSprint5Search($pdo);
     growthMigrateItemStatus($pdo);
     growthLinkAttemptForeignKeys($pdo);

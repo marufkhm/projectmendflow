@@ -175,7 +175,7 @@ function growthFz152Checklist(): array
     ];
 }
 
-function growthFz152ChecklistOpen(array $items = null): array
+function growthFz152ChecklistOpen(?array $items = null): array
 {
     $items = $items ?? growthFz152Checklist();
     return array_values(array_filter($items, static fn($row) => ($row['status'] ?? '') !== 'done'));
@@ -237,7 +237,7 @@ function growthAcceptanceScenarios(): array
     ];
 }
 
-function growthAcceptanceNoAiPass(array $scenarios = null): bool
+function growthAcceptanceNoAiPass(?array $scenarios = null): bool
 {
     $scenarios = $scenarios ?? growthAcceptanceScenarios();
     foreach ($scenarios as $row) {
