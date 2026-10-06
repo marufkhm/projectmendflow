@@ -28,7 +28,7 @@ flowchart TB
         spa[SPA<br/>index.html + /js/*.js<br/>PWA, service worker]
     end
 
-    subgraph server[DigitalOcean: /var/www/html/mendflow]
+    subgraph server[Google Cloud: /home/marufkhm3/mendflow]
         nginx[nginx<br/>статика, /p/slug → p.php,<br/>client_max_body_size]
         php[PHP 8.5-FPM<br/>api/*.php]
         db[(MariaDB<br/>53 таблицы ядра + ~45 feature-таблиц)]

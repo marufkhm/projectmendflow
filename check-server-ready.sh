@@ -53,10 +53,12 @@ REQUIRED=(
   style.css
   sw.js
   manifest.json
+  mobile.css
   .htaccess
   .user.ini
   .env.example
   api/db.php
+  api/notify_email.php
   api/config.php
   api/ping.php
   api/login.php
@@ -200,6 +202,5 @@ if [[ "$warnings" -gt 0 ]]; then
 fi
 echo ""
 echo "Дальше:"
-echo "  ./pack-deploy.sh          — архив для сервера"
-echo "  scp mendflow-deploy.tgz root@SERVER:/tmp/"
-echo "  на сервере: cd /var/www/html/mendflow && tar xzf /tmp/mendflow-deploy.tgz && bash server-check.sh"
+echo "  ./deploy-gcp.sh \"что изменилось\"   — commit + push + pull на Google Cloud"
+echo "  на сервере после ручной заливки: bash server-check.sh"

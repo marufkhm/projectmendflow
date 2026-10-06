@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Проверка на СЕРВЕРЕ после заливки файлов.
-# Запуск: cd /var/www/html/mendflow && bash server-check.sh
+# Запуск: cd /home/marufkhm3/mendflow && bash server-check.sh
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -101,7 +101,7 @@ if command -v curl >/dev/null 2>&1; then
       ok "HTTPS отвечает ($APP_URL)"
     else
       warn "HTTPS недоступен — браузер покажет «Небезопасно» при http://"
-      warn "  cd /var/www/html/mendflow && sudo bash deploy/setup-ssl.sh"
+      warn "  cd /home/marufkhm3/mendflow && sudo bash deploy/setup-ssl.sh"
     fi
     REDIR=$(curl -sSI --max-time 10 "$HTTP_URL/api/ping.php" 2>/dev/null | grep -i '^location:' | head -1 || true)
     if echo "$REDIR" | grep -qi 'https://'; then

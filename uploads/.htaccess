@@ -1,0 +1,10 @@
+# Запрет выполнения скриптов в uploads/
+<FilesMatch "\.php[0-9]?$">
+    Require all denied
+</FilesMatch>
+
+Options -Indexes -ExecCGI
+RemoveHandler cgi-script .cgi .pl .py .rb .sh
+RemoveType application/x-httpd-php .php .php3 .php4 .php5 .php7 .phtml
+
+# Статические файлы отдаются напрямую Apache (без блокирующих RewriteRule)

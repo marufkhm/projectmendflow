@@ -3,7 +3,7 @@
 # Do NOT append deploy/nginx-spa-routes.conf outside server {}.
 #
 # Usage on server:
-#   cd /var/www/html/mendflow && sudo bash deploy/fix-spa-routes.sh
+#   cd /home/marufkhm3/mendflow && sudo bash deploy/fix-spa-routes.sh
 set -euo pipefail
 
 SITE="${NGINX_SITE:-/etc/nginx/sites-available/mendflow}"

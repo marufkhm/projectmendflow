@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fix "413 Request Entity Too Large" on mendflow.us (nginx + PHP-FPM).
 # Run ON THE SERVER as root:
-#   cd /var/www/html/mendflow && sudo bash deploy/fix-413-upload.sh
+#   cd /home/marufkhm3/mendflow && sudo bash deploy/fix-413-upload.sh
 
 set -euo pipefail
 

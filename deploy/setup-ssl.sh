@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Включить HTTPS (Let's Encrypt) для mendflow.us — убирает «Небезопасно» в браузере.
 # Запуск НА СЕРВЕРЕ (root):
-#   cd /var/www/html/mendflow && sudo bash deploy/setup-ssl.sh
+#   cd /home/marufkhm3/mendflow && sudo bash deploy/setup-ssl.sh
 #
 # Перед запуском:
 #   1. DNS: A-запись mendflow.us → IP этого сервера (и www при необходимости)
@@ -13,7 +13,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DOMAIN="${MF_DOMAIN:-mendflow.us}"
 EMAIL="${MF_SSL_EMAIL:-admin@${DOMAIN}}"
-WEBROOT="/var/www/html/mendflow"
+WEBROOT="$ROOT"
 INCLUDE_WWW="${MF_SSL_WWW:-1}"
 
 echo "=== Mendflow: HTTPS (Let's Encrypt) ==="
