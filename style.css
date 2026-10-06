@@ -22277,3 +22277,4 @@ button.art-tag-chip:hover {
 .gr-best, .gr-worst { margin: 0; line-height: 1.45; }
 .gr-best { color: var(--ink); }
 .gr-worst { color: var(--ink-soft); }
+.gr-card code { font-size: 13px; }

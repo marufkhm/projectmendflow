@@ -60,10 +60,13 @@ try {
         }
         if ($action === 'csv') {
             $csv = growthTeacherCsv($pdo, $userId, $groupId);
-            header('Content-Type: text/csv; charset=utf-8');
-            header('Content-Disposition: attachment; filename="growth-group-' . $groupId . '.csv"');
-            echo $csv;
-            exit;
+            if (!empty($_GET['raw'])) {
+                header('Content-Type: text/csv; charset=utf-8');
+                header('Content-Disposition: attachment; filename="growth-group-' . $groupId . '.csv"');
+                echo $csv;
+                exit;
+            }
+            gtJson(['group_id' => $groupId, 'csv' => $csv]);
         }
         gtJson(['error' => 'Неизвестный action'], 400);
     }
