@@ -2,8 +2,8 @@
 /**
  * growth_admin.php — панель качества (просмотр) и флаг преподавателя.
  *
- * GET  ?action=quality   сводка ворот, отказов и квот
- * POST {action:flag, entity, entity_id, reason, comment}
+ * GET  ?action=quality | metrics | sample | pilot | checklist
+ * POST {action:flag|pilot, ...}
  *
  * Доступ: admin, backoffice, moderator, university, teacher.
  */
@@ -12,6 +12,7 @@ ini_set('display_errors', 0);
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/growth_schema_lib.php';
 require_once __DIR__ . '/growth_reports_lib.php';
+require_once __DIR__ . '/growth_metrics_lib.php';
 
 function gaJson($data, int $code = 200): void
 {
@@ -73,6 +74,8 @@ function gaQualitySummary(PDO $pdo): array
          ORDER BY id DESC
          LIMIT 20"
     )->fetchAll();
+    $metrics = growthMetricsFromDb($pdo);
+    $pilotDay = growthPilotDay(40, 1, 2);
     return [
         'candidates' => $byStatus,
         'gates' => $gates,
@@ -81,6 +84,11 @@ function gaQualitySummary(PDO $pdo): array
         'quota_today' => $quota,
         'retired' => $retired,
         'reports' => $reports,
+        'metrics' => $metrics,
+        'pilot_day' => $pilotDay,
+        'checklist_open' => growthFz152ChecklistOpen(),
+        'sample' => growthSampleReviewFromDb($pdo, (int)date('Ymd')),
+        'pilot' => growthPilotSettingsGet($pdo),
     ];
 }
 
@@ -96,10 +104,22 @@ try {
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $action = trim((string)($_GET['action'] ?? 'quality'));
-        if ($action !== 'quality') {
-            gaJson(['error' => 'Неизвестный action'], 400);
+        if ($action === 'quality') {
+            gaJson(gaQualitySummary($pdo));
         }
-        gaJson(gaQualitySummary($pdo));
+        if ($action === 'metrics') {
+            gaJson(['metrics' => growthMetricsFromDb($pdo), 'pilot_day' => growthPilotDay(40, 1, 2)]);
+        }
+        if ($action === 'sample') {
+            gaJson(['sample' => growthSampleReviewFromDb($pdo, (int)($_GET['seed'] ?? date('Ymd')))]);
+        }
+        if ($action === 'pilot') {
+            gaJson(['pilot' => growthPilotSettingsGet($pdo), 'checklist' => growthFz152Checklist()]);
+        }
+        if ($action === 'checklist') {
+            gaJson(['checklist' => growthFz152Checklist(), 'open' => growthFz152ChecklistOpen()]);
+        }
+        gaJson(['error' => 'Неизвестный action'], 400);
     }
 
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -111,6 +131,20 @@ try {
         $data = [];
     }
     $action = trim((string)($data['action'] ?? ''));
+    if ($action === 'pilot') {
+        try {
+            $out = growthPilotSettingsSave(
+                $pdo,
+                !empty($data['enabled']),
+                isset($data['group_id']) ? (int)$data['group_id'] : null,
+                isset($data['pilot_date']) ? trim((string)$data['pilot_date']) : null,
+                (string)($data['note'] ?? '')
+            );
+        } catch (InvalidArgumentException $e) {
+            gaJson(['error' => $e->getMessage()], 400);
+        }
+        gaJson(['ok' => true, 'pilot' => $out]);
+    }
     if ($action !== 'flag') {
         gaJson(['error' => 'Неизвестный action'], 400);
     }

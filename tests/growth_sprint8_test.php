@@ -76,12 +76,14 @@ check('удаление по-прежнему забирает согласия'
 $src = file_get_contents(__DIR__ . '/../api/growth_pilot_lib.php');
 check('пилот не вызывает модель', !str_contains($src, 'llmChat') && !str_contains($src, 'llmHttp') && !str_contains($src, 'growthLearnerGroqChat'));
 
-$schema = @file_get_contents(__DIR__ . '/../sql/37_growth_sprint8.sql');
-if ($schema === false) {
-    check('схема спринта 8 ещё будет добавлена', true);
-} else {
-    check('схема хранит portfolio_ok', str_contains($schema, 'portfolio_ok'));
-}
+$schema = file_get_contents(__DIR__ . '/../sql/37_growth_sprint8.sql');
+check('схема хранит portfolio_ok', str_contains($schema, 'portfolio_ok') && str_contains($schema, 'pd_pilot_settings'));
+
+$dayCli = file_get_contents(__DIR__ . '/../api/growth_pilot_day.php');
+check('день пилота — CLI без HTTP', str_contains($dayCli, 'growthPilotDay') && str_contains($dayCli, 'PHP_SAPI'));
+
+$metricsSrc = file_get_contents(__DIR__ . '/../api/growth_metrics_lib.php');
+check('метрики не зовут модель', !str_contains($metricsSrc, 'llmChat') && !str_contains($metricsSrc, 'llmHttp'));
 
 echo "\n{$passed} passed, {$failed} failed\n";
 exit($failed ? 1 : 0);

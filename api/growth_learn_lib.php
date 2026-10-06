@@ -7,6 +7,7 @@
  */
 
 require_once __DIR__ . '/growth_engine.php';
+require_once __DIR__ . '/growth_pilot_lib.php';
 
 class GrowthConsentException extends RuntimeException {}
 
@@ -338,33 +339,68 @@ function growthDecodePayload(mixed $payload): array
 
 function growthConsentGet(PDO $pdo, int $userId): array
 {
-    $st = $pdo->prepare('SELECT data_ok, ai_ok, data_at, ai_at FROM pd_consents WHERE user_id = ?');
-    $st->execute([$userId]);
-    $row = $st->fetch();
+    $st = $pdo->prepare(
+        'SELECT data_ok, ai_ok, data_at, ai_at,
+                COALESCE(portfolio_ok, 0) AS portfolio_ok, portfolio_at
+         FROM pd_consents WHERE user_id = ?'
+    );
+    try {
+        $st->execute([$userId]);
+        $row = $st->fetch();
+    } catch (PDOException $e) {
+        $st = $pdo->prepare('SELECT data_ok, ai_ok, data_at, ai_at FROM pd_consents WHERE user_id = ?');
+        $st->execute([$userId]);
+        $row = $st->fetch();
+        if ($row) {
+            $row['portfolio_ok'] = 0;
+            $row['portfolio_at'] = null;
+        }
+    }
     if (!$row) {
-        return ['data_ok' => 0, 'ai_ok' => 0, 'data_at' => null, 'ai_at' => null];
+        return [
+            'data_ok' => 0,
+            'ai_ok' => 0,
+            'portfolio_ok' => 0,
+            'data_at' => null,
+            'ai_at' => null,
+            'portfolio_at' => null,
+        ];
     }
     return [
         'data_ok' => (int)$row['data_ok'],
         'ai_ok' => (int)$row['ai_ok'],
+        'portfolio_ok' => (int)($row['portfolio_ok'] ?? 0),
         'data_at' => $row['data_at'],
         'ai_at' => $row['ai_at'],
+        'portfolio_at' => $row['portfolio_at'] ?? null,
     ];
 }
 
-function growthConsentSave(PDO $pdo, int $userId, ?bool $dataOk, ?bool $aiOk): array
+function growthConsentSave(PDO $pdo, int $userId, ?bool $dataOk, ?bool $aiOk, ?bool $portfolioOk = null): array
 {
     $cur = growthConsentGet($pdo, $userId);
     $data = $dataOk === null ? (int)$cur['data_ok'] : ($dataOk ? 1 : 0);
     $ai = $aiOk === null ? (int)$cur['ai_ok'] : ($aiOk ? 1 : 0);
+    $portfolio = $portfolioOk === null ? (int)$cur['portfolio_ok'] : ($portfolioOk ? 1 : 0);
     $now = date('Y-m-d H:i:s');
     $dataAt = $data ? ($cur['data_at'] ?: $now) : null;
     $aiAt = $ai ? ($cur['ai_at'] ?: $now) : null;
-    $pdo->prepare(
-        'INSERT INTO pd_consents (user_id, data_ok, ai_ok, data_at, ai_at)
-         VALUES (?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE data_ok = VALUES(data_ok), ai_ok = VALUES(ai_ok), data_at = VALUES(data_at), ai_at = VALUES(ai_at)'
-    )->execute([$userId, $data, $ai, $dataAt, $aiAt]);
+    $portfolioAt = $portfolio ? ($cur['portfolio_at'] ?: $now) : null;
+    try {
+        $pdo->prepare(
+            'INSERT INTO pd_consents (user_id, data_ok, ai_ok, portfolio_ok, data_at, ai_at, portfolio_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE data_ok = VALUES(data_ok), ai_ok = VALUES(ai_ok),
+               portfolio_ok = VALUES(portfolio_ok), data_at = VALUES(data_at), ai_at = VALUES(ai_at),
+               portfolio_at = VALUES(portfolio_at)'
+        )->execute([$userId, $data, $ai, $portfolio, $dataAt, $aiAt, $portfolioAt]);
+    } catch (PDOException $e) {
+        $pdo->prepare(
+            'INSERT INTO pd_consents (user_id, data_ok, ai_ok, data_at, ai_at)
+             VALUES (?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE data_ok = VALUES(data_ok), ai_ok = VALUES(ai_ok), data_at = VALUES(data_at), ai_at = VALUES(ai_at)'
+        )->execute([$userId, $data, $ai, $dataAt, $aiAt]);
+    }
     return growthConsentGet($pdo, $userId);
 }
 
@@ -386,6 +422,35 @@ function growthRequireDataConsent(PDO $pdo, int $userId): void
     if (!growthMayStoreAnswer((bool)$consent['data_ok'])) {
         throw new GrowthConsentException('Нужно согласие на обработку ответов в «Развитии».');
     }
+}
+
+/** Настройки приватности: согласия + флаг «видно преподавателю» по группам. */
+function growthPrivacyBundle(PDO $pdo, int $userId): array
+{
+    $consent = growthConsentGet($pdo, $userId);
+    $teacherVisible = false;
+    if (function_exists('growthTeacherMyGroups')) {
+        foreach (growthTeacherMyGroups($pdo, $userId) as $group) {
+            if (!empty($group['consent_visible'])) {
+                $teacherVisible = true;
+                break;
+            }
+        }
+    } else {
+        try {
+            $st = $pdo->prepare('SELECT COUNT(*) FROM pd_group_members WHERE user_id = ? AND consent_visible = 1');
+            $st->execute([$userId]);
+            $teacherVisible = (int)$st->fetchColumn() > 0;
+        } catch (PDOException $e) {
+            $teacherVisible = false;
+        }
+    }
+    return growthPrivacySettings(
+        (bool)$consent['data_ok'],
+        (bool)$consent['ai_ok'],
+        (bool)$consent['portfolio_ok'],
+        $teacherVisible
+    ) + ['consent' => $consent];
 }
 
 function growthLoadItem(PDO $pdo, int $itemId): ?array
@@ -1305,7 +1370,8 @@ function growthLearnPost(PDO $pdo, int $userId, string $action, array $data, arr
             $pdo,
             $userId,
             array_key_exists('data_ok', $data) ? (bool)$data['data_ok'] : null,
-            array_key_exists('ai_ok', $data) ? (bool)$data['ai_ok'] : null
+            array_key_exists('ai_ok', $data) ? (bool)$data['ai_ok'] : null,
+            array_key_exists('portfolio_ok', $data) ? (bool)$data['portfolio_ok'] : null
         )],
         'answer' => growthLearnAnswer($pdo, $userId, $data),
         'diagnostic' => growthLearnDiagnostic($pdo, $userId, $role, $goal, $data),
@@ -1322,6 +1388,12 @@ function growthLearnGet(PDO $pdo, int $userId, string $action, array $role, ?arr
     return match ($action) {
         'consent' => [
             'consent' => growthConsentGet($pdo, $userId),
+            'privacy' => growthPrivacyBundle($pdo, $userId),
+            'ai_available' => growthLearnAiAvailable($pdo, $userId),
+        ],
+        'privacy' => [
+            'privacy' => growthPrivacyBundle($pdo, $userId),
+            'checklist' => growthFz152Checklist(),
             'ai_available' => growthLearnAiAvailable($pdo, $userId),
         ],
         'diagnostic' => growthLearnDiagnostic($pdo, $userId, $role, $goal, []),

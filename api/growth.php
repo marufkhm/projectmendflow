@@ -2,7 +2,7 @@
 /**
  * growth.php — «Развитие»: помощник личного развития (спринт 1).
  *
- * GET  action=map | today | plan | consent | diagnostic | topic | week_summary | catalog | item | coach | practice | my_groups
+ * GET  action=map | today | plan | consent | privacy | diagnostic | topic | week_summary | catalog | item | coach | practice | my_groups
  * POST action=report | consent | diagnostic | answer | begin_test | reflect | level_claim | delete_my_data | submit_task | coach | sim_start | sim_hint | sim_choose | sim_debrief | dialog_start | dialog_reply | finale | kanban | join_group | group_consent
  * Квизы, план и повторения считаются без LLM. Открытая сдача идёт в Groq или в очередь.
  * report — прежний обработчик жалоб, в том числе «не согласен с оценкой».
@@ -539,7 +539,7 @@ try {
         grJson(['groups' => growthTeacherMyGroups($pdo, $userId)]);
     }
 
-    if (in_array($action, ['consent', 'diagnostic', 'topic', 'item', 'week_summary', 'catalog'], true)) {
+    if (in_array($action, ['consent', 'privacy', 'diagnostic', 'topic', 'item', 'week_summary', 'catalog'], true)) {
         try {
             $out = growthLearnGet($pdo, $userId, $action, $role, $goal);
         } catch (InvalidArgumentException $e) {
