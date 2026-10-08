@@ -412,24 +412,35 @@
     const line = (table, label) => {
       const rows = content[table] || {};
       const bits = Object.entries(rows).map(([st, n]) => `${esc(st)} ${+n}`);
-      return `<p>${esc(label)}: ${bits.length ? bits.join(', ') : 'пока пусто'}</p>`;
+      return `<p class="gr-metric"><span class="gr-metric-name">${esc(label)}:</span><span class="gr-metric-value">${bits.length ? bits.join(', ') : 'пока пусто'}</span></p>`;
     };
+    const metric = (name, value) => `<p class="gr-metric"><span class="gr-metric-name">${name}:</span><span class="gr-metric-value">${value}</span></p>`;
     const pct = (x) => (x == null ? '—' : Math.round((+x) * 1000) / 10 + '%');
+    const complaintsValue = `${m.complaints_per_thousand == null ? '—' : Math.round(m.complaints_per_thousand * 10) / 10} (цель &lt; ${+m.target_complaints_per_thousand || 20})`;
+    const transferValue = m.transfer_gain == null ? '—' : `${Math.round(m.transfer_gain * 1000) / 10} п.п.`;
     body.innerHTML = `
       <section class="gr-card">
         <h2 class="gr-card-title">Метрики пилота</h2>
-        <p class="gr-card-text">Жалобы на 1000 показов: ${m.complaints_per_thousand == null ? '—' : Math.round(m.complaints_per_thousand * 10) / 10} (цель &lt; ${+m.target_complaints_per_thousand || 20}). ${m.complaints_ok === false ? 'Выше цели.' : 'В норме или данных мало.'}</p>
-        <p class="gr-card-text">Калибровка уверенности: ${pct(m.calibration)}. Рост переноса: ${m.transfer_gain == null ? '—' : Math.round(m.transfer_gain * 1000) / 10 + ' п.п.'}. Снято за 30 дней: ${+m.retired_30d || 0}.</p>
+        <div class="gr-metrics">
+          ${metric('Жалобы на 1000 показов', complaintsValue)}
+          ${metric('Калибровка уверенности', pct(m.calibration))}
+          ${metric('Рост переноса', transferValue)}
+          ${metric('Снято за 30 дней', String(+m.retired_30d || 0))}
+        </div>
+        <p class="gr-card-text">${m.complaints_ok === false ? 'Выше цели.' : 'В норме или данных мало.'}</p>
         <p class="gr-card-text">День пилота (40 учеников): ${pilot.fits ? 'укладывается в квоту' : 'нужны очередь / режим без ИИ'}. ${esc(pilot.note || '')}</p>
       </section>
       <section class="gr-card">
         <h2 class="gr-card-title">Ворота качества</h2>
-        <p class="gr-card-text">Кандидатов: ${total}. Публикация идёт без ручной очереди, новое задание получает статус probation.</p>
+        <div class="gr-metrics">${metric('Кандидатов', String(total))}</div>
+        <p class="gr-card-text">Публикация идёт без ручной очереди, новое задание получает статус probation.</p>
         ${gates ? `<ul class="gr-list">${gates}</ul>` : '<p class="gr-card-text">Прогонов ещё не было.</p>'}
-        ${line('pd_concepts', 'Понятия')}
-        ${line('pd_items', 'Задания')}
-        ${line('pd_cases', 'Кейсы')}
-        <p class="gr-card-text">Снято по статистике: ${+d.retired || 0}.</p>
+        <div class="gr-metrics">
+          ${line('pd_concepts', 'Понятия')}
+          ${line('pd_items', 'Задания')}
+          ${line('pd_cases', 'Кейсы')}
+          ${metric('Снято по статистике', String(+d.retired || 0))}
+        </div>
       </section>
       <section class="gr-card">
         <h2 class="gr-card-title">Выборка на просмотр</h2>
@@ -438,7 +449,13 @@
       </section>
       <section class="gr-card">
         <h2 class="gr-card-title">152-ФЗ: открытые пункты</h2>
-        ${open.length ? `<ul class="gr-list">${open.map((r) => `<li>${esc(r.title || r.id)} · ${esc(r.status || '')}</li>`).join('')}</ul>` : '<p class="gr-card-text">Кодовые пункты закрыты. Юрист и дата пилота — снаружи.</p>'}
+        ${open.length ? `<ul class="gr-list">${open.map((r) => {
+          const word = String(r.status || '');
+          const badge = (word === 'blocked' || word === 'open')
+            ? `<span class="gr-badge gr-badge--${word}">${esc(word)}</span>`
+            : esc(word);
+          return `<li>${esc(r.title || r.id)} · ${badge}</li>`;
+        }).join('')}</ul>` : '<p class="gr-card-text">Кодовые пункты закрыты. Юрист и дата пилота — снаружи.</p>'}
       </section>
       <section class="gr-card">
         <h2 class="gr-card-title">Почему отклонены</h2>
@@ -518,7 +535,7 @@
           <span class="gr-review-prompt">${esc(r.prompt)}</span>
           <button type="button" class="ghost-button" data-gr-session-review="${r.item_id}">Ответить</button>
         </li>`).join('')}</ul>`
-      : '<p class="gr-card-text">На сегодня повторений нет. Ошибки из тестов вернутся сюда через день, неделю и месяц.</p>';
+      : `<p class="gr-card-text gr-empty"><svg class="gr-empty-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 3.5v3M16 3.5v3M4 9.5h16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>На сегодня повторений нет. Ошибки из тестов вернутся сюда через день, неделю и месяц.</span></p>`;
 
     const steps = (plan && plan.steps) || [];
     const planHtml = steps.length
@@ -533,7 +550,11 @@
         <section class="gr-card">
           <h2 class="gr-card-title">Неделя</h2>
           <div class="gr-week-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${weekPct}"><div style="width:${weekPct}%"></div></div>
-          <p class="gr-card-text">${+week.minutes_done || 0} из ${budget} мин · ${grPlural(+week.attempts || 0, ['ответ', 'ответа', 'ответов'])} · ${grPlural(+week.active_days || 0, ['активный день', 'активных дня', 'активных дней'])}</p>
+          <div class="gr-metric-chips">
+            <span class="gr-metric-chip">${+week.minutes_done || 0} из ${budget} мин</span>
+            <span class="gr-metric-chip">${grPlural(+week.attempts || 0, ['ответ', 'ответа', 'ответов'])}</span>
+            <span class="gr-metric-chip">${grPlural(+week.active_days || 0, ['активный день', 'активных дня', 'активных дней'])}</span>
+          </div>
           ${d.goal ? '' : '<p class="gr-card-hint">Бюджет по умолчанию — 3 часа в неделю.</p>'}
         </section>
         <section class="gr-card">
