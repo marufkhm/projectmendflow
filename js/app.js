@@ -571,6 +571,7 @@ var MF_ROUTE_VIEWS = {
   career: 'internshipsView',
   projects: 'projectsView',
   courses: 'coursesView',
+  growth: 'growthView',
   events: 'eventsView',
   ideas: 'ideasView',
   network: 'connectView',
@@ -762,6 +763,9 @@ function refreshViewData(viewId) {
     case 'coursesView':
       window.MF_EMOJI?.attachIcons?.($('coursesView'));
       if (typeof crsLoadList === 'function') crsLoadList();
+      break;
+    case 'growthView':
+      window.growthLoad?.();
       break;
     case 'ideasView':
       window.MF_EMOJI?.attachIcons?.($('ideasView'));

@@ -45,7 +45,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=20261006-split">
+  <link rel="stylesheet" href="/style.css?v=20261008-growth">
   <link rel="stylesheet" href="/css/feed.css?v=20261006-split">
   <link rel="stylesheet" href="/css/chat.css?v=20261006-split">
   <link rel="stylesheet" href="/css/projects.css?v=20261006-split">
@@ -56,7 +56,7 @@
   <script src="/js/events-map.js?v=20260930-osm"></script>
   <script src="/js/feed-ranking.js?v=20260929-token"></script>
   <script src="/js/mobile-ui.js?v=20260930-m1"></script>
-  <script src="/js/pwa.js?v=20260930-m1b" defer></script>
+  <script src="/js/pwa.js?v=20261001-growth-s1" defer></script>
   <style>
     :root {
       --text: var(--ink, #16131d);
@@ -1915,6 +1915,7 @@
             <button class="menu-item mf-s3-hide" type="button" data-view-target="internshipsView"><span class="menu-item-label">Карьера</span></button>
             <button class="menu-item mf-s3-hide" type="button" data-view-target="projectsView"><span class="menu-item-label">Проекты</span></button>
             <button class="menu-item mf-s3-hide" type="button" data-view-target="coursesView"><span class="menu-item-label">Курсы</span></button>
+            <button class="menu-item mf-s3-hide" type="button" data-view-target="growthView"><span class="menu-item-label">Развитие</span></button>
             <button class="menu-item mf-s3-hide" type="button" data-view-target="eventsView"><span class="menu-item-label">Мероприятия</span></button>
             <button class="menu-item menu-item--iconed mf-s3-hide" type="button" data-view-target="ideasView"><span class="menu-item-icon menu-item-icon--sparkles" data-mf-ico="sparkles" data-mf-ico-size="18"></span><span class="menu-item-label">Идеи</span></button>
             <button class="menu-item mf-s3-hide" type="button" data-view-target="connectView"><span class="menu-item-label">Сеть</span></button>
@@ -2205,6 +2206,11 @@
                 </div>
               </div>
             </div>
+          </section>
+
+          <!-- ══ GROWTH VIEW («Развитие», js/growth.js) ═════════════ -->
+          <section class="panel section-view app-view growth-view is-hidden" id="growthView">
+            <div class="gr-wrap" id="growthRoot"></div>
           </section>
 
           <!-- ══ COURSES VIEW ══════════════════════════════════════ -->
@@ -5124,6 +5130,10 @@
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.1 2.7 3 6 3s6-1.9 6-3v-5"/></svg>
         <span>Курсы</span>
       </button>
+      <button type="button" class="mobile-more-item mf-s3-hide" data-view-target="growthView" role="menuitem">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+        <span>Развитие</span>
+      </button>
       <button type="button" class="mobile-more-item mf-s3-hide" data-view-target="eventsView" role="menuitem">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         <span>Мероприятия</span>
@@ -7867,6 +7877,7 @@
   <input type="file" id="avatarFileInput" accept="image/*" hidden>
   <script src="/js/realtime.js"></script>
   <script src="/js/courses.js?v=20260704-courses-empty-icon"></script>
+  <script src="/js/growth.js?v=20261007-growth-s8"></script>
   <script src="/js/markdown-editor.js?v=20260701-media-proxy2"></script>
   <script src="/js/discussions.js?v=20260701-disc-hybrid"></script>
   <script src="/js/articles.js?v=20260701-upload-verify"></script>
@@ -8043,7 +8054,7 @@
     </div>
   </div>
 
-  <script src="/js/app.js?v=20261008-s3demo"></script>
+  <script src="/js/app.js?v=20261008-growth"></script>
   <script src="/js/auth.js?v=20261006-split"></script>
   <script src="/js/feed.js?v=20261008-s3demo"></script>
   <script src="/js/chat.js?v=20261006-split"></script>
