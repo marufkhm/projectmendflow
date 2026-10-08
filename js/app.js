@@ -535,6 +535,37 @@ function toggleTheme() {
 }
 
 /* ═══ МАРШРУТЫ / URL (сохранение раздела при F5) ═══════════════ */
+// TEMP: Sprint 3 — список скрытых разделов; выключить флаг MF_S3_DEMO_ONLY для S4+
+var MF_S3_BLOCKED_VIEWS = new Set([
+  'internshipsView', 'projectsView', 'coursesView', 'courseDetailView', 'courseEditorView',
+  'growthView', 'eventsView', 'eventDetailView', 'ideasView', 'connectView', 'chatsView',
+  'adminReportsView', 'universityView', 'companyView', 'clubView',
+  'discussionDetailView', 'articleDetailView', 'articleEditorView',
+]);
+var MF_S3_BLOCKED_FEED_SECTIONS = new Set(['discussions', 'articles']);
+function mfS3DemoOnly() { return !!window.MF_S3_DEMO_ONLY; }
+function mfS3ViewBlocked(viewId, opts) {
+  opts = opts || {};
+  if (!mfS3DemoOnly() || !viewId) return false;
+  if (opts.allowS3PublicProject && viewId === 'projectsView') return false;
+  return MF_S3_BLOCKED_VIEWS.has(viewId);
+}
+function mfS3ApplyDemoNav() {
+  if (!mfS3DemoOnly()) return;
+  document.documentElement.classList.add('mf-s3-demo-only');
+  document.querySelectorAll('[data-view-target]').forEach(function (el) {
+    if (MF_S3_BLOCKED_VIEWS.has(el.dataset.viewTarget)) el.classList.add('mf-s3-hide');
+  });
+  document.querySelectorAll('[data-feed-section="discussions"], [data-feed-section="articles"]').forEach(function (el) {
+    if (el.matches('button.feed-mode-tab')) el.classList.add('mf-s3-hide');
+  });
+  ['eventsRailCard', 'projectRecRailCard', 'friendsRailMore', 'mobileNavMoreBtn'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.classList.add('mf-s3-hide');
+  });
+}
+window.mfS3ApplyDemoNav = mfS3ApplyDemoNav;
+
 var MF_ROUTE_VIEWS = {
   feed: 'workspaceView',
   career: 'internshipsView',
@@ -641,7 +672,7 @@ async function mfOpenProjectBySlug(slug) {
     mfShowPublicProjectInvite();
     return;
   }
-  showView('projectsView', { skipHash: true });
+  showView('projectsView', { skipHash: true, allowS3PublicProject: true });
   try {
     const d = await api(`/projects.php?action=detail&slug=${encodeURIComponent(slug)}`);
     if (d?.project?.id) {
@@ -651,7 +682,8 @@ async function mfOpenProjectBySlug(slug) {
     }
   } catch (e) {
     mfToast?.(e.message || 'Проект не найден', 'error');
-    showView('projectsView');
+    if (mfS3DemoOnly()) showView('workspaceView', { replaceHash: true });
+    else showView('projectsView');
   }
 }
 window.mfOpenProjectBySlug = mfOpenProjectBySlug;
@@ -686,8 +718,12 @@ function mfWriteHash(viewId, opts = {}) {
 
 function mfRestoreAppView(opts = {}) {
   if (!opts.skipDeepLink && mfHandleDeepLinks()) return 'projectsView';
-  const { viewId, sub } = mfParseHash();
-  if (viewId === 'workspaceView' && sub && ['discussions', 'articles'].includes(sub)) {
+  let { viewId, sub } = mfParseHash();
+  if (mfS3DemoOnly()) {
+    if (sub && MF_S3_BLOCKED_FEED_SECTIONS.has(sub)) sub = null;
+    if (mfS3ViewBlocked(viewId, opts)) viewId = 'workspaceView';
+    if (typeof feedFilter !== 'undefined') feedFilter.section = 'feed';
+  } else if (viewId === 'workspaceView' && sub && ['discussions', 'articles'].includes(sub)) {
     feedFilter.section = sub;
   }
   showView(viewId, { skipHash: true, replaceHash: !!opts.replaceHash, ...opts });
@@ -905,6 +941,14 @@ function attachGlobalSearch() {
 
 /* ═══ НАВИГАЦИЯ — переключение разделов ═════════════════════ */
 function showView(id, opts = {}) {
+  opts = opts || {};
+  if (mfS3ViewBlocked(id, opts)) {
+    try { window.mfToast?.('Раздел откроется позже', 'info'); } catch (_) {}
+    if (id !== 'workspaceView') {
+      return showView('workspaceView', { skipHash: !!opts.skipHash, replaceHash: true, skipRefresh: !!opts.skipRefresh });
+    }
+    id = 'workspaceView';
+  }
   const prevView = document.querySelector('.app-view.app-view-active')?.id;
   if (prevView === 'adminReportsView' && id !== 'adminReportsView') {
     mfLockModeratorPanel();
@@ -937,6 +981,7 @@ function showView(id, opts = {}) {
 window.showView = showView;
 
 function attachNavigation() {
+  mfS3ApplyDemoNav();
   // Пункты меню
   document.querySelectorAll('[data-view-target]').forEach(btn => {
     btn.addEventListener('click', () => { if(btn.dataset.viewTarget) showView(btn.dataset.viewTarget); });
@@ -1077,6 +1122,7 @@ function showApp() {
   $('registerScreen')?.classList.remove('auth-screen-active');
   $('loginScreen')?.classList.remove('auth-screen-active');
   $('appShell')?.classList.remove('is-hidden');
+  mfS3ApplyDemoNav();
   updateBadge();
   fetchUserCount();
   loadEvents();
@@ -1088,7 +1134,7 @@ function showApp() {
       currentUser,
     });
   }
-  if (isUniversityAccount()) {
+  if (isUniversityAccount() && !mfS3DemoOnly()) {
     const uniId = getUniversityId();
     if (uniId && typeof openUniversityPage === 'function') {
       openUniversityPage(uniId);

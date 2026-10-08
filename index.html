@@ -14,6 +14,9 @@
       if (m) window.__MF_PENDING_PROJECT_SLUG__ = decodeURIComponent(m[1]);
     }
   })();
+  // TEMP: Sprint 3 — включить обратно для S4+
+  window.MF_S3_DEMO_ONLY = true;
+  if (window.MF_S3_DEMO_ONLY) document.documentElement.classList.add('mf-s3-demo-only');
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <!-- Yandex.Metrika counter -->
@@ -60,6 +63,8 @@
       --text-muted: var(--ink-soft, #625b70);
       --surface-2: var(--surface-muted, #fafaf8);
     }
+    /* TEMP: Sprint 3 demo — скрытые разделы S4+ */
+    html.mf-s3-demo-only .mf-s3-hide { display: none !important; }
     [data-theme="dark"] {
       --text: #f5f1ff;
       --text-muted: #c9c0df;
@@ -1907,14 +1912,14 @@
           <article class="panel app-menu app-menu-future">
             <div class="app-menu-glow" aria-hidden="true"></div>
             <button class="menu-item is-active" type="button" data-view-target="workspaceView"><span class="menu-item-label">Лента</span></button>
-            <button class="menu-item" type="button" data-view-target="internshipsView"><span class="menu-item-label">Карьера</span></button>
-            <button class="menu-item" type="button" data-view-target="projectsView"><span class="menu-item-label">Проекты</span></button>
-            <button class="menu-item" type="button" data-view-target="coursesView"><span class="menu-item-label">Курсы</span></button>
-            <button class="menu-item" type="button" data-view-target="eventsView"><span class="menu-item-label">Мероприятия</span></button>
-            <button class="menu-item menu-item--iconed" type="button" data-view-target="ideasView"><span class="menu-item-icon menu-item-icon--sparkles" data-mf-ico="sparkles" data-mf-ico-size="18"></span><span class="menu-item-label">Идеи</span></button>
-            <button class="menu-item" type="button" data-view-target="connectView"><span class="menu-item-label">Сеть</span></button>
-            <button class="menu-item" id="openChatsMenuButton" type="button" data-view-target="chatsView"><span class="menu-item-label">Чаты</span></button>
-            <button class="menu-item menu-item--admin is-hidden" type="button" id="adminMenuItem" data-view-target="adminReportsView">
+            <button class="menu-item mf-s3-hide" type="button" data-view-target="internshipsView"><span class="menu-item-label">Карьера</span></button>
+            <button class="menu-item mf-s3-hide" type="button" data-view-target="projectsView"><span class="menu-item-label">Проекты</span></button>
+            <button class="menu-item mf-s3-hide" type="button" data-view-target="coursesView"><span class="menu-item-label">Курсы</span></button>
+            <button class="menu-item mf-s3-hide" type="button" data-view-target="eventsView"><span class="menu-item-label">Мероприятия</span></button>
+            <button class="menu-item menu-item--iconed mf-s3-hide" type="button" data-view-target="ideasView"><span class="menu-item-icon menu-item-icon--sparkles" data-mf-ico="sparkles" data-mf-ico-size="18"></span><span class="menu-item-label">Идеи</span></button>
+            <button class="menu-item mf-s3-hide" type="button" data-view-target="connectView"><span class="menu-item-label">Сеть</span></button>
+            <button class="menu-item mf-s3-hide" id="openChatsMenuButton" type="button" data-view-target="chatsView"><span class="menu-item-label">Чаты</span></button>
+            <button class="menu-item menu-item--admin is-hidden mf-s3-hide" type="button" id="adminMenuItem" data-view-target="adminReportsView">
               <span class="menu-item-label">Модерация</span>
               <span class="menu-item-badge is-hidden" id="adminReportsBadge">0</span>
             </button>
@@ -1928,8 +1933,8 @@
                 <div class="feed-mode-bar" id="feedSectionBar">
                   <div class="feed-mode-tabs" role="tablist" aria-label="Раздел ленты">
                     <button class="feed-mode-tab is-active" type="button" role="tab" data-feed-section="feed" aria-selected="true">Лента</button>
-                    <button class="feed-mode-tab" type="button" role="tab" data-feed-section="discussions" aria-selected="false">Обсуждения</button>
-                    <button class="feed-mode-tab" type="button" role="tab" data-feed-section="articles" aria-selected="false">Статьи</button>
+                    <button class="feed-mode-tab mf-s3-hide" type="button" role="tab" data-feed-section="discussions" aria-selected="false">Обсуждения</button>
+                    <button class="feed-mode-tab mf-s3-hide" type="button" role="tab" data-feed-section="articles" aria-selected="false">Статьи</button>
                   </div>
                 </div>
 
@@ -2048,7 +2053,7 @@
                   <div class="inbox-preview-list notif-rail-list" id="inboxPreviewList"></div>
                 </article>
 
-                <article class="panel feed-rail-panel events-rail-panel feed-rail-card" id="eventsRailCard">
+                <article class="panel feed-rail-panel events-rail-panel feed-rail-card mf-s3-hide" id="eventsRailCard">
                   <div class="feed-rail-glow feed-rail-glow--events" aria-hidden="true"></div>
                   <header class="feed-rail-head">
                     <span class="feed-rail-kicker">Events</span>
@@ -2063,7 +2068,7 @@
                   </button>
                 </article>
 
-                <article class="panel feed-rail-panel feed-rail-card" id="projectRecRailCard">
+                <article class="panel feed-rail-panel feed-rail-card mf-s3-hide" id="projectRecRailCard">
                   <div class="feed-rail-glow feed-rail-glow--projects" aria-hidden="true"></div>
                   <header class="feed-rail-head">
                     <span class="feed-rail-kicker">Projects</span>
@@ -2080,7 +2085,7 @@
                     <h3 class="feed-rail-title">Люди, которых вы можете знать</h3>
                   </header>
                   <div class="friends-rail-list" id="friendSuggestionsList"></div>
-                  <button class="ghost-button feed-rail-more" type="button" id="friendsRailMore">Открыть сеть</button>
+                  <button class="ghost-button feed-rail-more mf-s3-hide" type="button" id="friendsRailMore">Открыть сеть</button>
                 </article>
 
               </aside>
@@ -5086,15 +5091,15 @@
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
       <span>Лента</span>
     </button>
-    <button type="button" class="mobile-nav-item" data-view-target="projectsView" aria-label="Проекты">
+    <button type="button" class="mobile-nav-item mf-s3-hide" data-view-target="projectsView" aria-label="Проекты">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
       <span>Проекты</span>
     </button>
-    <button type="button" class="mobile-nav-item" id="mobileNavChats" data-view-target="chatsView" aria-label="Чаты">
+    <button type="button" class="mobile-nav-item mf-s3-hide" id="mobileNavChats" data-view-target="chatsView" aria-label="Чаты">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-1.9 5.4 8.5 8.5 0 0 1-6.6 3.1 8.4 8.4 0 0 1-4.2-1.1L3 21l1.1-5.3A8.4 8.4 0 0 1 3 11.5 8.5 8.5 0 0 1 11.5 3 8.4 8.4 0 0 1 21 11.5z"/></svg>
       <span>Чаты</span>
     </button>
-    <button type="button" class="mobile-nav-item" id="mobileNavMoreBtn" aria-label="Ещё" aria-expanded="false" aria-haspopup="true">
+    <button type="button" class="mobile-nav-item mf-s3-hide" id="mobileNavMoreBtn" aria-label="Ещё" aria-expanded="false" aria-haspopup="true">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
       <span>Ещё</span>
     </button>
@@ -5111,27 +5116,27 @@
       <button type="button" class="ghost-button mobile-more-close" id="mobileMoreClose" aria-label="Закрыть">✕</button>
     </div>
     <div class="mobile-more-grid">
-      <button type="button" class="mobile-more-item" data-view-target="internshipsView" role="menuitem">
+      <button type="button" class="mobile-more-item mf-s3-hide" data-view-target="internshipsView" role="menuitem">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
         <span>Карьера</span>
       </button>
-      <button type="button" class="mobile-more-item" data-view-target="coursesView" role="menuitem">
+      <button type="button" class="mobile-more-item mf-s3-hide" data-view-target="coursesView" role="menuitem">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.1 2.7 3 6 3s6-1.9 6-3v-5"/></svg>
         <span>Курсы</span>
       </button>
-      <button type="button" class="mobile-more-item" data-view-target="eventsView" role="menuitem">
+      <button type="button" class="mobile-more-item mf-s3-hide" data-view-target="eventsView" role="menuitem">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         <span>Мероприятия</span>
       </button>
-      <button type="button" class="mobile-more-item" data-view-target="connectView" role="menuitem">
+      <button type="button" class="mobile-more-item mf-s3-hide" data-view-target="connectView" role="menuitem">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
         <span>Сеть</span>
       </button>
-      <button type="button" class="mobile-more-item" data-view-target="ideasView" role="menuitem">
+      <button type="button" class="mobile-more-item mf-s3-hide" data-view-target="ideasView" role="menuitem">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l1.2 4.8L18 8l-4.8 1.2L12 14l-1.2-4.8L6 8l4.8-1.2L12 2z" fill="#7c3aed"/><path d="M19 13l.6 2.4L22 16l-2.4.6L19 19l-.6-2.4L16 16l2.4-.6L19 13z" fill="#fbbf24" opacity=".9"/></svg>
         <span>Идеи</span>
       </button>
-      <button type="button" class="mobile-more-item is-hidden" id="mobileAdminMenuItem" data-view-target="adminReportsView" role="menuitem">
+      <button type="button" class="mobile-more-item is-hidden mf-s3-hide" id="mobileAdminMenuItem" data-view-target="adminReportsView" role="menuitem">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         <span>Модерация</span>
       </button>
@@ -8038,9 +8043,9 @@
     </div>
   </div>
 
-  <script src="/js/app.js?v=20261006-split"></script>
+  <script src="/js/app.js?v=20261008-s3demo"></script>
   <script src="/js/auth.js?v=20261006-split"></script>
-  <script src="/js/feed.js?v=20261006-split"></script>
+  <script src="/js/feed.js?v=20261008-s3demo"></script>
   <script src="/js/chat.js?v=20261006-split"></script>
   <script src="/js/projects.js?v=20261006-split"></script>
   <script src="/js/profile.js?v=20261006-split"></script>

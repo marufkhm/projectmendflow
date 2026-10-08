@@ -300,6 +300,10 @@ function updateFeedSectionUI() {
 
 function switchFeedSection(section) {
   if (!['feed', 'discussions', 'articles'].includes(section)) return;
+  if (window.MF_S3_DEMO_ONLY && (section === 'discussions' || section === 'articles')) {
+    try { window.mfToast?.('Раздел откроется позже', 'info'); } catch (_) {}
+    section = 'feed';
+  }
   if (feedFilter.section === section && section !== 'discussions' && section !== 'articles') return;
   feedFilter.section = section;
   updateFeedSectionUI();
