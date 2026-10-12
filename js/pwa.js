@@ -232,6 +232,13 @@
     new MutationObserver(update).observe(shell, { attributes: true, attributeFilter: ['class'] });
   }
 
+  function compactSearchPlaceholder() {
+    const input = $('globalSearchInput');
+    if (!input) return;
+    if (!input.dataset.fullPlaceholder) input.dataset.fullPlaceholder = input.placeholder;
+    input.placeholder = window.innerWidth <= 1024 ? 'Поиск' : input.dataset.fullPlaceholder;
+  }
+
   function syncMobileFrame() {
     const root = document.documentElement;
     const vv = window.visualViewport;
@@ -265,7 +272,9 @@
 
   function attachViewportSync() {
     syncMobileFrame();
+    compactSearchPlaceholder();
     window.addEventListener('resize', syncMobileFrame, { passive: true });
+    window.addEventListener('resize', compactSearchPlaceholder, { passive: true });
     window.visualViewport?.addEventListener('resize', syncMobileFrame);
     window.visualViewport?.addEventListener('scroll', syncMobileFrame);
 
@@ -273,12 +282,6 @@
     if (chats) {
       new MutationObserver(syncMobileFrame).observe(chats, { attributes: true, attributeFilter: ['class'] });
     }
-
-    document.addEventListener('click', (e) => {
-      const tab = e.target.closest?.('.upf-tab, .uni-tab');
-      if (!tab || window.innerWidth > 1024) return;
-      tab.scrollIntoView({ inline: 'nearest', block: 'nearest' });
-    });
   }
 
   async function init() {

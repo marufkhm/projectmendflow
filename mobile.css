@@ -14,7 +14,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 
 :root {
-  --mf-m-nav-h: 64px;
+  --mf-m-nav-h: 52px;
   --mf-safe-top: env(safe-area-inset-top, 0px);
   --mf-safe-right: env(safe-area-inset-right, 0px);
   --mf-safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -120,7 +120,8 @@
     justify-content: space-around;
     gap: 2px;
     min-height: var(--mf-m-nav-h);
-    padding: 6px max(8px, var(--mf-safe-left)) calc(6px + var(--mf-safe-bottom)) max(8px, var(--mf-safe-right));
+    height: calc(var(--mf-m-nav-h) + var(--mf-safe-bottom));
+    padding: 0 max(6px, var(--mf-safe-left)) var(--mf-safe-bottom) max(6px, var(--mf-safe-right));
     box-sizing: border-box;
     background: color-mix(in srgb, var(--surface, #fff) 92%, transparent);
     backdrop-filter: blur(14px);
@@ -174,14 +175,14 @@
     right: 0;
     bottom: calc(var(--mf-m-nav-h) + var(--mf-safe-bottom));
     z-index: 301;
-    max-height: calc(var(--mf-vvh, var(--mf-dvh)) - var(--mf-m-nav-h) - var(--mf-safe-bottom) - 12px);
+    max-height: calc(var(--mf-vvh, var(--mf-dvh)) - var(--mf-m-nav-h) - var(--mf-safe-bottom) - 8px);
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     background: var(--surface, #fff);
-    border-radius: 20px 20px 0 0;
-    padding: 16px max(16px, var(--mf-safe-right)) 20px max(16px, var(--mf-safe-left));
-    box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.12);
+    border-radius: 16px 16px 0 0;
+    padding: 8px 10px 10px;
+    box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.1);
     border-top: 1px solid var(--border, rgba(15, 23, 42, 0.08));
   }
 
@@ -194,50 +195,54 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 14px;
-    padding-bottom: 10px;
+    margin-bottom: 4px;
+    padding: 4px 8px 6px;
     border-bottom: 1px solid var(--border, rgba(15, 23, 42, 0.06));
   }
 
   .mobile-more-sheet-head strong {
-    font-size: 15px;
-    font-weight: 800;
-    color: var(--text, #111);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-soft, #625b70);
   }
 
   .mobile-more-close {
-    flex: 0 0 44px;
-    width: 44px;
-    min-width: 44px;
-    height: 44px;
-    min-height: 44px;
+    flex: 0 0 32px;
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    min-height: 32px;
     padding: 0;
-    border-radius: 12px;
+    border-radius: 10px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
 
   .mobile-more-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
 
   .mobile-more-item {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 88px;
-    padding: 14px 10px;
-    border: 1.5px solid var(--border, rgba(15, 23, 42, 0.08));
-    border-radius: 16px;
-    background: var(--surface-2, #f7f7fb);
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 40px;
+    width: 100%;
+    padding: 6px 10px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: transparent;
     color: var(--text, #111);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
+    text-align: left;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
@@ -247,7 +252,9 @@
   }
 
   .mobile-more-item svg {
-    flex-shrink: 0;
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
     color: #7c3aed;
   }
 
@@ -258,8 +265,8 @@
   }
 
   [data-theme="dark"] .mobile-more-item {
-    background: rgba(255, 255, 255, 0.04);
-    border-color: rgba(255, 255, 255, 0.1);
+    background: transparent;
+    border-color: transparent;
     color: #f0eaff;
   }
 
@@ -291,10 +298,6 @@
 }
 
 @media (max-width: 480px) {
-  .mobile-more-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .topbar-future .topbar-search-kbd {
     display: none;
   }
@@ -306,11 +309,43 @@
    где кнопка стоит в одной строке с другим содержимым.
    ─────────────────────────────────────────────────────────────────── */
 @media (max-width: 1024px) {
-  input,
-  select,
   textarea,
-  [contenteditable="true"] {
+  [contenteditable="true"],
+  .comment-form input,
+  .msg-text-input {
     font-size: 16px;
+  }
+
+  .topbar-future .topbar-search-kbd {
+    display: none;
+  }
+
+  .topbar-search-input {
+    min-height: 36px;
+    height: 36px;
+    padding: 0 12px 0 32px;
+    font-size: 14px;
+  }
+
+  .topbar-search-icon {
+    left: 12px;
+    font-size: 14px;
+  }
+
+  .brand-wordmark {
+    font-size: 1.05rem;
+  }
+
+  .mobile-nav-item {
+    min-height: 44px;
+    padding: 4px 2px;
+    gap: 2px;
+    font-size: 10px;
+  }
+
+  .mobile-nav-item svg {
+    width: 20px;
+    height: 20px;
   }
 
   /* Диалоги — нижний лист на всю ширину, без min-width 560–860px */
@@ -386,23 +421,60 @@
     padding-inline: 14px;
   }
 
-  /* Вкладки профиля, вуза, компании: скролл со сглаженным краем */
+  /* Вкладки: все подписи видны, без обрезки слова */
   .upf-tabs,
   .uni-tabs {
-    padding-left: 12px;
-    padding-right: 12px;
-    scroll-snap-type: x proximity;
-    scroll-padding-inline: 12px;
-    -webkit-overflow-scrolling: touch;
-    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent);
+    display: flex;
+    flex-wrap: wrap;
+    overflow: visible;
+    padding: 0 8px;
+    gap: 0;
+    mask-image: none;
+    -webkit-mask-image: none;
   }
 
   .upf-tab,
   .uni-tab {
-    flex-shrink: 0;
-    scroll-snap-align: start;
-    min-height: 44px;
-    padding-inline: 12px;
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 8px 10px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .upf-cover {
+    height: 96px;
+  }
+
+  .upf-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 18px;
+    font-size: 22px;
+  }
+
+  .upf-avatar-wrap {
+    margin-top: -36px;
+  }
+
+  .upf-name-block {
+    padding-top: 8px;
+  }
+
+  .upf-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .upf-btn-primary,
+  .upf-btn-ghost {
+    width: auto;
+    flex: 1 1 0;
+    min-height: 40px;
+    justify-content: center;
   }
 
   /* Чаты: список или диалог, поле ввода не уходит под нижнее меню */
