@@ -232,12 +232,62 @@
     new MutationObserver(update).observe(shell, { attributes: true, attributeFilter: ['class'] });
   }
 
+  function syncMobileFrame() {
+    const root = document.documentElement;
+    const vv = window.visualViewport;
+    const height = vv ? vv.height : window.innerHeight;
+    const offset = vv ? vv.offsetTop : 0;
+    root.style.setProperty('--mf-vvh', Math.round(height) + 'px');
+    root.style.setProperty('--mf-vv-top', Math.round(offset) + 'px');
+
+    const chats = $('chatsView');
+    const chatsOnScreen = chats
+      && chats.classList.contains('app-view-active')
+      && window.innerWidth <= 1024;
+    if (chatsOnScreen) {
+      const top = Math.round(chats.getBoundingClientRect().top - offset);
+      if (top > 40 && top < 240) {
+        root.style.setProperty('--mf-chrome-top', top + 'px');
+      }
+    } else {
+      const topbar = document.querySelector('.topbar-future, .topbar');
+      if (topbar) {
+        const bottom = topbar.getBoundingClientRect().bottom;
+        const chrome = Math.max(56, Math.round(bottom + 8 - offset));
+        root.style.setProperty('--mf-chrome-top', chrome + 'px');
+      }
+    }
+
+    const chatting = $('chatsView')?.classList.contains('has-active-chat') && window.innerWidth <= 1024;
+    document.body.classList.toggle('mf-chat-open', !!chatting);
+    if (chatting) window.scrollTo(0, 0);
+  }
+
+  function attachViewportSync() {
+    syncMobileFrame();
+    window.addEventListener('resize', syncMobileFrame, { passive: true });
+    window.visualViewport?.addEventListener('resize', syncMobileFrame);
+    window.visualViewport?.addEventListener('scroll', syncMobileFrame);
+
+    const chats = $('chatsView');
+    if (chats) {
+      new MutationObserver(syncMobileFrame).observe(chats, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    document.addEventListener('click', (e) => {
+      const tab = e.target.closest?.('.upf-tab, .uni-tab');
+      if (!tab || window.innerWidth > 1024) return;
+      tab.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    });
+  }
+
   async function init() {
     await purgeLegacyServiceWorkers();
     attachMoreMenu();
     attachBottomNav();
     attachSwipeGestures();
     watchAppShell();
+    attachViewportSync();
   }
 
   window.MF_PWA = {

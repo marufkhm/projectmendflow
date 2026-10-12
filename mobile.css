@@ -8,6 +8,9 @@
      ≤ 1024px — планшет: нижняя навигация вместо бокового меню
      ≤  768px — большой телефон / маленький планшет
      ≤  480px — телефон
+
+   Высота видимой области (клавиатура) приходит из js/pwa.js:
+     --mf-vvh, --mf-chrome-top
    ══════════════════════════════════════════════════════════════════════ */
 
 :root {
@@ -171,7 +174,7 @@
     right: 0;
     bottom: calc(var(--mf-m-nav-h) + var(--mf-safe-bottom));
     z-index: 301;
-    max-height: min(420px, calc(var(--mf-dvh) * 0.6));
+    max-height: calc(var(--mf-vvh, var(--mf-dvh)) - var(--mf-m-nav-h) - var(--mf-safe-bottom) - 12px);
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
@@ -294,5 +297,242 @@
 
   .topbar-future .topbar-search-kbd {
     display: none;
+  }
+}
+
+/* ── Этап 2. Экраны телефона ─────────────────────────────────────────
+   Десктоп (>1024px) не затрагиваем. Правила ниже перекрывают
+   width:100% у .ghost-button (style.css, ≤560px) только там,
+   где кнопка стоит в одной строке с другим содержимым.
+   ─────────────────────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  input,
+  select,
+  textarea,
+  [contenteditable="true"] {
+    font-size: 16px;
+  }
+
+  /* Диалоги — нижний лист на всю ширину, без min-width 560–860px */
+  .inbox-modal {
+    z-index: 400;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  .inbox-dialog,
+  .post-dialog,
+  .chat-dialog,
+  .profile-settings-dialog,
+  .legal-dialog,
+  .onb-dialog,
+  .event-create-dialog {
+    position: absolute;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    max-height: min(92%, calc(var(--mf-vvh, var(--mf-dvh)) - 8px));
+    margin: 0;
+    transform: none;
+    box-sizing: border-box;
+    border-radius: 18px 18px 0 0;
+    padding-bottom: calc(16px + var(--mf-safe-bottom));
+  }
+
+  .inbox-dialog-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .inbox-dialog-top > div {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .inbox-dialog-top .ghost-button {
+    width: auto;
+    flex: 0 0 auto;
+    min-height: 44px;
+  }
+
+  .comment-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .comment-form .filter-input,
+  .comment-form input {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    min-height: 44px;
+  }
+
+  .comment-form .ghost-button,
+  .comment-form .primary-button {
+    width: auto;
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding-inline: 14px;
+  }
+
+  /* Вкладки профиля, вуза, компании: скролл со сглаженным краем */
+  .upf-tabs,
+  .uni-tabs {
+    padding-left: 12px;
+    padding-right: 12px;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 12px;
+    -webkit-overflow-scrolling: touch;
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent);
+  }
+
+  .upf-tab,
+  .uni-tab {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+    min-height: 44px;
+    padding-inline: 12px;
+  }
+
+  /* Чаты: список или диалог, поле ввода не уходит под нижнее меню */
+  #chatsView.msg-view.app-view-active {
+    display: flex !important;
+    flex-direction: column;
+    grid-template-columns: unset !important;
+    width: 100%;
+    min-width: 0;
+    height: calc(var(--mf-vvh, var(--mf-dvh)) - var(--mf-chrome-top, 84px) - var(--mf-m-nav-h) - 8px - var(--mf-safe-bottom));
+    min-height: 280px;
+    overflow: hidden;
+  }
+
+  #chatsView .msg-sidebar {
+    display: flex !important;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    border-right: none;
+  }
+
+  #chatsView .msg-thread-shell {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    flex-direction: column;
+  }
+
+  #chatsView.has-active-chat .msg-sidebar {
+    display: none !important;
+  }
+
+  #chatsView.has-active-chat .msg-thread-shell,
+  #chatsView.has-active-chat #chatActiveThread {
+    display: flex !important;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    flex-direction: column;
+  }
+
+  #chatsView.has-active-chat.msg-view.app-view-active {
+    height: calc(var(--mf-vvh, var(--mf-dvh)) - var(--mf-chrome-top, 84px) - var(--mf-safe-bottom));
+  }
+
+  body.mf-app-active:has(#chatsView.has-active-chat) .mobile-bottom-nav,
+  body.mf-chat-open .mobile-bottom-nav {
+    display: none !important;
+  }
+
+  body.mf-app-active:has(#chatsView.has-active-chat) .page-shell,
+  body.mf-chat-open .page-shell {
+    padding-bottom: max(8px, var(--mf-safe-bottom));
+  }
+
+  .msg-thread-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 8px 10px;
+  }
+
+  .msg-thread-head .msg-mobile-back,
+  .msg-thread-head .msg-info-btn {
+    width: 44px;
+    min-width: 44px;
+    max-width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    padding: 0;
+    margin: 0;
+  }
+
+  .msg-thread-peer {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+  }
+
+  .msg-peer-info {
+    min-width: 0;
+  }
+
+  .msg-peer-info strong,
+  .msg-peer-status {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+
+  .msg-input-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 6;
+    gap: 8px;
+    padding: 8px 10px calc(8px + var(--mf-safe-bottom));
+    min-width: 0;
+  }
+
+  .msg-input-bar .msg-emoji-btn,
+  .msg-input-bar .msg-attach-btn,
+  .msg-input-bar .msg-send-btn {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+  }
+
+  .msg-text-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    max-width: 100%;
+  }
+
+  .msg-bubble-wrap,
+  .mb {
+    max-width: min(88%, 320px);
+  }
+
+  .social-post,
+  .generated-post,
+  .thread-text,
+  .msg-bubble,
+  .mb {
+    overflow-wrap: anywhere;
+    min-width: 0;
   }
 }
