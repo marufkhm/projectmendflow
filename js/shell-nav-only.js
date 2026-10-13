@@ -202,6 +202,18 @@
     document.addEventListener('mf:theme-changed', function () {
       updateShellThemeButton(document.getElementById('mfShellSidebarRoot'));
     });
+    if (!window.__MF_SHELL_HASH_HOOK) {
+      window.__MF_SHELL_HASH_HOOK = true;
+      window.addEventListener('hashchange', function () {
+        if (!isDesktop() || typeof showView !== 'function' || typeof mfParseHash !== 'function') return;
+        if (typeof currentToken !== 'undefined' && !currentToken) return;
+        var parsed = mfParseHash();
+        var active = document.querySelector('.app-view.app-view-active');
+        if (active && active.id === parsed.viewId) return;
+        if (typeof mfRestoreAppView === 'function') mfRestoreAppView({ skipHash: true });
+        else showView(parsed.viewId, { skipHash: true });
+      });
+    }
   }
 
   if (document.readyState === 'loading') {

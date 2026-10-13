@@ -49,42 +49,50 @@ function init() {
     syncUserProfile(currentUser);
     attachAvatarUpload();
     const bootApp = async () => {
-    await refreshAccountBranding();
-    if (currentToken) {
-      try {
-        await api('/friends.php?type=count');
-      } catch (e) {
-        if (e.status === 401) {
-          currentToken = null;
-          currentUser = null;
-          localStorage.removeItem(TOKEN_KEY);
-          localStorage.removeItem(USER_KEY);
-          clearTokenCookie();
-          showAuth('login');
-          return;
+      if (currentToken) {
+        try {
+          await api('/friends.php?type=count');
+        } catch (e) {
+          if (e.status === 401) {
+            currentToken = null;
+            currentUser = null;
+            localStorage.removeItem(TOKEN_KEY);
+            localStorage.removeItem(USER_KEY);
+            clearTokenCookie();
+            showAuth('login');
+            return;
+          }
         }
       }
-    }
-    await mfLoadBlockedIds();
-    await mfCheckPlatformAdmin();
-    await hydrateCurrentUserProfile();
-    applyProfileToUI(loadProfile(currentUser?.id));
-    updateBadge();
-    applyCoverToProfile(currentUser?.cover_image || loadProfile()?.cover_image);
-    showApp();
-    setTimeout(prjLoadMy, 500);
-    setTimeout(loadFriends, 800);
-    setTimeout(loadFriendRecommendations, 1200);
-    setTimeout(loadProjectRecommendations, 1400);
-    setTimeout(() => mfHandleDeepLinks(), 300);
-    if (currentUser?.id) {
-      loadProfileBadges(currentUser.id, {
-        compactId: 'clientProfileBadges',
-        panelId: 'clientProfileBadgesPanel',
-      });
-    }
-      pollNotifications();
-    sendHeartbeat();
+
+      applyProfileToUI(loadProfile(currentUser?.id));
+      showApp();
+      sendHeartbeat();
+
+      Promise.all([
+        refreshAccountBranding(),
+        mfLoadBlockedIds(),
+        mfCheckPlatformAdmin(),
+        hydrateCurrentUserProfile(),
+      ]).then(() => {
+        applyProfileToUI(loadProfile(currentUser?.id));
+        updateBadge();
+        applyCoverToProfile(currentUser?.cover_image || loadProfile()?.cover_image);
+      }).catch(() => {});
+
+      setTimeout(prjLoadMy, 200);
+      setTimeout(loadFriends, 350);
+      setTimeout(() => {
+        loadFriendRecommendations();
+        loadProjectRecommendations();
+      }, 450);
+      setTimeout(() => mfHandleDeepLinks(), 120);
+      if (currentUser?.id) {
+        loadProfileBadges(currentUser.id, {
+          compactId: 'clientProfileBadges',
+          panelId: 'clientProfileBadgesPanel',
+        });
+      }
     };
     if (typeof window.mfEnsureApi === 'function') {
       window.mfEnsureApi().then(bootApp).catch(bootApp);

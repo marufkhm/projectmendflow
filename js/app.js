@@ -750,7 +750,7 @@ function refreshViewData(viewId) {
       } else if (feedFilter.section === 'articles') {
         if (typeof loadArticles === 'function') loadArticles(window.artState?.tab || 'popular');
       } else if (typeof loadFeed === 'function') {
-        loadFeed(1, false, { force: true });
+        loadFeed(1, false, { force: false });
       }
       break;
     case 'connectView':
@@ -999,10 +999,18 @@ window.showView = showView;
 
 function attachNavigation() {
   mfS3ApplyDemoNav();
-  // Пункты меню
-  document.querySelectorAll('[data-view-target]').forEach(btn => {
-    btn.addEventListener('click', () => { if(btn.dataset.viewTarget) showView(btn.dataset.viewTarget); });
-  });
+  if (!document.documentElement.dataset.mfNavDelegate) {
+    document.documentElement.dataset.mfNavDelegate = '1';
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-view-target]');
+      if (!btn || btn.disabled || btn.closest('.is-hidden')) return;
+      const viewId = btn.dataset.viewTarget;
+      if (!viewId) return;
+      if (btn.tagName === 'A') e.preventDefault();
+      e.stopPropagation();
+      showView(viewId);
+    });
+  }
   if (!window.MF_SHELL_MODE) {
     window.addEventListener('hashchange', () => {
       if (!currentToken || $('appShell')?.classList.contains('is-hidden')) return;
@@ -1145,8 +1153,10 @@ function showApp() {
   mfS3ApplyDemoNav();
   updateBadge();
   fetchUserCount();
-  loadEvents();
-  loadEventPreferences();
+  setTimeout(() => {
+    loadEvents();
+    loadEventPreferences();
+  }, 80);
   if (currentToken && currentUser && typeof initSprint5Realtime === 'function' && !window.RT) {
     initSprint5Realtime({
       apiBase: getMfApiBase(),
@@ -3327,6 +3337,7 @@ function mfWirePublicProfileModeration(db_id, userName) {
 function attachMiscModals() {
   $('openInboxButton')?.addEventListener('click', (ev) => {
     if (ev.target.closest('.notif-preview-row')) return;
+    if (ev.target.closest('[data-view-target]')) return;
     $('inboxModal')?.classList.remove('is-hidden');
   });
   $('mobileInboxBtn')?.addEventListener('click', () => $('inboxModal')?.classList.remove('is-hidden'));
@@ -3532,8 +3543,7 @@ function attachScrollAndPolling() {
     const sseConnected = window.RT?._globalSrc?.readyState === EventSource.OPEN;
     if (!sseConnected) pollNotifications();
   }, 15000);
-  // Первый запрос через 3 сек после загрузки
-  setTimeout(pollNotifications, 3000);
+  setTimeout(pollNotifications, 800);
 
   // Heartbeat — каждые 30 сек
   sendHeartbeat();

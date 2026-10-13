@@ -137,12 +137,24 @@
     return [...new Set(list.map((s) => s.replace(/\/$/, '')))];
   }
 
-  async function probeApiBase(base) {
+  async function probeApiBase(base, timeoutMs = 2200) {
     const url = base.replace(/\/$/, '') + '/ping.php?_=' + Date.now();
-    const res = await fetch(url, { cache: 'no-store', credentials: 'same-origin' });
-    const raw = await res.text();
-    const data = JSON.parse(raw);
-    return res.ok && data && data.ok === true;
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      const res = await fetch(url, {
+        cache: 'no-store',
+        credentials: 'same-origin',
+        signal: ctrl ? ctrl.signal : undefined,
+      });
+      const raw = await res.text();
+      const data = JSON.parse(raw);
+      return res.ok && data && data.ok === true;
+    } catch (_) {
+      return false;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
   }
 
   window.__MF_DIR__ = normalizeAppDirectory();
@@ -290,14 +302,20 @@
     if (window.__MF_API_RESOLVED) return window.API_BASE;
 
     const candidates = apiBaseCandidates(window.__MF_DIR__);
-    for (const base of candidates) {
-      try {
-        if (await probeApiBase(base)) {
-          window.API_BASE = base.replace(/\/$/, '');
-          window.__MF_API_RESOLVED = true;
-          return window.API_BASE;
-        }
-      } catch (_) {}
+    const primary = candidates[0];
+    if (primary && await probeApiBase(primary)) {
+      window.API_BASE = primary.replace(/\/$/, '');
+      window.__MF_API_RESOLVED = true;
+      return window.API_BASE;
+    }
+
+    for (let i = 1; i < candidates.length; i++) {
+      const base = candidates[i];
+      if (await probeApiBase(base)) {
+        window.API_BASE = base.replace(/\/$/, '');
+        window.__MF_API_RESOLVED = true;
+        return window.API_BASE;
+      }
     }
 
     window.__MF_API_RESOLVED = true;

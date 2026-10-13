@@ -264,6 +264,9 @@
       if (!node?.classList) return false;
       if (node.classList.contains('social-post')) return false;
       if (node.closest?.('#workspacePostsList, .upf-feed-list')) return false;
+      if (node.closest?.('.workspace-right-rail, .right-rail, .app-topbar, .mf-shell-sidebar-root')) return false;
+      if (node.classList.contains('feed-rail-panel') || node.classList.contains('notif-rail-panel')) return false;
+      if (node.classList.contains('composer-feed-card') || node.classList.contains('feed-search-shell-feed')) return false;
       return node.classList.contains('panel')
         || node.classList.contains('event-card-full')
         || node.classList.contains('prj-card')

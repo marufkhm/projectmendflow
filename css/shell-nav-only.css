@@ -36,6 +36,12 @@ html[data-theme="dark"] body {
   background: #0d0a18 !important;
 }
 
+/* Vite shell sets min-width:1280px on body — breaks layout and hit-testing on smaller desktops */
+html:has(body.mf-desktop-shell-nav),
+body.mf-desktop-shell-nav {
+  min-width: 0 !important;
+}
+
 /* Light shell sidebar (desktop nav) */
 html[data-theme="light"] .mf-shell-sidebar-root .sidebar,
 html:not([data-theme="dark"]) .mf-shell-sidebar-root .sidebar {
