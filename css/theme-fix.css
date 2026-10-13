@@ -15,11 +15,7 @@ html:not([data-theme="dark"]) {
   --rail-muted: #857d93;
 }
 
-html[data-theme="light"],
-html:not([data-theme="dark"]) {
-  background: #f5f2fc !important;
-}
-
+/* Body background: legacy style.css (prod) — do not force html to --sidebar */
 html[data-theme="light"] body,
 html:not([data-theme="dark"]) body {
   background:

@@ -15,64 +15,27 @@ html:not([data-theme="dark"]) {
   --rail-muted: #857d93;
 }
 
-html[data-theme="light"],
-html:not([data-theme="dark"]) {
-  background: #f5f2fc;
-}
-
-html[data-theme="light"] body,
-html:not([data-theme="dark"]) body {
-  background:
-    radial-gradient(circle at top left, rgba(124, 58, 237, 0.07), transparent 28rem),
-    linear-gradient(180deg, #fbfbfd 0%, #f6f3fb 100%) !important;
-  color: var(--ink);
-}
-
-html[data-theme="dark"] {
-  background: var(--sidebar);
-}
-
 html[data-theme="dark"] body {
   background: #0d0a18 !important;
 }
 
-/* Vite shell sets min-width:1280px on body — breaks layout and hit-testing on smaller desktops */
-html:has(body.mf-desktop-shell-nav),
-body.mf-desktop-shell-nav {
-  min-width: 0 !important;
-}
-
-/* Light shell sidebar (desktop nav) */
 html[data-theme="light"] .mf-shell-sidebar-root .sidebar,
 html:not([data-theme="dark"]) .mf-shell-sidebar-root .sidebar {
-  background: linear-gradient(180deg, #fcfbff 0%, #f3efff 55%, #f0ecfa 100%);
+  background: linear-gradient(180deg, #fcfbff 0%, #f3efff 55%, #f0ecfa 100%) !important;
   border-right: 1px solid rgba(124, 58, 237, 0.1);
   box-shadow: 4px 0 24px rgba(124, 58, 237, 0.05);
-  scrollbar-color: rgba(124, 58, 237, 0.22) transparent;
-}
-
-html[data-theme="light"] .mf-shell-sidebar-root .theme-toggle,
-html:not([data-theme="dark"]) .mf-shell-sidebar-root .theme-toggle {
-  background: rgba(124, 58, 237, 0.06);
-  border-color: rgba(124, 58, 237, 0.14);
-  color: #5b21b6;
-}
-
-html[data-theme="light"] .mf-shell-sidebar-root .theme-toggle:hover,
-html:not([data-theme="dark"]) .mf-shell-sidebar-root .theme-toggle:hover {
-  color: #4c1d95;
-  background: rgba(124, 58, 237, 0.1);
-}
-
-html[data-theme="light"] .mf-shell-sidebar-root .nav__item,
-html:not([data-theme="dark"]) .mf-shell-sidebar-root .nav__item {
-  color: var(--sidebar-ink);
 }
 
 html[data-theme="light"] .mf-shell-sidebar-root .nav__item:hover,
 html:not([data-theme="dark"]) .mf-shell-sidebar-root .nav__item:hover {
-  color: #16131d;
-  background: rgba(124, 58, 237, 0.08);
+  color: #16131d !important;
+  background: rgba(124, 58, 237, 0.08) !important;
+}
+
+html[data-theme="light"] .mf-shell-sidebar-root .theme-toggle:hover,
+html:not([data-theme="dark"]) .mf-shell-sidebar-root .theme-toggle:hover {
+  color: #4c1d95 !important;
+  background: rgba(124, 58, 237, 0.1) !important;
 }
 
 @media (min-width: 1024px) {
