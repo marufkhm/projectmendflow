@@ -47,7 +47,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="mendflow-build" content="20261014-right-rail-pixel">
+  <meta name="mendflow-build" content="20261014-rail-force">
   <title>mendflow</title>
   <script src="/js/api-base.js?v=20261013-perf"></script>
   <link rel="manifest" href="/manifest.json">
@@ -57,13 +57,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css?v=20261008-growth-ui">
-  <link rel="stylesheet" href="/css/feed.css?v=20261014-rail-light-theme">
+  <link rel="stylesheet" href="/css/feed.css?v=20261014-rail-force">
   <link rel="stylesheet" href="/css/chat.css?v=20261006-split">
   <link rel="stylesheet" href="/css/projects.css?v=20261006-split">
   <link rel="stylesheet" href="/css/shell-sidebar.css?v=20261014-sidebar-mock">
   <link rel="stylesheet" href="/css/shell-nav-only.css?v=20261014-shell-round">
   <link rel="stylesheet" href="/css/theme-fix.css?v=20261014-sidebar-mock">
-  <link rel="stylesheet" href="/css/right-rail-mock.css?v=20261014-right-rail-pixel">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script src="/js/mendflow-emojis.js?v=20260705-sparkles-ideas"></script>
   <script src="/js/onboarding.js?v=20260703"></script>
@@ -7475,6 +7474,52 @@
 
   </style>
   <link rel="stylesheet" href="/mobile.css?v=20261013-phone" />
+  <link rel="stylesheet" href="/css/right-rail-mock.css?v=20261014-rail-force" />
+  <style id="mf-rail-mock-critical">
+    /* Right rail mock — inline so updates ship with index.html (last in cascade) */
+    html body .page-shell .mf-right-rail-mock .feed-rail-panel,
+    html body .page-shell .mf-right-rail-mock .notif-rail-panel,
+    html body .page-shell .mf-right-rail-mock .events-rail-panel,
+    html body .page-shell .mf-right-rail-mock .friends-rail-panel {
+      background: #fff !important;
+      border: 1px solid rgba(15, 23, 42, 0.05) !important;
+      border-radius: 26px !important;
+      box-shadow: 0 2px 16px rgba(15, 23, 42, 0.05) !important;
+    }
+    html body .page-shell .mf-right-rail-mock .inbox-preview-list,
+    html body .page-shell .mf-right-rail-mock .friends-rail-list {
+      background: #dcdee8 !important;
+      border-radius: 20px !important;
+      padding: 8px !important;
+    }
+    html body .page-shell .mf-right-rail-mock .events-rail-panel .event-rail-list {
+      background-color: #14151f !important;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) !important;
+      background-size: 16px 16px !important;
+      border: none !important;
+      border-radius: 20px !important;
+      padding: 10px !important;
+    }
+    html body .page-shell .mf-right-rail-mock button.event-rail-item {
+      -webkit-appearance: none !important;
+      appearance: none !important;
+      display: flex !important;
+      align-items: flex-start !important;
+      gap: 10px !important;
+      width: 100% !important;
+      background: #f4f1ec !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16) !important;
+      border-radius: 14px !important;
+      color: #1f2937 !important;
+    }
+    html body .page-shell .mf-right-rail-mock #projectRecRailCard {
+      display: none !important;
+    }
+  </style>
   <div class="inbox-modal is-hidden" id="communityModal">
     <div class="inbox-backdrop" id="closeCommunityBackdrop"></div>
     <div class="inbox-dialog panel">

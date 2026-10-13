@@ -1,8 +1,9 @@
 /* Mendflow Service Worker — Sprint 19 */
-const CACHE = 'mendflow-v5-split';
+const CACHE = 'mendflow-v6-rail';
 const PRECACHE = [
   './style.css',
   './css/feed.css',
+  './css/right-rail-mock.css',
   './css/chat.css',
   './css/projects.css',
   './mobile.css',
@@ -40,16 +41,29 @@ self.addEventListener('fetch', (event) => {
   const isStatic = /\.(css|js|svg|png|webp|woff2?|ico|json)(\?|$)/i.test(url.pathname);
   if (!isStatic) return;
 
+  const networkFirstCss =
+    url.pathname.includes('/css/right-rail-mock.css') ||
+    url.pathname.includes('/css/feed.css');
+
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((response) => {
-        if (!response || response.status !== 200) return response;
-        const copy = response.clone();
-        caches.open(CACHE).then((cache) => cache.put(event.request, copy));
-        return response;
-      });
-    })
+    networkFirstCss
+      ? fetch(event.request)
+          .then((response) => {
+            if (!response || response.status !== 200) return response;
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+            return response;
+          })
+          .catch(() => caches.match(event.request))
+      : caches.match(event.request).then((cached) => {
+          if (cached) return cached;
+          return fetch(event.request).then((response) => {
+            if (!response || response.status !== 200) return response;
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+            return response;
+          });
+        })
   );
 });
 

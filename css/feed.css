@@ -721,3 +721,38 @@ html:not([data-theme="dark"]) .notif-rail-glow {
   color: #a78bfa;
 }
 
+/* Right rail light mock — always light inside .mf-right-rail-mock (see also right-rail-mock.css) */
+html body .mf-right-rail-mock .feed-rail-panel,
+html body .mf-right-rail-mock .feed-rail-card.feed-rail-panel {
+  background: #fff !important;
+  border-color: rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-theme="dark"] body .mf-right-rail-mock .feed-rail-panel,
+html[data-theme="dark"] body .mf-right-rail-mock .feed-rail-card {
+  background: #fff !important;
+  border-color: rgba(15, 23, 42, 0.06) !important;
+  box-shadow: 0 2px 16px rgba(15, 23, 42, 0.05) !important;
+}
+
+html body .mf-right-rail-mock button.event-rail-item {
+  background: #f4f1ec !important;
+  border: none !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14) !important;
+}
+
+html[data-theme="dark"] body .mf-right-rail-mock button.event-rail-item {
+  background: #f4f1ec !important;
+  border: none !important;
+}
+
+html[data-theme="dark"] body .mf-right-rail-mock .event-rail-name,
+html[data-theme="dark"] body .mf-right-rail-mock .event-rail-meta,
+html[data-theme="dark"] body .mf-right-rail-mock .event-rail-format {
+  color: #374151 !important;
+}
+
+html[data-theme="dark"] body .mf-right-rail-mock .feed-rail-title {
+  color: #5b21b6 !important;
+}
+

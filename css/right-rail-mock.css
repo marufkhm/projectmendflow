@@ -173,13 +173,22 @@
   margin-top: 3px;
 }
 
+.mf-right-rail-mock button.event-rail-item,
 .mf-right-rail-mock .event-rail-item,
+[data-theme="dark"] .mf-right-rail-mock button.event-rail-item,
 [data-theme="dark"] .mf-right-rail-mock .event-rail-item {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 10px !important;
   background: #f4f1ec !important;
   border: none !important;
+  outline: none !important;
   border-radius: 14px !important;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16) !important;
   padding: 12px 11px !important;
+  color: #1f2937 !important;
 }
 
 .mf-right-rail-mock .event-rail-item:hover {
