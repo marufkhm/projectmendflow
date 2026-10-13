@@ -27,26 +27,53 @@
   flex-shrink: 0;
   align-items: center;
   min-height: 2.4rem;
+  width: 100%;
   text-decoration: none;
-  display: inline-flex;
+  display: flex;
+}
+
+/* Block .brand strong would stretch full width — gradient clip then looks like a bar (Safari) */
+.mf-shell-sidebar-root .brand.brand-future .brand-wordmark {
+  display: inline-block;
+  width: auto;
+  max-width: 100%;
 }
 
 .mf-shell-sidebar-root .brand-wordmark {
   font-family: var(--font-brand, "Plus Jakarta Sans", sans-serif);
   letter-spacing: -0.04em;
   text-transform: lowercase;
-  background: linear-gradient(135deg, #c4b5fd 0%, #a78bfa 45%, #22d3ee 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
   font-size: 1.45rem;
   font-weight: 900;
-  line-height: 1;
+  line-height: 1.1;
+  color: #5b21b6;
+  -webkit-text-fill-color: #5b21b6;
+  background: none;
 }
 
 html[data-theme="light"] .mf-shell-sidebar-root .brand-wordmark,
 html:not([data-theme="dark"]) .mf-shell-sidebar-root .brand-wordmark {
-  background: linear-gradient(135deg, #c4b5fd 0%, #a78bfa 40%, #67e8f9 100%);
+  color: #6d28d9;
+  -webkit-text-fill-color: #6d28d9;
+}
+
+html[data-theme="dark"] .mf-shell-sidebar-root .brand-wordmark {
+  color: #c4b5fd;
+  -webkit-text-fill-color: #c4b5fd;
+}
+
+@supports (-webkit-background-clip: text) {
+  .mf-shell-sidebar-root .brand-wordmark {
+    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 50%, #0891b2 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  html[data-theme="dark"] .mf-shell-sidebar-root .brand-wordmark {
+    background: linear-gradient(135deg, #c4b5fd 0%, #a78bfa 45%, #22d3ee 100%);
+  }
 }
 
 .mf-shell-sidebar-root .theme-toggle {
