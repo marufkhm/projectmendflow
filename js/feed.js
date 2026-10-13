@@ -1186,13 +1186,20 @@ function notifTypeText(type) {
 
 function updateNotifBadge(count) {
   notifCount = Math.max(0, Number(count) || 0);
+  const label = notifCount > 99 ? '99+' : String(notifCount);
   const badge = $('notifBadge');
-  if (!badge) return;
-  if (notifCount > 0) {
-    badge.textContent = notifCount > 99 ? '99+' : String(notifCount);
-    badge.classList.add('visible');
-  } else {
-    badge.classList.remove('visible');
+  if (badge) {
+    if (notifCount > 0) {
+      badge.textContent = label;
+      badge.classList.add('visible');
+    } else {
+      badge.classList.remove('visible');
+    }
+  }
+  const mobileBadge = $('mobileInboxCount');
+  if (mobileBadge) {
+    mobileBadge.textContent = notifCount > 0 ? label : '';
+    mobileBadge.classList.toggle('is-on', notifCount > 0);
   }
 }
 

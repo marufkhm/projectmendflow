@@ -74,7 +74,31 @@
     else openMoreMenu();
   }
 
+  const SCREEN_TITLES = {
+    projectsView: 'Проекты',
+    chatsView: 'Чаты',
+    clientProfileView: 'Профиль',
+    internshipsView: 'Карьера',
+    coursesView: 'Курсы',
+    courseDetailView: 'Курс',
+    courseEditorView: 'Курс',
+    growthView: 'Развитие',
+    eventsView: 'События',
+    eventDetailView: 'Событие',
+    connectView: 'Сеть',
+    ideasView: 'Идеи',
+    adminReportsView: 'Модерация',
+  };
+
+  function syncScreenTitle(viewId) {
+    const el = $('mobileScreenTitle');
+    const title = SCREEN_TITLES[viewId] || '';
+    if (el) el.textContent = title;
+    document.body.classList.toggle('mf-titled', !!title);
+  }
+
   function syncBottomNav(viewId) {
+    syncScreenTitle(viewId);
     document.querySelectorAll('.mobile-nav-item[data-view-target]').forEach((btn) => {
       btn.classList.toggle('is-active', btn.dataset.viewTarget === viewId);
     });

@@ -515,6 +515,8 @@ function applyTheme(t) {
     btn.classList.add('is-switching');
     setTimeout(() => btn.classList.remove('is-switching'), 600);
   }
+  const themeLabel = $('themeToggleLabel');
+  if (themeLabel) themeLabel.textContent = t === 'dark' ? 'Светлая' : 'Тёмная';
   if (ic) {
     const icoId = t === 'dark' ? 'sun' : 'moon';
     if (window.MF_EMOJI?.icon) {
@@ -3313,6 +3315,7 @@ function attachMiscModals() {
     if (ev.target.closest('.notif-preview-row')) return;
     $('inboxModal')?.classList.remove('is-hidden');
   });
+  $('mobileInboxBtn')?.addEventListener('click', () => $('inboxModal')?.classList.remove('is-hidden'));
   $('closeInboxButton')?.addEventListener('click',   ()=>$('inboxModal')?.classList.add('is-hidden'));
   $('closeInboxBackdrop')?.addEventListener('click', ()=>$('inboxModal')?.classList.add('is-hidden'));
   document.querySelectorAll('.community-trigger').forEach(b=>b.addEventListener('click',()=>$('communityModal')?.classList.remove('is-hidden')));
