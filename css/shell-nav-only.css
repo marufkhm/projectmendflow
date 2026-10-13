@@ -1,0 +1,42 @@
+/* New desktop sidebar; prod app layout unchanged otherwise */
+
+@media (min-width: 1024px) {
+  body.mf-desktop-shell-nav .workspace-sidebar {
+    display: none !important;
+  }
+
+  body.mf-desktop-shell-nav .app-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .mf-shell-sidebar-root {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 200;
+    width: var(--mf-shell-nav-w, 248px);
+    pointer-events: none;
+  }
+
+  .mf-shell-sidebar-root .sidebar {
+    pointer-events: auto;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  body.mf-desktop-shell-nav .page-shell {
+    margin-left: var(--mf-shell-nav-w, 248px);
+    width: auto;
+    max-width: none;
+    box-sizing: border-box;
+  }
+
+  body.mf-desktop-shell-nav .auth-screen {
+    margin-left: var(--mf-shell-nav-w, 248px);
+  }
+}
+
+@media (max-width: 1023px) {
+  .mf-shell-sidebar-root {
+    display: none !important;
+  }
+}

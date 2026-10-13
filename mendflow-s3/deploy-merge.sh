@@ -46,7 +46,11 @@ if [[ "$MF_BACKUP" == "1" && -f "$MF_ROOT/index.html" ]]; then
 fi
 
 run mkdir -p "$MF_ROOT/assets"
-run cp "$MF_SRC/index.html" "$MF_ROOT/index.html"
+if [[ "${MF_MERGE_INDEX:-0}" == "1" ]]; then
+  run cp "$MF_SRC/index.html" "$MF_ROOT/index.html"
+else
+  echo "  skip index.html (prod uses pre-shell + shell-nav-only; set MF_MERGE_INDEX=1 to overwrite)"
+fi
 [[ -f "$MF_SRC/legacy-fragment.html" ]] && run cp "$MF_SRC/legacy-fragment.html" "$MF_ROOT/legacy-fragment.html"
 for f in favicon.svg hero.jpg icons.svg; do
   [[ -f "$MF_SRC/$f" ]] && run cp "$MF_SRC/$f" "$MF_ROOT/$f"
