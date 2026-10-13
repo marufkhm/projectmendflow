@@ -5,6 +5,39 @@
     display: none !important;
   }
 
+  /* Topbar: only live user counter; search/profile/theme in shell sidebar */
+  body.mf-desktop-shell-nav .app-topbar.topbar-future {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    backdrop-filter: none !important;
+    padding: 4px 0 12px;
+    min-height: 0;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  body.mf-desktop-shell-nav .app-topbar .brand,
+  body.mf-desktop-shell-nav .app-topbar .topbar-search-wrap,
+  body.mf-desktop-shell-nav .app-topbar .topbar-actions,
+  body.mf-desktop-shell-nav .app-topbar .topbar-glow,
+  body.mf-desktop-shell-nav .app-topbar .topbar-grid-bg {
+    display: none !important;
+  }
+
+  body.mf-desktop-shell-nav .app-topbar .topbar-status {
+    display: flex !important;
+    margin: 0;
+  }
+
+  body.mf-desktop-shell-nav .app-shell.prj-focus-mode .topbar-prj-nav {
+    display: flex !important;
+  }
+
+  body.mf-desktop-shell-nav .app-shell.prj-focus-mode .app-topbar .topbar-status {
+    margin-left: auto;
+  }
+
   body.mf-desktop-shell-nav .app-layout {
     grid-template-columns: minmax(0, 1fr) !important;
   }
