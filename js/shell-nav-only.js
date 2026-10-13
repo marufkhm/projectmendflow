@@ -53,6 +53,10 @@
     return t === 'dark' ? 'Светлая' : 'Тёмная';
   }
 
+  function themeLabelUpper() {
+    return themeLabel().toUpperCase();
+  }
+
   function themeIcon() {
     var t = document.documentElement.getAttribute('data-theme') || 'light';
     return t === 'dark' ? 'sun' : 'moon';
@@ -67,7 +71,7 @@
       '<span class="theme-toggle__svg" aria-hidden="true">' +
       ico(themeIcon()) +
       '</span><span class="theme-toggle__label">' +
-      themeLabel() +
+      themeLabelUpper() +
       '</span>';
   }
 
@@ -113,7 +117,7 @@
       '<span class="theme-toggle__svg" aria-hidden="true">' +
       ico(themeIcon()) +
       '</span><span class="theme-toggle__label">' +
-      themeLabel() +
+      themeLabelUpper() +
       '</span></button></div>' +
       '<nav class="nav" aria-label="Разделы">' +
       items +

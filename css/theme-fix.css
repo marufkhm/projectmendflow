@@ -32,46 +32,7 @@ html[data-theme="dark"] body {
   background: #0d0a18 !important;
 }
 
-/* Shell sidebar */
-html[data-theme="light"] .mf-shell-sidebar-root .sidebar,
-html:not([data-theme="dark"]) .mf-shell-sidebar-root .sidebar {
-  background: linear-gradient(180deg, #fcfbff 0%, #f3efff 55%, #f0ecfa 100%) !important;
-  border-right: 1px solid rgba(124, 58, 237, 0.1);
-  scrollbar-color: rgba(124, 58, 237, 0.22) transparent;
-}
-
-html[data-theme="dark"] .mf-shell-sidebar-root .sidebar {
-  background: var(--sidebar) !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-html[data-theme="light"] .mf-shell-sidebar-root .theme-toggle,
-html:not([data-theme="dark"]) .mf-shell-sidebar-root .theme-toggle {
-  background: rgba(124, 58, 237, 0.06) !important;
-  border-color: rgba(124, 58, 237, 0.14) !important;
-  color: #5b21b6 !important;
-}
-
-html[data-theme="light"] .mf-shell-sidebar-root .nav__item,
-html:not([data-theme="dark"]) .mf-shell-sidebar-root .nav__item {
-  color: var(--sidebar-ink) !important;
-}
-
-html[data-theme="light"] .mf-shell-sidebar-root .nav__item:hover,
-html:not([data-theme="dark"]) .mf-shell-sidebar-root .nav__item:hover {
-  color: #16131d !important;
-  background: rgba(124, 58, 237, 0.08) !important;
-}
-
-html[data-theme="dark"] .mf-shell-sidebar-root .nav__item:hover {
-  color: #fff !important;
-}
-
-/* Main content area on desktop shell — avoid dark “frame” in light mode */
-html[data-theme="light"] body.mf-desktop-shell-nav .page-shell,
-html:not([data-theme="dark"]) body.mf-desktop-shell-nav .page-shell {
-  background: transparent;
-}
+/* Shell sidebar visuals: /css/shell-sidebar.css (dark rail in all themes, per mock) */
 
 /* Right rail — light theme: white cards like feed (not dark mock) */
 html[data-theme="light"] body .workspace-right-rail .feed-rail-panel,
