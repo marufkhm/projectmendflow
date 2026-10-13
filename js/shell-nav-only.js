@@ -199,6 +199,9 @@
     mount();
     window.addEventListener('resize', mount);
     document.addEventListener('mf:auth-ready', mount);
+    document.addEventListener('mf:theme-changed', function () {
+      updateShellThemeButton(document.getElementById('mfShellSidebarRoot'));
+    });
   }
 
   if (document.readyState === 'loading') {

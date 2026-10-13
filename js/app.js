@@ -507,6 +507,9 @@ function showMiniNotice(text) {
 /* ═══ ТЕМА ══════════════════════════════════════════════════ */
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
+  try {
+    document.dispatchEvent(new CustomEvent('mf:theme-changed', { detail: { theme: t } }));
+  } catch (_) {}
   const ic = document.querySelector('.theme-toggle-icon');
   const btn = $('themeToggleButton');
   if (btn) {

@@ -99,6 +99,12 @@
   text-shadow: 0 0 22px rgba(34, 211, 238, 0.55);
 }
 
+html[data-theme="light"] .notif-rail-panel .feed-rail-kicker,
+html:not([data-theme="dark"]) .notif-rail-panel .feed-rail-kicker {
+  color: #0891b2;
+  text-shadow: none;
+}
+
 .feed-rail-title {
   margin: 0;
   font-size: 14px;
@@ -113,9 +119,21 @@
   text-shadow: 0 0 22px rgba(251, 146, 60, 0.5);
 }
 
+html[data-theme="light"] .events-rail-panel .feed-rail-kicker,
+html:not([data-theme="dark"]) .events-rail-panel .feed-rail-kicker {
+  color: #ea580c;
+  text-shadow: none;
+}
+
 .friends-rail-panel .feed-rail-kicker {
   color: #f472b6;
   text-shadow: 0 0 22px rgba(244, 114, 182, 0.5);
+}
+
+html[data-theme="light"] .friends-rail-panel .feed-rail-kicker,
+html:not([data-theme="dark"]) .friends-rail-panel .feed-rail-kicker {
+  color: #db2777;
+  text-shadow: none;
 }
 
 .feed-rail-loading {
@@ -484,6 +502,13 @@
   background: rgba(91, 33, 182, 0.55);
   border-color: rgba(139, 92, 246, 0.35);
   color: #ede9fe;
+}
+
+html[data-theme="light"] .feed-rail-glow,
+html:not([data-theme="dark"]) .feed-rail-glow,
+html[data-theme="light"] .notif-rail-glow,
+html:not([data-theme="dark"]) .notif-rail-glow {
+  opacity: 0.45;
 }
 
 
