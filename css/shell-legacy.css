@@ -105,3 +105,21 @@ body.mf-shell-auth .mf-shell-auth-layer {
   color: var(--text-muted, #625b70);
   font-size: 14px;
 }
+
+/* Shell Vite empty states must never show over legacy content */
+.main__inner .welcome,
+.main__inner .empty-state,
+.main__inner .feed-layout,
+.main__inner #feed-pane {
+  display: none !important;
+}
+
+.main__inner:has(#mf-legacy-mount #appShell) .welcome,
+.main__inner:has(#mf-legacy-mount #appShell) .empty-state,
+.main__inner:has(#mf-legacy-mount #appShell) .feed-layout {
+  display: none !important;
+}
+
+#view:has(#appShell) .mf-shell-loading {
+  display: none !important;
+}

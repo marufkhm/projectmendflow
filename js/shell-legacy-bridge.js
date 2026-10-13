@@ -1,6 +1,5 @@
 /**
- * Prod Mendflow (legacy DOM + js/*) inside the new desktop shell.
- * Feed: shell bundle. Other routes: full #appShell .app-content (no torn views).
+ * New desktop shell chrome + prod Mendflow (#appShell, js/*) for ALL sections.
  */
 'use strict';
 
@@ -9,6 +8,7 @@ window.MF_S3_DEMO_ONLY = false;
 document.documentElement.classList.add('mf-shell-mode');
 
 var MF_SHELL_ROUTE_TO_VIEW = {
+  feed: 'workspaceView',
   career: 'internshipsView',
   projects: 'projectsView',
   courses: 'coursesView',
@@ -28,8 +28,16 @@ var MF_SHELL_VIEW_TO_ROUTE = Object.fromEntries(
   })
 );
 
-function mfShellCurrentRoute() {
-  return (location.hash || '#feed').replace(/^#\/?/, '').split('/')[0] || 'feed';
+function mfShellFeedSectionFromHash() {
+  var part = (location.hash || '').replace(/^#\/?/, '').split('/')[0] || 'feed';
+  if (part === 'discussions' || part === 'articles') return part;
+  return 'feed';
+}
+
+function mfShellNavRouteFromHash() {
+  var part = (location.hash || '').replace(/^#\/?/, '').split('/')[0] || 'feed';
+  if (part === 'discussions' || part === 'articles') return 'feed';
+  return part;
 }
 
 function mfShellSetNavActive(route) {
@@ -42,31 +50,13 @@ function mfShellGetViewEl() {
   return document.getElementById('view');
 }
 
-function mfShellEnsureMount() {
-  var view = mfShellGetViewEl();
-  if (!view) return null;
-  var mount = document.getElementById('mf-legacy-mount');
-  if (!mount) {
-    view.innerHTML = '<div class="mf-legacy-mount" id="mf-legacy-mount"></div>';
-    mount = document.getElementById('mf-legacy-mount');
-  }
-  return mount;
-}
-
 function mfShellShowLoading() {
   var view = mfShellGetViewEl();
   if (!view) return;
   view.innerHTML =
-    '<div class="mf-shell-loading" role="status">Загрузка раздела…</div>';
+    '<div class="mf-shell-loading" role="status">Загрузка…</div>';
 }
-
-function mfShellParkAppShell() {
-  var root = document.getElementById('mf-legacy-root');
-  var shell = document.getElementById('appShell');
-  if (root && shell && shell.parentElement !== root) {
-    root.appendChild(shell);
-  }
-}
+window.mfShellShowLoading = mfShellShowLoading;
 
 function mfShellAttachAppShell() {
   var view = mfShellGetViewEl();
@@ -82,8 +72,6 @@ function mfShellAttachAppShell() {
 function mfShellSearchPanelHtml() {
   return (
     '<div class="mf-shell-search-panel panel">' +
-    '<header class="welcome"><h1 class="welcome__title">Поиск</h1>' +
-    '<p class="welcome__date">Люди, проекты, посты, вузы</p></header>' +
     '<div class="topbar-search-wrap" id="globalSearchWrap">' +
     '<span class="topbar-search-icon" aria-hidden="true">⌕</span>' +
     '<input class="topbar-search-input" id="globalSearchInput" type="search" ' +
@@ -94,6 +82,12 @@ function mfShellSearchPanelHtml() {
   );
 }
 
+function mfShellApplyFeedSection(section) {
+  if (typeof feedFilter === 'undefined') return;
+  feedFilter.section = section || 'feed';
+  if (typeof updateFeedSectionUI === 'function') updateFeedSectionUI();
+}
+
 function mfShellActivateRoute(route) {
   if (!window.__MF_LEGACY_READY__) {
     window.__MF_SHELL_PENDING_ROUTE__ = route;
@@ -102,13 +96,7 @@ function mfShellActivateRoute(route) {
   }
   window.__MF_SHELL_PENDING_ROUTE__ = null;
 
-  if (route === 'feed') {
-    mfShellParkAppShell();
-    return;
-  }
-
   if (route === 'search') {
-    mfShellParkAppShell();
     var view = mfShellGetViewEl();
     if (view) view.innerHTML = mfShellSearchPanelHtml();
     if (typeof attachGlobalSearch === 'function') attachGlobalSearch();
@@ -124,23 +112,27 @@ function mfShellActivateRoute(route) {
     return;
   }
 
+  if (route === 'feed') {
+    mfShellApplyFeedSection(mfShellFeedSectionFromHash());
+  }
+
   window.showView(viewId, { skipHash: true, skipRefresh: false });
-  mfShellSetNavActive(route);
+  mfShellSetNavActive(route === 'feed' ? 'feed' : route);
   window.MF_EMOJI?.attachIcons?.(document.getElementById(viewId));
   window.MF_EMOJI?.attachAll?.();
 }
 
 window.mfShellActivateRoute = mfShellActivateRoute;
 
+window.mfShellPrepFeedMode = function (section) {
+  if (section) mfShellApplyFeedSection(section);
+};
+
 function mfShellWrapShowView() {
   if (!window.showView || window.showView.__mfShellWrapped) return;
   var orig = window.showView;
   function wrapped(id, opts) {
     opts = opts || {};
-    if (window.MF_SHELL_MODE && id === 'workspaceView') {
-      if (!opts.skipHash) location.hash = '#feed';
-      return;
-    }
     if (window.MF_SHELL_MODE && id !== 'workspaceView') {
       mfShellAttachAppShell();
       var route = MF_SHELL_VIEW_TO_ROUTE[id];
@@ -215,13 +207,7 @@ function mfShellPatchAuth() {
       document.dispatchEvent(new CustomEvent('mf:auth-ready'));
       mfShellSyncAuthUi();
       if (typeof mfHandleDeepLinks === 'function' && mfHandleDeepLinks()) return;
-      var parsed = typeof mfParseHash === 'function' ? mfParseHash() : { viewId: 'workspaceView', route: 'feed' };
-      if (parsed.viewId === 'workspaceView' || parsed.route === 'feed') {
-        location.hash = '#feed';
-      } else {
-        var route = MF_SHELL_VIEW_TO_ROUTE[parsed.viewId] || parsed.route;
-        if (route && route !== 'feed') mfShellActivateRoute(route);
-      }
+      mfShellActivateRoute(mfShellNavRouteFromHash());
     };
     window.showApp.__mfShellWrapped = true;
   }
@@ -261,13 +247,13 @@ var MF_SHELL_SCRIPT_CHAIN = [
   '/js/markdown-editor.js?v=20260701-media-proxy2',
   '/js/discussions.js?v=20260701-disc-hybrid',
   '/js/articles.js?v=20260701-upload-verify',
-  '/js/app.js?v=20261013-shell2',
+  '/js/app.js?v=20261013-shell3',
   '/js/auth.js?v=20261006-split',
   '/js/feed.js?v=20261013-phone',
   '/js/chat.js?v=20261006-split',
   '/js/projects.js?v=20261006-split',
   '/js/profile.js?v=20261006-split',
-  '/js/boot.js?v=20261013-shell2',
+  '/js/boot.js?v=20261013-shell3',
   '/js/ux-engine.js?v=20261006-split',
   '/js/legal.js?v=20261006-split',
 ];
@@ -285,30 +271,32 @@ async function mfShellBootLegacy() {
   }
   window.__MF_LEGACY_READY__ = true;
   mfShellSyncAuthUi();
-  var route = window.__MF_SHELL_PENDING_ROUTE__ || mfShellCurrentRoute();
-  if (route && route !== 'feed') {
-    mfShellActivateRoute(route);
+  if (typeof window.mfShellBootstrap === 'function') {
+    window.mfShellBootstrap();
+  } else {
+    mfShellActivateRoute(mfShellNavRouteFromHash());
   }
 }
 
 window.addEventListener('hashchange', function () {
-  if (!window.MF_SHELL_MODE) return;
-  var route = mfShellCurrentRoute();
-  if (route === 'feed') {
-    mfShellParkAppShell();
-    return;
+  if (!window.MF_SHELL_MODE || !window.__MF_LEGACY_READY__) return;
+  if (typeof window.mfShellBootstrap === 'function') {
+    window.mfShellBootstrap();
+  } else {
+    mfShellActivateRoute(mfShellNavRouteFromHash());
   }
-  mfShellActivateRoute(route);
 });
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', function () {
     mfShellBootLegacy().catch(function (e) {
       console.error('[mf-shell]', e);
+      mfShellShowLoading();
     });
   });
 } else {
   mfShellBootLegacy().catch(function (e) {
     console.error('[mf-shell]', e);
+    mfShellShowLoading();
   });
 }

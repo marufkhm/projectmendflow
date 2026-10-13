@@ -4,15 +4,17 @@
     <meta charset="UTF-8" />
     <base href="/" />
     <script>
+      window.MF_SHELL_MODE = true;
       window.MF_S3_DEMO_ONLY = false;
       window.API_BASE = window.API_BASE || (location.origin + '/api');
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#7c3aed" />
-    <meta name="mendflow-build" content="20261013-desktop-shell-legacy" />
+    <meta name="mendflow-build" content="20261013-shell3-legacy-only" />
     <title>Mendflow - студенческая сеть</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script src="/js/api-base.js?v=20260930-m1"></script>
+    <script src="/js/shell-legacy-bridge.js?v=20261013-shell3"></script>
     <link rel="manifest" href="/manifest.json" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -21,17 +23,16 @@
     <link rel="stylesheet" href="/css/feed.css?v=20261006-split" />
     <link rel="stylesheet" href="/css/chat.css?v=20261006-split" />
     <link rel="stylesheet" href="/css/projects.css?v=20261006-split" />
-    <link rel="stylesheet" href="/css/legacy-head-styles.css?v=20261013-shell2" />
-    <link rel="stylesheet" href="/css/legacy-body-styles.css?v=20261013-shell2" />
-    <link rel="stylesheet" href="/css/shell-legacy.css?v=20261013-shell2" />
+    <link rel="stylesheet" href="/css/legacy-head-styles.css?v=20261013-shell3" />
+    <link rel="stylesheet" href="/css/legacy-body-styles.css?v=20261013-shell3" />
+    <link rel="stylesheet" href="/css/shell-legacy.css?v=20261013-shell3" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
     <link rel="stylesheet" crossorigin href="/assets/index-onMlOPsr.css" />
-    <script type="module" crossorigin src="/assets/index-D8k87CQS.js"></script>
+    <script type="module" crossorigin src="/assets/index-D8k87CQS.js?v=20261013-shell3"></script>
   </head>
   <body>
     <div id="app"></div>
     <div id="mf-legacy-root" hidden aria-hidden="true"></div>
-    <script src="/js/shell-legacy-bridge.js?v=20261013-shell2"></script>
   </body>
 </html>

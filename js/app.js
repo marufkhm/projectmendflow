@@ -951,11 +951,8 @@ function attachGlobalSearch() {
 /* ═══ НАВИГАЦИЯ — переключение разделов ═════════════════════ */
 function showView(id, opts = {}) {
   opts = opts || {};
-  if (window.MF_SHELL_MODE && id === 'workspaceView') {
-    if (!opts.skipHash) {
-      try { location.hash = '#feed'; } catch (_) {}
-    }
-    return;
+  if (window.MF_SHELL_MODE && id === 'workspaceView' && !opts.skipHash) {
+    try { location.hash = '#feed'; } catch (_) {}
   }
   if (mfS3ViewBlocked(id, opts)) {
     try { window.mfToast?.('Раздел откроется позже', 'info'); } catch (_) {}
