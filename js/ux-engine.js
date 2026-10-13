@@ -195,8 +195,14 @@
   /* ── Show skeleton on initial feed load ───────────────────── */
   function onAppReady() {
     const postsListEl = document.getElementById('workspacePostsList');
-    if (postsListEl && !postsListEl.children.length) {
-      postsListEl.innerHTML = Array(3).fill(0).map(skeletonPost).join('');
+    if (!postsListEl) return;
+    const hasPosts = postsListEl.querySelector('.social-post, .generated-post, .company-feed-post, .feed-filter-empty, p');
+    if (!hasPosts) {
+      if (typeof window.loadFeed === 'function') {
+        window.loadFeed(1, false, { force: true });
+      } else if (!postsListEl.children.length) {
+        postsListEl.innerHTML = Array(3).fill(0).map(skeletonPost).join('');
+      }
     }
   }
 

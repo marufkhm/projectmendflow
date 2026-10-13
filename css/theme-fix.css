@@ -72,3 +72,32 @@ html[data-theme="light"] body.mf-desktop-shell-nav .page-shell,
 html:not([data-theme="dark"]) body.mf-desktop-shell-nav .page-shell {
   background: transparent;
 }
+
+/* Right rail mock — wins over legacy .panel / .feed-rail-card (loads last in head) */
+html body .workspace-right-rail .feed-rail-panel,
+html body .right-rail .feed-rail-panel {
+  background: linear-gradient(165deg, rgba(22, 18, 32, 0.98), rgba(12, 10, 18, 0.99)) !important;
+  border: 1px solid rgba(167, 139, 250, 0.14) !important;
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+html body .workspace-right-rail .feed-rail-title,
+html body .right-rail .feed-rail-title {
+  color: #c4b5fd !important;
+}
+
+html body .workspace-right-rail .feed-rail-loading,
+html body .right-rail .feed-rail-loading,
+html body .workspace-right-rail .notif-empty-title,
+html body .right-rail .notif-empty-title,
+html body .workspace-right-rail .notif-empty-hint,
+html body .right-rail .notif-empty-hint {
+  color: #9ca3af !important;
+}
+
+html body .workspace-right-rail .notif-empty-title,
+html body .right-rail .notif-empty-title {
+  color: #f5f1ff !important;
+}

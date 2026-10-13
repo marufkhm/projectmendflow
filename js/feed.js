@@ -8,7 +8,10 @@
 'use strict';
 
 /* ═══ ЛЕНТА ═════════════════════════════════════════════════ */
-var postsList = $('workspacePostsList');
+function mfFeedPostsListEl() {
+  return document.getElementById('workspacePostsList');
+}
+var postsList = mfFeedPostsListEl();
 
 function renderPost(post) {
   const div = document.createElement('div');
@@ -275,7 +278,7 @@ var FEED_SECTION_EMPTY = {
 
 function getFeedPostsList(section = feedFilter.section) {
   if (section === 'articles') return $('articlesList');
-  return postsList;
+  return mfFeedPostsListEl() || postsList;
 }
 
 function updateFeedSectionUI() {
@@ -535,6 +538,16 @@ function renderCompanyFeedPost(p) {
   return div;
 }
 
+async function mfFetchFeedPage(endpoint, timeoutMs = 28000) {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+  try {
+    return await api(endpoint, ctrl ? { signal: ctrl.signal } : {});
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 function renderFeedPostItem(p) {
   const isCompany = p.author_type === 'company'
     || p._mfSource === 'company'
@@ -549,9 +562,11 @@ async function loadFeed(page=1, append=false, opts={}) {
   if (isLoading && !opts.force) return;
   if (isLoading && opts.force) isLoading = false;
   if (feedFilter.section === 'discussions' || feedFilter.section === 'articles') return;
-  isLoading=true;
 
   const listEl = getFeedPostsList();
+  if (!listEl) return;
+
+  isLoading=true;
   const cacheKey = feedCacheKey(page);
 
   if (!append && page === 1 && window.MF_CACHE) {
@@ -561,7 +576,7 @@ async function loadFeed(page=1, append=false, opts={}) {
       cached.forEach(p => listEl.appendChild(renderFeedPostItem(p)));
       if (window.MF_STAGGER) window.MF_STAGGER(listEl, 35);
       if (window.MF_FEED_RANKING) window.MF_FEED_RANKING.observe(listEl);
-    } else {
+    } else if (!listEl.querySelector('.social-post, .generated-post, [data-post-id]')) {
       listEl.innerHTML = Array(3).fill(0).map(() => window.MF_SKELETON?.skeletonPost() || '').join('');
     }
   }
@@ -571,7 +586,7 @@ async function loadFeed(page=1, append=false, opts={}) {
     const mode = `&mode=${encodeURIComponent(feedFilter.mode)}`;
     const section = `&section=${encodeURIComponent(feedFilter.section)}`;
     const sq   = q ? `&q=${q}` : '';
-    const d    = await api(`/posts.php?page=${page}${sq}${mode}${section}`);
+    const d    = await mfFetchFeedPage(`/posts.php?page=${page}${sq}${mode}${section}`);
     if(!append){ listEl.innerHTML=''; currentPage=1; hasMorePosts=true; loadedFeedPosts = []; }
     const userPosts = d.posts || [];
     if(!userPosts.length){
@@ -597,9 +612,14 @@ async function loadFeed(page=1, append=false, opts={}) {
     currentPage=page;
     updateProfileActivity();
   } catch(err){
-    if(!append) listEl.innerHTML=`<p style="text-align:center;padding:2rem;color:#dc2626;font-size:14px">Ошибка: ${esc(err.message)}</p>`;
+    if (!append) {
+      const aborted = err && (err.name === 'AbortError' || /abort/i.test(String(err.message || '')));
+      const msg = aborted ? 'Лента загружается слишком долго. Проверьте сеть и обновите страницу.' : (err.message || 'Не удалось загрузить ленту');
+      listEl.innerHTML = `<p style="text-align:center;padding:2rem;color:#dc2626;font-size:14px">${esc(msg)}</p>`;
+    }
   } finally { isLoading=false; }
 }
+window.loadFeed = loadFeed;
 
 function resolveLikePostType(postEl, authorType) {
   if (authorType === 'company') return 'company';

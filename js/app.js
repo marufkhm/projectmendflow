@@ -752,7 +752,7 @@ function refreshViewData(viewId) {
       } else if (feedFilter.section === 'articles') {
         if (typeof loadArticles === 'function') loadArticles(window.artState?.tab || 'popular');
       } else if (typeof loadFeed === 'function') {
-        loadFeed(1, false, { force: false });
+        loadFeed(1, false, { force: true });
       }
       break;
     case 'connectView':
@@ -1179,6 +1179,10 @@ function showApp() {
   pollNotifications();
   document.dispatchEvent(new CustomEvent('mf:auth-ready'));
   mfRestoreAppView({ replaceHash: true });
+  if (typeof loadFeed === 'function') {
+    setTimeout(() => loadFeed(1, false, { force: true }), 0);
+  }
+  setTimeout(pollNotifications, 120);
 }
 function showAuth(screen='register', regStep) {
   $('appShell')?.classList.add('is-hidden');
@@ -3353,11 +3357,20 @@ function attachMiscModals() {
 
 /* ═══ ПОЛЛИНГ + БЕСКОНЕЧНЫЙ СКРОЛЛ ═════════════════════════ */
 /* ══════ УВЕДОМЛЕНИЯ ══════════════════════════════════════════ */
+function mfInboxPreviewLoadingHtml() {
+  return '<div class="feed-rail-loading">Загрузка уведомлений…</div>';
+}
+
 async function pollNotifications() {
-  if (!currentUser || !resolveAuthToken()) return;
   const preview = $('inboxPreviewList');
+  if (!currentUser || !resolveAuthToken()) {
+    if (preview && !preview.querySelector('.notif-preview-row, .notif-empty-state, .feed-rail-loading')) {
+      preview.innerHTML = mfInboxPreviewLoadingHtml();
+    }
+    return;
+  }
   if (preview && !preview.children.length) {
-    preview.innerHTML = '<div class="feed-rail-loading">Загрузка уведомлений…</div>';
+    preview.innerHTML = mfInboxPreviewLoadingHtml();
   }
   try {
     const d = await api(`/notifications.php?_=${Date.now()}`);
@@ -3390,8 +3403,8 @@ async function pollNotifications() {
   } catch (e) {
     if (e.status === 401) return;
     const preview = $('inboxPreviewList');
-    if (preview && !preview.children.length) {
-      preview.innerHTML = '<p style="font-size:13px;color:#dc2626;padding:4px 0;">Не удалось загрузить уведомления</p>';
+    if (preview) {
+      preview.innerHTML = '<p class="feed-rail-loading" style="color:#dc2626;">Не удалось загрузить уведомления</p>';
     }
   }
 }
