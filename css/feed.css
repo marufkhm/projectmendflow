@@ -445,11 +445,35 @@ html:not([data-theme="dark"]) .friends-rail-panel .feed-rail-kicker {
 }
 
 [data-theme="dark"] .feed-rail-panel {
-  background: linear-gradient(165deg, rgba(28, 24, 40, 0.96), rgba(14, 12, 22, 0.98)) !important;
-  border-color: rgba(255, 255, 255, 0.06) !important;
+  background: linear-gradient(165deg, rgba(22, 18, 32, 0.98), rgba(12, 10, 18, 0.99)) !important;
+  border: 1px solid rgba(167, 139, 250, 0.14) !important;
   box-shadow:
-    0 8px 32px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+    0 12px 40px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+[data-theme="dark"] .notif-rail-panel .feed-rail-kicker {
+  color: #22d3ee;
+  text-shadow: 0 0 20px rgba(34, 211, 238, 0.5);
+}
+
+[data-theme="dark"] .events-rail-panel .feed-rail-kicker {
+  color: #fb923c;
+  text-shadow: 0 0 20px rgba(251, 146, 60, 0.45);
+}
+
+[data-theme="dark"] .friends-rail-panel .feed-rail-kicker {
+  color: #f472b6;
+  text-shadow: 0 0 20px rgba(244, 114, 182, 0.45);
+}
+
+[data-theme="dark"] .feed-rail-glow,
+[data-theme="dark"] .notif-rail-glow {
+  opacity: 1;
+}
+
+[data-theme="dark"] .workspace-right-rail {
+  gap: 14px;
 }
 
 [data-theme="dark"] .feed-rail-title {
