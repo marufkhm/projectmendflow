@@ -1,11 +1,16 @@
 #!/usr/bin/env node
+/**
+ * Local dev: production SPA from repo root (index.html + js/*), not Vite stub in public/.
+ * API proxied via mendflow-osiris-mock/scripts/mf-api-proxy.mjs
+ */
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.join(__dirname, "public");
+const SPA_ROOT = path.resolve(__dirname, "..");
+const SHELL_ASSETS = path.join(__dirname, "public");
 const PORT = Number(process.env.PORT || 4521);
 const HOST = process.env.HOST || "0.0.0.0";
 
@@ -22,6 +27,23 @@ const MIME = {
   ".woff": "font/woff",
   ".json": "application/json; charset=utf-8",
 };
+
+function resolveFile(urlPath) {
+  const decoded = decodeURIComponent(urlPath.split("?")[0]);
+  if (decoded === "/" || decoded === "") {
+    return path.join(SPA_ROOT, "index.html");
+  }
+  const rel = decoded.replace(/^\//, "");
+  const spaFile = path.join(SPA_ROOT, rel);
+  if (spaFile.startsWith(SPA_ROOT) && fs.existsSync(spaFile) && fs.statSync(spaFile).isFile()) {
+    return spaFile;
+  }
+  const shellFile = path.join(SHELL_ASSETS, rel);
+  if (shellFile.startsWith(SHELL_ASSETS) && fs.existsSync(shellFile) && fs.statSync(shellFile).isFile()) {
+    return shellFile;
+  }
+  return path.join(SPA_ROOT, "index.html");
+}
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || "/", `http://${req.headers.host}`);
@@ -48,13 +70,14 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  let filePath = path.join(ROOT, decodeURIComponent(url.pathname));
-  if (url.pathname === "/" || !path.extname(filePath)) filePath = path.join(ROOT, "index.html");
-  if (!filePath.startsWith(ROOT)) {
+  const filePath = resolveFile(url.pathname);
+  const allowedRoots = [SPA_ROOT, SHELL_ASSETS];
+  if (!allowedRoots.some((root) => filePath.startsWith(root))) {
     res.statusCode = 403;
     res.end("Forbidden");
     return;
   }
+
   fs.readFile(filePath, (err, buf) => {
     if (err) {
       res.statusCode = 404;
@@ -66,9 +89,9 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
-// warm proxy (optional)
 attachMfApiMiddleware?.({ use() {} });
 
 server.listen(PORT, HOST, () => {
-  console.log(`Mendflow live shell → http://127.0.0.1:${PORT}/#feed`);
+  console.log(`Mendflow prod SPA (local) → http://127.0.0.1:${PORT}/#/feed`);
+  console.log(`  static root: ${SPA_ROOT}`);
 });
