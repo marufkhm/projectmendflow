@@ -5,6 +5,17 @@
   <base href="/">
   <script>
   (function () {
+    try {
+      var t = localStorage.getItem('mendflow_theme') || 'light';
+      if (t !== 'dark') t = 'light';
+      document.documentElement.setAttribute('data-theme', t);
+      document.documentElement.classList.toggle('mf-theme-dark', t === 'dark');
+      document.documentElement.classList.toggle('mf-theme-light', t !== 'dark');
+    } catch (_) {}
+  })();
+  </script>
+  <script>
+  (function () {
     var p = (location.pathname || '/').replace(/\/$/, '') || '/';
     if (/^\/p\/[^/]+$/i.test(p)) {
       window.__MF_DIR__ = location.origin + '/';
@@ -36,7 +47,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="mendflow-build" content="20261013-preshell-new-nav">
+  <meta name="mendflow-build" content="20261013-theme-fix">
   <title>mendflow</title>
   <script src="/js/api-base.js?v=20261013-perf"></script>
   <link rel="manifest" href="/manifest.json">
@@ -46,11 +57,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css?v=20261008-growth-ui">
-  <link rel="stylesheet" href="/css/feed.css?v=20261013-light-theme">
+  <link rel="stylesheet" href="/css/feed.css?v=20261013-theme2">
   <link rel="stylesheet" href="/css/chat.css?v=20261006-split">
   <link rel="stylesheet" href="/css/projects.css?v=20261006-split">
   <link rel="stylesheet" crossorigin href="/assets/index-onMlOPsr.css">
   <link rel="stylesheet" href="/css/shell-nav-only.css?v=20261013-perf">
+  <link rel="stylesheet" href="/css/theme-fix.css?v=20261013-theme2">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script src="/js/mendflow-emojis.js?v=20260705-sparkles-ideas"></script>
   <script src="/js/onboarding.js?v=20260703"></script>
@@ -8062,7 +8074,7 @@
     </div>
   </div>
 
-  <script src="/js/app.js?v=20261013-perf"></script>
+  <script src="/js/app.js?v=20261013-theme2"></script>
   <script src="/js/auth.js?v=20261006-split"></script>
   <script src="/js/feed.js?v=20261013-phone"></script>
   <script src="/js/chat.js?v=20261006-split"></script>

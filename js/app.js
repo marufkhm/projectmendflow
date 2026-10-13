@@ -507,6 +507,8 @@ function showMiniNotice(text) {
 /* ═══ ТЕМА ══════════════════════════════════════════════════ */
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
+  document.documentElement.classList.toggle('mf-theme-dark', t === 'dark');
+  document.documentElement.classList.toggle('mf-theme-light', t !== 'dark');
   try {
     document.dispatchEvent(new CustomEvent('mf:theme-changed', { detail: { theme: t } }));
   } catch (_) {}
