@@ -707,9 +707,10 @@ function mfHandleDeepLinks() {
 
 function mfWriteHash(viewId, opts = {}) {
   const route = MF_VIEW_ROUTES[viewId] || 'feed';
-  let hash = `#/${route}`;
+  let hash = window.MF_SHELL_MODE ? `#${route}` : `#/${route}`;
   if (viewId === 'workspaceView' && feedFilter.section && feedFilter.section !== 'feed') {
-    hash += `/${feedFilter.section}`;
+    if (window.MF_SHELL_MODE) hash = '#feed';
+    else hash += `/${feedFilter.section}`;
   }
   const url = `${location.pathname}${location.search}${hash}`;
   const state = { viewId, section: feedFilter.section };
@@ -810,6 +811,8 @@ function attachGlobalSearch() {
   const input = $('globalSearchInput');
   const drop = $('globalSearchDropdown');
   if (!input || !drop) return;
+  if (input.dataset.mfSearchBound === '1') return;
+  input.dataset.mfSearchBound = '1';
 
   const hide = () => {
     drop.classList.add('is-hidden');
@@ -948,6 +951,12 @@ function attachGlobalSearch() {
 /* ═══ НАВИГАЦИЯ — переключение разделов ═════════════════════ */
 function showView(id, opts = {}) {
   opts = opts || {};
+  if (window.MF_SHELL_MODE && id === 'workspaceView') {
+    if (!opts.skipHash) {
+      try { location.hash = '#feed'; } catch (_) {}
+    }
+    return;
+  }
   if (mfS3ViewBlocked(id, opts)) {
     try { window.mfToast?.('Раздел откроется позже', 'info'); } catch (_) {}
     if (id !== 'workspaceView') {
@@ -992,24 +1001,27 @@ function attachNavigation() {
   document.querySelectorAll('[data-view-target]').forEach(btn => {
     btn.addEventListener('click', () => { if(btn.dataset.viewTarget) showView(btn.dataset.viewTarget); });
   });
-  window.addEventListener('hashchange', () => {
-    if (!currentToken || $('appShell')?.classList.contains('is-hidden')) return;
-    const parsed = mfParseHash();
-    if (parsed.route === 'p' && parsed.projectSlug) {
-      mfOpenProjectBySlug(parsed.projectSlug);
-      return;
-    }
-    const { viewId, sub } = parsed;
-    const active = document.querySelector('.app-view.app-view-active')?.id;
-    if (active === viewId) {
-      if (viewId !== 'workspaceView' || !sub || sub === feedFilter.section) return;
-    }
-    mfRestoreAppView({ skipHash: true });
-  });
+  if (!window.MF_SHELL_MODE) {
+    window.addEventListener('hashchange', () => {
+      if (!currentToken || $('appShell')?.classList.contains('is-hidden')) return;
+      const parsed = mfParseHash();
+      if (parsed.route === 'p' && parsed.projectSlug) {
+        mfOpenProjectBySlug(parsed.projectSlug);
+        return;
+      }
+      const { viewId, sub } = parsed;
+      const active = document.querySelector('.app-view.app-view-active')?.id;
+      if (active === viewId) {
+        if (viewId !== 'workspaceView' || !sub || sub === feedFilter.section) return;
+      }
+      mfRestoreAppView({ skipHash: true });
+    });
+  }
   window.addEventListener('popstate', (e) => {
     if (window.MF_MOBILE?.handlePopState?.(e)) return;
     if (e.state?.mfOverlay && !e.state.viewId) return;
-    if (!currentToken || $('appShell')?.classList.contains('is-hidden')) return;
+    if (!currentToken) return;
+    if (!window.MF_SHELL_MODE && $('appShell')?.classList.contains('is-hidden')) return;
     if (e.state?.viewId) showView(e.state.viewId, { skipHash: true });
     else mfRestoreAppView({ skipRefresh: false });
   });

@@ -370,6 +370,10 @@ function attachCommentsModal() {
   });
 }
 
-document.readyState==='loading'
-  ? document.addEventListener('DOMContentLoaded', init)
-  : init();
+if (window.MF_SHELL_MODE && window.__MF_LEGACY_FRAGMENT_PENDING__) {
+  window.__MF_LEGACY_INIT__ = init;
+} else {
+  document.readyState==='loading'
+    ? document.addEventListener('DOMContentLoaded', init)
+    : init();
+}

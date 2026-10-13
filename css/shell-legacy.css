@@ -1,0 +1,76 @@
+/* Legacy prod sections mounted inside the new desktop shell (#view). */
+
+.mf-legacy-mount {
+  width: 100%;
+  min-height: 0;
+}
+
+.mf-legacy-mount > .app-view,
+.mf-legacy-mount > .panel,
+.mf-legacy-mount > section {
+  max-width: none;
+}
+
+.mf-legacy-mount .app-view.is-hidden {
+  display: none !important;
+}
+
+.mf-legacy-mount .app-view:not(.is-hidden) {
+  display: block;
+}
+
+.mf-legacy-mount .msg-view:not(.is-hidden) {
+  display: flex;
+}
+
+.mf-legacy-mount #chatsView.msg-view {
+  min-height: min(78vh, 900px);
+}
+
+.mf-legacy-mount #projectsView.pw-workspace {
+  min-height: min(78vh, 900px);
+}
+
+/* Auth overlays the shell center column when logged out */
+body.mf-shell-auth .desk .main {
+  position: relative;
+}
+
+body.mf-shell-auth .mf-shell-auth-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  overflow: auto;
+  padding: 24px 16px 48px;
+  background: var(--surface, #fafaf8);
+}
+
+[data-theme="dark"] body.mf-shell-auth .mf-shell-auth-layer {
+  background: #12101a;
+}
+
+#mf-legacy-root {
+  display: none !important;
+}
+
+#mf-legacy-root .app-shell {
+  display: none !important;
+}
+
+.mf-shell-search-panel {
+  padding: 8px 0 24px;
+}
+
+.mf-shell-search-panel .topbar-search-wrap {
+  position: relative;
+  max-width: 640px;
+  margin: 0 0 20px;
+}
+
+.mf-shell-search-panel .global-search-dropdown {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 50;
+}
