@@ -16,7 +16,7 @@
 
 .mf-shell-sidebar-root .sidebar {
   background: linear-gradient(180deg, var(--shell-nav-bg) 0%, var(--shell-nav-bg-bottom) 100%);
-  border-right: 1px solid var(--shell-nav-border);
+  border-right: none;
   scrollbar-width: thin;
   scrollbar-color: rgba(167, 139, 250, 0.35) transparent;
   flex-direction: column;
