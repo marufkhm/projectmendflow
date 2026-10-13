@@ -546,7 +546,8 @@ function renderFeedPostItem(p) {
 }
 
 async function loadFeed(page=1, append=false, opts={}) {
-  if(isLoading && !opts.force) return;
+  if (isLoading && !opts.force) return;
+  if (isLoading && opts.force) isLoading = false;
   if (feedFilter.section === 'discussions' || feedFilter.section === 'articles') return;
   isLoading=true;
 

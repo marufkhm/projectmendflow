@@ -3355,6 +3355,10 @@ function attachMiscModals() {
 /* ══════ УВЕДОМЛЕНИЯ ══════════════════════════════════════════ */
 async function pollNotifications() {
   if (!currentUser || !resolveAuthToken()) return;
+  const preview = $('inboxPreviewList');
+  if (preview && !preview.children.length) {
+    preview.innerHTML = '<div class="feed-rail-loading">Загрузка уведомлений…</div>';
+  }
   try {
     const d = await api(`/notifications.php?_=${Date.now()}`);
     const notifications = Array.isArray(d.notifications) ? d.notifications : [];

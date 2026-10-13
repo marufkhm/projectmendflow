@@ -262,13 +262,14 @@
 
     function shouldStagger(node) {
       if (!node?.classList) return false;
-      if (node.classList.contains('social-post')) return false;
-      if (node.closest?.('#workspacePostsList, .upf-feed-list')) return false;
-      if (node.closest?.('.workspace-right-rail, .right-rail, .app-topbar, .mf-shell-sidebar-root')) return false;
+      if (node.classList.contains('social-post') || node.classList.contains('skeleton-post')) return false;
+      if (node.closest?.('#workspacePostsList, .upf-feed-list, .workspace-right-rail, .right-rail, .inbox-preview-list, .notif-rail-list')) return false;
+      if (node.closest?.('.app-topbar, .mf-shell-sidebar-root')) return false;
       if (node.classList.contains('feed-rail-panel') || node.classList.contains('notif-rail-panel')) return false;
       if (node.classList.contains('composer-feed-card') || node.classList.contains('feed-search-shell-feed')) return false;
-      return node.classList.contains('panel')
-        || node.classList.contains('event-card-full')
+      if (node.classList.contains('notif-preview-row') || node.classList.contains('notif-empty-state')) return false;
+      /* Do not stagger generic .panel — breaks feed rails and legacy cards (opacity:0) */
+      return node.classList.contains('event-card-full')
         || node.classList.contains('prj-card')
         || node.classList.contains('connect-card');
     }
@@ -278,7 +279,7 @@
         m.addedNodes.forEach(node => {
           if (node.nodeType !== 1) return;
           const targets = shouldStagger(node) ? [node] : [];
-          node.querySelectorAll?.('.event-card-full, .prj-card, .connect-card, .panel:not(.social-post)')
+          node.querySelectorAll?.('.event-card-full, .prj-card, .connect-card')
             .forEach(child => { if (shouldStagger(child)) targets.push(child); });
           targets.forEach(el => {
             el.style.opacity = '0';
