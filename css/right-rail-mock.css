@@ -1,0 +1,229 @@
+/**
+ * Right rail — INBOX / EVENTS / NETWORK (dark mock, all themes).
+ * Logic unchanged; markup from index.html + js/app.js + js/feed.js.
+ */
+
+.workspace-right-rail,
+.right-rail.workspace-right-rail {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.workspace-right-rail .notif-rail-panel,
+.workspace-right-rail .events-rail-panel,
+.workspace-right-rail .friends-rail-panel,
+.right-rail .notif-rail-panel,
+.right-rail .events-rail-panel,
+.right-rail .friends-rail-panel {
+  background: linear-gradient(165deg, #1c1f2b 0%, #12131a 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: 28px !important;
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+  padding: 16px 16px 18px !important;
+}
+
+.workspace-right-rail .feed-rail-head,
+.right-rail .feed-rail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-bottom: 2px;
+}
+
+.workspace-right-rail .feed-rail-kicker,
+.right-rail .feed-rail-kicker {
+  color: rgba(255, 255, 255, 0.42) !important;
+  text-shadow: none !important;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  margin-bottom: 0;
+  flex: 1 1 auto;
+}
+
+.workspace-right-rail .notif-rail-panel .feed-rail-kicker {
+  color: rgba(34, 211, 238, 0.75) !important;
+}
+
+.workspace-right-rail .events-rail-panel .feed-rail-kicker {
+  color: rgba(251, 146, 60, 0.8) !important;
+}
+
+.workspace-right-rail .friends-rail-panel .feed-rail-kicker {
+  color: rgba(244, 114, 182, 0.8) !important;
+}
+
+.workspace-right-rail .feed-rail-title,
+.right-rail .feed-rail-title {
+  color: rgba(255, 255, 255, 0.92) !important;
+  font-size: 15px;
+  font-weight: 700;
+  width: 100%;
+  order: 3;
+}
+
+.workspace-right-rail .inbox-preview-list,
+.workspace-right-rail .event-rail-list,
+.workspace-right-rail .friends-rail-list,
+.right-rail .inbox-preview-list,
+.right-rail .event-rail-list,
+.right-rail .friends-rail-list {
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 20px;
+  padding: 12px;
+  min-height: 0;
+}
+
+.workspace-right-rail .events-rail-panel .event-rail-list,
+.right-rail .events-rail-panel .event-rail-list {
+  background-color: #141622;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 18px 18px;
+  min-height: 120px;
+}
+
+.workspace-right-rail .feed-rail-loading,
+.right-rail .feed-rail-loading {
+  color: rgba(255, 255, 255, 0.45) !important;
+  text-align: left;
+  padding: 8px 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.workspace-right-rail .feed-rail-empty,
+.workspace-right-rail .notif-empty-state,
+.right-rail .feed-rail-empty,
+.right-rail .notif-empty-state {
+  align-items: flex-start;
+  text-align: left;
+  padding: 6px 2px 4px;
+  gap: 8px;
+}
+
+.workspace-right-rail .feed-rail-empty-title,
+.workspace-right-rail .notif-empty-title,
+.right-rail .feed-rail-empty-title,
+.right-rail .notif-empty-title {
+  color: #f5f1ff !important;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.workspace-right-rail .feed-rail-empty-hint,
+.workspace-right-rail .notif-empty-hint,
+.right-rail .feed-rail-empty-hint,
+.right-rail .notif-empty-hint {
+  color: rgba(255, 255, 255, 0.48) !important;
+  font-size: 12px;
+  line-height: 1.5;
+  max-width: none;
+}
+
+.workspace-right-rail .feed-rail-empty-icon,
+.workspace-right-rail .notif-empty-icon,
+.right-rail .feed-rail-empty-icon,
+.right-rail .notif-empty-icon {
+  background: rgba(123, 92, 255, 0.15);
+  border: 1px solid rgba(167, 139, 250, 0.25);
+  border-radius: 16px;
+  color: #c4b5fd;
+  box-shadow: 0 0 24px rgba(123, 92, 255, 0.25);
+}
+
+.workspace-right-rail .notif-preview-row,
+.workspace-right-rail .event-rail-item,
+.workspace-right-rail .friend-rail-row,
+.right-rail .notif-preview-row,
+.right-rail .event-rail-item,
+.right-rail .friend-rail-row {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: 16px !important;
+}
+
+.workspace-right-rail .notif-preview-text,
+.workspace-right-rail .notif-preview-text strong,
+.workspace-right-rail .event-rail-name,
+.workspace-right-rail .friend-rail-name,
+.right-rail .notif-preview-text,
+.right-rail .notif-preview-text strong,
+.right-rail .event-rail-name,
+.right-rail .friend-rail-name {
+  color: #f5f1ff !important;
+}
+
+.workspace-right-rail .notif-preview-time,
+.workspace-right-rail .event-rail-meta,
+.workspace-right-rail .friend-rail-reason,
+.right-rail .notif-preview-time,
+.right-rail .event-rail-meta,
+.right-rail .friend-rail-reason {
+  color: rgba(255, 255, 255, 0.45) !important;
+}
+
+.workspace-right-rail .friend-rail-reason,
+.right-rail .friend-rail-reason {
+  color: rgba(167, 139, 250, 0.85) !important;
+}
+
+.workspace-right-rail .events-rail-panel .feed-rail-cta,
+.workspace-right-rail .friends-rail-panel .feed-rail-cta,
+.workspace-right-rail .friends-rail-panel .feed-rail-more,
+.right-rail .events-rail-panel .feed-rail-cta,
+.right-rail .friends-rail-panel .feed-rail-cta,
+.right-rail .friends-rail-panel .feed-rail-more {
+  background: linear-gradient(180deg, rgba(123, 92, 255, 0.95), rgba(91, 33, 182, 0.88)) !important;
+  border: 1px solid rgba(167, 139, 250, 0.45) !important;
+  color: #fff !important;
+  border-radius: 16px !important;
+  box-shadow:
+    0 8px 28px rgba(123, 92, 255, 0.35),
+    0 0 0 1px rgba(123, 92, 255, 0.15) !important;
+}
+
+.workspace-right-rail .events-rail-panel .feed-rail-cta:hover,
+.workspace-right-rail .friends-rail-panel .feed-rail-more:hover,
+.right-rail .events-rail-panel .feed-rail-cta:hover,
+.right-rail .friends-rail-panel .feed-rail-more:hover {
+  box-shadow:
+    0 10px 32px rgba(123, 92, 255, 0.45),
+    0 0 0 1px rgba(167, 139, 250, 0.35) !important;
+}
+
+.workspace-right-rail .event-rail-icon,
+.right-rail .event-rail-icon {
+  background: linear-gradient(180deg, rgba(123, 92, 255, 0.9), rgba(76, 29, 149, 0.85));
+  border-radius: 14px;
+  box-shadow: 0 4px 16px rgba(123, 92, 255, 0.35);
+  color: #fff;
+}
+
+.workspace-right-rail .friend-rail-add,
+.right-rail .friend-rail-add {
+  background: rgba(123, 92, 255, 0.35);
+  border-color: rgba(167, 139, 250, 0.45);
+  color: #ede9fe;
+  border-radius: 14px;
+  box-shadow: 0 0 16px rgba(123, 92, 255, 0.25);
+}
+
+.workspace-right-rail .feed-rail-glow,
+.workspace-right-rail .notif-rail-glow,
+.right-rail .feed-rail-glow,
+.right-rail .notif-rail-glow {
+  opacity: 0.55 !important;
+}
+
+.workspace-right-rail .notif-rail-panel .notif-badge,
+.right-rail .notif-rail-panel .notif-badge {
+  z-index: 3;
+}
