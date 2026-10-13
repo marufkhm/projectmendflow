@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mendflow — макет телефона</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Иерархия референсов, палитра Mendflow. Шкала 4/8/12/16/24. Радиус 12 / 16 / pill. */
+    :root {
+      --primary: #f0ebff;
+      --accent: #7c3aed;
+      --surface: #ffffff;
+      --surface-muted: #f4f1eb;
+      --border: #ece7f4;
+      --rail: #16141c;
+      --rail-ink: #f4f1ea;
+      --rail-soft: #b7b1c2;
+      --live: #38bdf8;
+      --ink: #16131d;
+      --ink-soft: #625b70;
+      --ink-muted: #857d93;
+      --danger: #dc2626;
+      --on-accent: #fff;
+      --dock-h: 56px;
+      --dock-gap: 8px;
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --safe-t: env(safe-area-inset-top, 0px);
+    }
+    [data-theme="dark"] {
+      --primary: #2d1f5e;
+      --accent: #a78bfa;
+      --surface: #1a1625;
+      --surface-muted: #120e1d;
+      --border: #2e2549;
+      --ink: #ede9fe;
+      --ink-soft: #c9c0df;
+      --ink-muted: #9b8db7;
+      --danger: #fb7185;
+      --on-accent: #16131d;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      color: var(--ink);
+      background: var(--surface-muted);
+      -webkit-text-size-adjust: 100%;
+    }
+    button, input { font: inherit; color: inherit; }
+    button { border: 0; background: none; cursor: pointer; padding: 0; }
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    img, svg { max-width: 100%; }
+
+    .stage { min-height: 100dvh; }
+    .app {
+      width: 100%;
+      height: 100dvh;
+      min-height: 100dvh;
+      max-height: 100dvh;
+      background: var(--surface-muted);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: calc(12px + var(--safe-t)) 16px 8px;
+      min-width: 0;
+    }
+    .hello { flex: 1; min-width: 0; }
+    .brand {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--accent);
+    }
+    .app:not([data-screen="feed"]) .brand,
+    .app[data-screen="feed"] #helloTitle { display: none; }
+    .theme-pill {
+      height: 36px;
+      padding: 0 12px 0 10px;
+      border-radius: 999px;
+      background: var(--rail);
+      color: var(--rail-ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      flex: 0 0 auto;
+    }
+    [data-theme="dark"] .theme-pill { background: var(--surface); color: var(--ink); }
+    .count {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 32px;
+      max-width: 100%;
+      padding: 0 12px;
+      margin-bottom: 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .count b { color: var(--accent); font-weight: 800; }
+    .count i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--live);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--live) 25%, white);
+      flex: 0 0 8px;
+    }
+    .compose-card { padding: 12px; }
+    .think {
+      width: 100%;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 16px;
+      background: var(--primary);
+      color: var(--ink-muted);
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+    }
+    .q {
+      width: 28px;
+      height: 28px;
+      flex: 0 0 28px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .find { display: flex; align-items: center; gap: 8px; margin-top: 8px; min-width: 0; }
+    .find .search { flex: 1; margin: 0; }
+    .filter {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 14px;
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+    .rail { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+    .widget {
+      background: var(--rail);
+      color: var(--rail-ink);
+      border-radius: 20px;
+      padding: 16px;
+    }
+    .kicker {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #9b95a8;
+    }
+    .widget h2 { margin: 12px 0 4px; font-size: 15px; line-height: 1.3; }
+    .widget p { margin: 0; font-size: 13px; line-height: 1.4; color: var(--rail-soft); }
+    .map-pin {
+      position: absolute;
+      left: 58%;
+      top: 42%;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+    .map {
+      height: 140px;
+      margin-top: 12px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 12px;
+      color: #9b95a8;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      background:
+        linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px),
+        #120f18;
+      background-size: 24px 24px;
+    }
+    .map-events { height: 180px; margin: 0 0 12px; position: relative; }
+    #events .widget { margin-bottom: 12px; }
+    .near { display: flex; align-items: center; gap: 8px; margin-top: 12px; min-width: 0; }
+    .pin {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+    .near strong { display: block; font-size: 14px; }
+    .near span { display: block; font-size: 12px; color: var(--rail-soft); font-weight: 600; }
+    .hello strong {
+      display: block;
+      font-size: 22px;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .round {
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .round .dot {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--surface);
+    }
+    .app[data-screen="thread"] .top,
+    .app[data-screen="thread"] .dock { display: none; }
+
+    .screen {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding: 8px 16px calc(var(--dock-h) + var(--dock-gap) + var(--safe-b) + 16px);
+      -webkit-overflow-scrolling: touch;
+    }
+    .screen.is-on { display: block; }
+    .screen.thread { padding: 0; }
+    .screen.thread.is-on { display: flex; flex-direction: column; }
+
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 44px;
+      margin-bottom: 12px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      min-width: 0;
+    }
+    .search input {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: 0;
+      background: transparent;
+      font-size: 16px;
+      font-weight: 600;
+      padding: 0;
+    }
+    .search input::placeholder { color: var(--ink-muted); }
+    .search input:focus { outline: none; }
+
+    .quick {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      min-width: 0;
+    }
+    .quick button {
+      flex: 1;
+      min-width: 0;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 800;
+      text-align: left;
+    }
+    .qi {
+      width: 32px;
+      height: 32px;
+      flex: 0 0 32px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+    }
+    .quick button span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      min-width: 0;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
+      margin-bottom: 12px;
+    }
+    .toolbar .chips { flex: 1; margin-bottom: 0; }
+    .chips button {
+      flex: 0 0 auto;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .chips button.is-on {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
+    .mini {
+      flex: 0 0 auto;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+      min-width: 0;
+    }
+    .card.feature {
+      background: var(--primary);
+      border-color: transparent;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .card.feature .badge { background: var(--surface); }
+    .card.feature .track i::after { border-color: var(--primary); }
+    .post-head, .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .avatar {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .card.feature .avatar { background: var(--surface); }
+    .who { flex: 1; min-width: 0; }
+    .who strong, .title {
+      display: block;
+      font-size: 14px;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+    .meta, .who small, .preview {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .body {
+      margin: 8px 0 0;
+      font-size: 14px;
+      line-height: 1.45;
+      font-weight: 500;
+      overflow-wrap: anywhere;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .pill {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card.feature .pill { border-color: transparent; }
+    .pill.accent { margin-left: auto; color: var(--accent); }
+
+    .route { margin-top: 12px; }
+    .track {
+      position: relative;
+      height: 4px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 22%, var(--border));
+    }
+    .track i {
+      display: block;
+      width: var(--p, 0%);
+      height: 100%;
+      border-radius: inherit;
+      background: var(--accent);
+      position: relative;
+    }
+    .track i::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--surface);
+      transform: translate(50%, -50%);
+    }
+    .route-ends {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .route-ends span { min-width: 0; }
+    .route-ends span:last-child { text-align: right; }
+    .route-ends strong { display: block; font-size: 13px; font-weight: 800; }
+    .route-ends small {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .chat {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 56px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .when {
+      flex: 0 0 auto;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .thread-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: calc(8px + var(--safe-t)) 12px 8px;
+      min-width: 0;
+    }
+    .bubbles {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .bubble {
+      max-width: 78%;
+      padding: 8px 12px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.4;
+      font-weight: 500;
+      overflow-wrap: anywhere;
+    }
+    .bubble small {
+      display: block;
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.7;
+    }
+    .in {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .out {
+      align-self: flex-end;
+      background: var(--accent);
+      color: var(--on-accent);
+      border-bottom-right-radius: 4px;
+    }
+    .compose {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px calc(8px + var(--safe-b));
+    }
+    .compose input {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 0 14px;
+      font-size: 16px;
+    }
+    .send {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--on-accent);
+      display: grid;
+      place-items: center;
+    }
+
+    .ident {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .ident .avatar { width: 56px; height: 56px; flex-basis: 56px; font-size: 16px; }
+    .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+    .ghost, .solid {
+      flex: 1;
+      height: 40px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .ghost { border: 1px solid var(--border); background: var(--surface); }
+    .solid {
+      background: var(--surface);
+      border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--border));
+      color: var(--danger);
+    }
+    .counts {
+      display: flex;
+      gap: 8px;
+    }
+    .counts div { flex: 1; min-width: 0; text-align: center; }
+    .counts strong { display: block; font-size: 16px; }
+    .counts span {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+    .about span {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+    .about p { margin: 8px 0 0; font-size: 14px; line-height: 1.45; }
+
+    .steps { margin-top: 12px; }
+    .step {
+      position: relative;
+      display: grid;
+      grid-template-columns: 16px 1fr;
+      gap: 8px;
+      padding-bottom: 12px;
+      min-width: 0;
+    }
+    .step:last-child { padding-bottom: 0; }
+    .step::before {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 14px;
+      bottom: 0;
+      width: 2px;
+      background: color-mix(in srgb, var(--accent) 28%, var(--border));
+    }
+    .step:last-child::before { display: none; }
+    .step i {
+      width: 8px;
+      height: 8px;
+      margin-top: 4px;
+      border-radius: 50%;
+      background: var(--border);
+    }
+    .step.is-on i { background: var(--accent); box-shadow: 0 0 0 3px var(--surface); }
+    .step.is-done i { background: var(--accent); }
+    .step b { display: block; font-size: 13px; }
+    .step small { font-size: 12px; font-weight: 600; color: var(--ink-muted); }
+
+    .hint {
+      margin: 0 0 12px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--ink-soft);
+    }
+
+    .dock {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: calc(var(--dock-gap) + var(--safe-b));
+      height: var(--dock-h);
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(22, 19, 29, 0.08);
+      z-index: 8;
+    }
+    .dock button {
+      flex: 0 0 40px;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      color: var(--ink-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .dock svg { width: 20px; height: 20px; flex: 0 0 20px; }
+    .dock button span {
+      display: none;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .dock button.is-on {
+      flex: 0 0 auto;
+      width: auto;
+      padding: 0 12px;
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+    .dock button.is-on span { display: inline; }
+    .app.is-more .dock button.is-on {
+      flex: 0 0 40px;
+      width: 40px;
+      min-width: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--ink-soft);
+    }
+    .app.is-more .dock button.is-on span { display: none; }
+    .app.is-more #moreBtn,
+    .app.is-section #moreBtn {
+      flex: 0 0 auto;
+      width: auto;
+      padding: 0 12px;
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+    .app.is-more #moreBtn span,
+    .app.is-section #moreBtn span { display: inline; }
+
+    .stats3 {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stats3 div {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 4px;
+      text-align: center;
+    }
+    .stats3 strong { display: block; font-size: 16px; line-height: 1.2; }
+    .stats3 span {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .datebox {
+      width: 44px;
+      flex: 0 0 44px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: var(--accent);
+      text-align: center;
+      padding: 6px 0;
+    }
+    .datebox strong { display: block; font-size: 16px; line-height: 1.1; }
+    .datebox span { font-size: 11px; font-weight: 800; }
+    .skill { margin-top: 12px; }
+    .skill .row { margin-bottom: 4px; }
+    .skill .meta { margin: 0 0 0 auto; }
+    [hidden] { display: none !important; }
+
+    .dim { display: none; }
+    .app.is-more .dim,
+    .app.is-alerts .dim {
+      display: block;
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 10, 30, 0.45);
+      z-index: 6;
+    }
+    .sheet { display: none; }
+    .app.is-more #sheet {
+      background: var(--rail);
+      color: var(--rail-ink);
+    }
+    .app.is-more #sheet .sheet-head strong,
+    .app.is-more #sheet .grab { color: #9b95a8; }
+    .app.is-more #sheet .grab { background: #3a3448; }
+    .app.is-more #sheet .section { color: var(--rail-ink); }
+    .app.is-more #sheet .round { background: transparent; color: var(--rail-ink); border-color: #3a3448; }
+    .app.is-more #sheet,
+    .app.is-alerts #alerts {
+      display: block;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(var(--dock-h) + var(--dock-gap) + var(--safe-b) + 8px);
+      z-index: 7;
+      border-radius: 16px 16px 0 0;
+      padding: 8px 8px 4px;
+      max-height: calc(100dvh - var(--dock-h) - 24px);
+      overflow-y: auto;
+    }
+    .app.is-alerts #alerts { background: var(--surface); }
+    .grab {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border);
+      margin: 4px auto 8px;
+    }
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px 8px;
+    }
+    .sheet-head strong {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+    .section, .alert {
+      width: 100%;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: left;
+      color: var(--ink);
+    }
+    .section svg { width: 18px; height: 18px; color: var(--accent); flex: 0 0 18px; }
+    .alert .who small { font-weight: 600; }
+
+    @media (min-width: 768px) {
+      body { background: var(--border); }
+      .stage {
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 24px 16px;
+      }
+      .app {
+        width: 390px;
+        max-width: 100%;
+        height: min(844px, calc(100dvh - 48px));
+        min-height: 0;
+        margin: 0 auto;
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        box-shadow: 0 24px 70px rgba(22, 19, 29, 0.12);
+      }
+      [data-theme="dark"] body { background: #0d0a18; }
+    }
+    [data-theme="dark"] body { background: #0d0a18; }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="app" id="app" data-screen="feed">
+      <header class="top">
+        <div class="hello">
+          <span class="brand">mendflow</span>
+          <strong id="helloTitle">Привет, Maruf</strong>
+        </div>
+        <button class="theme-pill" id="themeBtn" type="button" aria-label="Тема">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 14.5A8.5 8.5 0 1 1 9.5 3 7 7 0 0 0 21 14.5z"/></svg>
+          <span id="themeLabel">Тёмная</span>
+        </button>
+      </header>
+
+      <main class="screen is-on" id="feed" data-screen="feed">
+        <div class="count"><i></i><b>1 284</b> зарегистрированных</div>
+        <div class="chips" data-chips data-pane="feed">
+          <button type="button" class="is-on" aria-pressed="true">Лента</button>
+          <button type="button" aria-pressed="false">Обсуждения</button>
+          <button type="button" aria-pressed="false">Статьи</button>
+        </div>
+        <article class="card compose-card">
+          <button class="think" type="button">
+            <span class="q">?</span>
+            <span>О чём вы думаете?</span>
+          </button>
+          <div class="find">
+            <label class="search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg>
+              <input type="search" placeholder="Поиск в ленте..." aria-label="Поиск в ленте">
+            </label>
+            <button class="filter" id="filterBtn" type="button" aria-expanded="false">Фильтр</button>
+          </div>
+          <div class="chips" id="feedFilters" data-chips hidden style="margin:8px 0 0">
+            <button type="button" class="is-on">Все</button>
+            <button type="button">Люди</button>
+            <button type="button">Проекты</button>
+          </div>
+        </article>
+        <div data-pane-for="feed" data-pane-id="Лента">
+          <article class="card">
+            <strong class="title">Лента пуста</strong>
+            <p class="body">Посты появятся из Mendflow API. Демо-контент отключён.</p>
+          </article>
+        </div>
+        <div data-pane-for="feed" data-pane-id="Обсуждения" hidden>
+          <article class="card">
+            <strong class="title">Обсуждений нет</strong>
+            <p class="body">Вопросы появятся из Mendflow API. Демо-контент отключён.</p>
+          </article>
+        </div>
+        <div data-pane-for="feed" data-pane-id="Статьи" hidden>
+          <article class="card">
+            <strong class="title">Статей нет</strong>
+            <p class="body">Материалы появятся из Mendflow API. Демо-контент отключён.</p>
+          </article>
+        </div>
+      </main>
+
+      <main class="screen" id="projects" data-screen="projects">
+        <div class="toolbar">
+          <div class="chips" data-chips>
+            <button type="button" class="is-on">Мои</button>
+            <button type="button">Обзор</button>
+          </div>
+          <button class="mini" type="button">Новый</button>
+        </div>
+        <article class="card feature">
+          <div class="row">
+            <span class="badge">В работе</span>
+            <span class="meta" style="margin-left:auto">Владелец</span>
+          </div>
+          <strong class="title" style="margin-top:8px">проект</strong>
+          <p class="body">Стартап: опишите проблему, решение и целевую аудиторию.</p>
+          <div class="route">
+            <div class="track"><i style="--p:40%"></i></div>
+            <div class="route-ends">
+              <span><strong>Старт</strong><small>30 сентября</small></span>
+              <span><strong>Сдача</strong><small>30 октября</small></span>
+            </div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="row">
+            <strong class="title">Задачи</strong>
+            <span class="meta" style="margin-left:auto">2/5</span>
+          </div>
+          <div class="chat"><div class="who"><strong>Описать проблему</strong><span class="preview">Готово</span></div></div>
+          <div class="chat"><div class="who"><strong>Собрать аудиторию</strong><span class="preview">В работе</span></div></div>
+          <div class="chat"><div class="who"><strong>Первые интервью</strong><span class="preview">Дальше</span></div></div>
+        </article>
+      </main>
+
+      <main class="screen" id="chats" data-screen="chats">
+        <label class="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg>
+          <input type="search" placeholder="Поиск" aria-label="Поиск по чатам">
+        </label>
+        <button class="chat" type="button" data-go="thread">
+          <div class="avatar">A</div>
+          <div class="who">
+            <strong>Adele Nurgali</strong>
+            <span class="preview">Аделя, тебе пришло уведомление на почту?</span>
+          </div>
+          <span class="when">1 окт</span>
+        </button>
+        <button class="chat" type="button" data-go="thread">
+          <div class="avatar">M</div>
+          <div class="who">
+            <strong>Команда · проект</strong>
+            <span class="preview">Собрать аудиторию на этой неделе</span>
+          </div>
+          <span class="when">28 сен</span>
+        </button>
+      </main>
+
+      <main class="screen thread" id="thread" data-screen="thread">
+        <div class="thread-head">
+          <button class="round" type="button" data-go="chats" aria-label="Назад">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5 8 12l7 7"/></svg>
+          </button>
+          <div class="avatar">A</div>
+          <div class="who">
+            <strong>Adele Nurgali</strong>
+            <span class="meta">был(а) 30 сентября</span>
+          </div>
+        </div>
+        <div class="bubbles">
+          <div class="bubble out">Привет<small>30 сент.</small></div>
+          <div class="bubble in">hi bro<small>30 сент.</small></div>
+          <div class="bubble in">Аделя, тебе пришло уведомление на почту?<small>1 окт.</small></div>
+        </div>
+        <form class="compose" onsubmit="return false">
+          <input type="text" placeholder="Напишите сообщение..." aria-label="Сообщение">
+          <button class="send" type="submit" aria-label="Отправить">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          </button>
+        </form>
+      </main>
+
+      <main class="screen" id="profile" data-screen="profile">
+        <div class="ident">
+          <div class="avatar">M</div>
+          <div class="who">
+            <strong>Maruf Khodzhinazarov</strong>
+            <span class="meta">Алматы, Казахстан</span>
+          </div>
+        </div>
+        <article class="card">
+          <div class="counts">
+            <div><strong>1</strong><span>Друзья</span></div>
+            <div><strong>0</strong><span>Проекты</span></div>
+            <div><strong>1</strong><span>Посты</span></div>
+            <div><strong>3</strong><span>Лайки</span></div>
+          </div>
+          <div class="btn-row">
+            <button class="ghost" type="button">Править</button>
+            <button class="solid" type="button">Выйти</button>
+          </div>
+        </article>
+        <div class="chips" data-chips data-pane="profile">
+          <button type="button" class="is-on" aria-pressed="true">Посты</button>
+          <button type="button" aria-pressed="false">Друзья</button>
+          <button type="button" aria-pressed="false">Проекты</button>
+          <button type="button" aria-pressed="false">Подписки</button>
+          <button type="button" aria-pressed="false">Репосты</button>
+        </div>
+        <div data-pane-for="profile" data-pane-id="Посты">
+          <article class="card about">
+            <span>О СЕБЕ</span>
+            <p>Коротко о себе. Текст переносится и не вылезает за карточку.</p>
+          </article>
+          <article class="card">
+            <strong class="title">Всем привет</strong>
+            <span class="meta">30 сентября</span>
+          </article>
+        </div>
+        <div data-pane-for="profile" data-pane-id="Друзья" hidden>
+          <button class="chat" type="button" data-go="thread">
+            <div class="avatar">A</div>
+            <div class="who"><strong>Adele Nurgali</strong><span class="preview">Алматы</span></div>
+          </button>
+        </div>
+        <div data-pane-for="profile" data-pane-id="Проекты" hidden>
+          <article class="card">
+            <span class="badge">В работе</span>
+            <strong class="title" style="margin-top:8px">проект</strong>
+            <span class="meta">2/5 задач · 40%</span>
+          </article>
+        </div>
+        <div data-pane-for="profile" data-pane-id="Подписки" hidden>
+          <article class="card">
+            <strong class="title">Интерфейсы</strong>
+            <span class="meta">Курс · модуль 2 из 6</span>
+          </article>
+        </div>
+        <div data-pane-for="profile" data-pane-id="Репосты" hidden>
+          <article class="card">
+            <strong class="title">Репостов пока нет</strong>
+            <p class="body">Когда поделитесь чужой записью, она появится здесь.</p>
+          </article>
+        </div>
+      </main>
+
+      <main class="screen" id="career" data-screen="career">
+        <div class="stats3">
+          <div><strong>12</strong><span>вакансий</span></div>
+          <div><strong>4</strong><span>компаний</span></div>
+          <div><strong>3</strong><span>вам</span></div>
+        </div>
+        <label class="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg>
+          <input type="search" placeholder="Вакансия или компания" aria-label="Поиск вакансий">
+        </label>
+        <div class="toolbar">
+          <div class="chips" data-chips>
+            <button type="button" class="is-on">Вакансии</button>
+            <button type="button">Отклики</button>
+          </div>
+        </div>
+        <article class="card feature">
+          <div class="row">
+            <span class="badge">Подходит</span>
+            <span class="meta" style="margin-left:auto">Full-time</span>
+          </div>
+          <strong class="title" style="margin-top:8px">Стажировка, продукт</strong>
+          <p class="body">Алматы · удалённо. Среди людей, с которыми уже учитесь.</p>
+          <div class="actions"><button class="pill accent" type="button">Откликнуться</button></div>
+        </article>
+        <article class="card">
+          <div class="row">
+            <span class="badge">Part-time</span>
+          </div>
+          <strong class="title" style="margin-top:8px">Junior frontend</strong>
+          <span class="meta">Удалённо · Bachelor</span>
+        </article>
+      </main>
+
+      <main class="screen" id="courses" data-screen="courses">
+        <div class="stats3">
+          <div><strong>24</strong><span>курса</span></div>
+          <div><strong>180</strong><span>студентов</span></div>
+          <div><strong>4.8</strong><span>рейтинг</span></div>
+        </div>
+        <label class="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg>
+          <input type="search" placeholder="Название курса" aria-label="Поиск курса">
+        </label>
+        <div class="toolbar">
+          <div class="chips" data-chips>
+            <button type="button" class="is-on">Популярные</button>
+            <button type="button">Новые</button>
+            <button type="button">Мои</button>
+          </div>
+          <button class="mini" type="button">Курс</button>
+        </div>
+        <article class="card feature">
+          <div class="row">
+            <span class="badge">В процессе</span>
+            <span class="meta" style="margin-left:auto">Дизайн</span>
+          </div>
+          <strong class="title" style="margin-top:8px">Интерфейсы</strong>
+          <p class="body">Модуль 2 из 6. Уровень: начинающий.</p>
+          <div class="route">
+            <div class="track"><i style="--p:33%"></i></div>
+            <div class="route-ends">
+              <span><strong>Модуль 2</strong><small>сейчас</small></span>
+              <span><strong>Модуль 6</strong><small>дальше</small></span>
+            </div>
+          </div>
+        </article>
+        <article class="card">
+          <strong class="title">Дизайн с нуля</strong>
+          <span class="meta">Adele Nurgali · от друзей</span>
+        </article>
+      </main>
+
+      <main class="screen" id="growth" data-screen="growth">
+        <div class="chips" data-chips>
+          <button type="button" class="is-on">Сегодня</button>
+          <button type="button">Сессия</button>
+          <button type="button">Карта</button>
+          <button type="button">Кабинет</button>
+        </div>
+        <article class="card feature">
+          <div class="row">
+            <span class="badge">20 мин</span>
+            <span class="meta" style="margin-left:auto">Путь PM</span>
+          </div>
+          <strong class="title" style="margin-top:8px">Продуктовые интервью</strong>
+          <p class="body">Следующая тема на сегодня. Уровень считается по ответам.</p>
+          <div class="route">
+            <div class="track"><i style="--p:40%"></i></div>
+            <div class="route-ends">
+              <span><strong>40 мин</strong><small>сделано</small></span>
+              <span><strong>100 мин</strong><small>на неделю</small></span>
+            </div>
+          </div>
+        </article>
+        <article class="card">
+          <strong class="title">Карта навыков</strong>
+          <div class="skill">
+            <div class="row"><span class="who"><strong>Интервью</strong></span><span class="meta">70%</span></div>
+            <div class="track"><i style="--p:70%"></i></div>
+          </div>
+          <div class="skill">
+            <div class="row"><span class="who"><strong>Гипотезы</strong></span><span class="meta">40%</span></div>
+            <div class="track"><i style="--p:40%"></i></div>
+          </div>
+          <div class="skill">
+            <div class="row"><span class="who"><strong>Метрики</strong></span><span class="meta">15%</span></div>
+            <div class="track"><i style="--p:15%"></i></div>
+          </div>
+        </article>
+      </main>
+
+      <main class="screen" id="events" data-screen="events">
+        <div class="stats3">
+          <div><strong>8</strong><span>событий</span></div>
+          <div><strong>3</strong><span>онлайн</span></div>
+          <div><strong>2</strong><span>вам</span></div>
+        </div>
+        <label class="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg>
+          <input type="search" placeholder="Название события" aria-label="Поиск события">
+        </label>
+        <div class="chips" data-chips>
+          <button type="button" class="is-on">Все</button>
+          <button type="button">Онлайн</button>
+          <button type="button">Офлайн</button>
+        </div>
+        <section class="widget" aria-label="Карта событий">
+          <div class="map map-events">
+            <button class="map-pin" type="button" aria-label="Алматы, встреча сообщества">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
+            </button>
+          </div>
+          <div class="near">
+            <div>
+              <strong>Встреча сообщества</strong>
+              <span>Алматы · 20 октября · офлайн</span>
+            </div>
+          </div>
+        </section>
+        <article class="card feature">
+          <div class="row">
+            <div class="datebox"><strong>20</strong><span>окт</span></div>
+            <div class="who">
+              <strong>Встреча сообщества</strong>
+              <span class="meta">Алматы · 18 идут</span>
+            </div>
+            <span class="badge">Офлайн</span>
+          </div>
+          <div class="actions"><button class="pill accent" type="button">Пойду</button></div>
+        </article>
+        <article class="card">
+          <div class="row">
+            <div class="datebox"><strong>22</strong><span>окт</span></div>
+            <div class="who">
+              <strong>Разбор запуска</strong>
+              <span class="meta">Онлайн · 19:00</span>
+            </div>
+          </div>
+        </article>
+      </main>
+
+      <main class="screen" id="network" data-screen="network">
+        <div class="stats3">
+          <div><strong>128</strong><span>людей</span></div>
+          <div><strong>14</strong><span>вузов</span></div>
+          <div><strong>9</strong><span>компаний</span></div>
+        </div>
+        <label class="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg>
+          <input type="search" placeholder="Люди, вузы, компании" aria-label="Поиск по сети">
+        </label>
+        <div class="chips" data-chips>
+          <button type="button" class="is-on">Люди</button>
+          <button type="button">Вузы</button>
+          <button type="button">Компании</button>
+        </div>
+        <article class="card">
+          <strong class="title">Нет рекомендаций</strong>
+          <p class="body">Подсказки людей, вузов и компаний придут из API сети. Имена и @handles не симулируются.</p>
+        </article>
+      </main>
+
+      <main class="screen" id="search" data-screen="search">
+        <label class="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg>
+          <input type="search" placeholder="Поиск" aria-label="Поиск по Mendflow">
+        </label>
+        <article class="card">
+          <strong class="title">Ничего не найдено</strong>
+          <p class="body">Результаты появятся из поиска Mendflow. Демо-контент отключён.</p>
+        </article>
+      </main>
+
+      <main class="screen" id="ideas" data-screen="ideas">
+        <div class="stats3">
+          <div><strong>16</strong><span>идей</span></div>
+          <div><strong>84</strong><span>голоса</span></div>
+          <div><strong>3</strong><span>в работе</span></div>
+        </div>
+        <div class="toolbar">
+          <div class="chips" data-chips>
+            <button type="button" class="is-on">Все</button>
+            <button type="button">Предложено</button>
+            <button type="button">В работе</button>
+            <button type="button">Готово</button>
+          </div>
+          <button class="mini" type="button">Идея</button>
+        </div>
+        <article class="card feature">
+          <div class="row">
+            <span class="badge">В работе</span>
+            <button class="pill" type="button" style="margin-left:auto" aria-label="Голосов 12">12</button>
+          </div>
+          <strong class="title" style="margin-top:8px">Короче меню разделов</strong>
+          <p class="body">Список вместо плиток, чтобы на телефоне всё помещалось.</p>
+        </article>
+        <article class="card">
+          <div class="row">
+            <span class="badge">Предложено</span>
+            <button class="pill" type="button" style="margin-left:auto" aria-label="Голосов 5">5</button>
+          </div>
+          <strong class="title" style="margin-top:8px">Поиск по чатам</strong>
+          <span class="meta">Ждёт голосов сообщества</span>
+        </article>
+      </main>
+
+      <main class="screen" id="moderation" data-screen="moderation">
+        <p class="hint">Пароль панели запрашивается при входе. Ниже очередь, которая открывается после него.</p>
+        <div class="chips" data-chips>
+          <button type="button" class="is-on">Жалобы</button>
+          <button type="button">Посты</button>
+          <button type="button">Комментарии</button>
+        </div>
+        <article class="card">
+          <div class="row">
+            <span class="badge">Новая</span>
+            <span class="meta" style="margin-left:auto">сегодня</span>
+          </div>
+          <strong class="title" style="margin-top:8px">Пост · спам</strong>
+          <p class="body">Жалоба на запись в ленте. Автор: Adele Nurgali.</p>
+          <div class="actions">
+            <button class="pill" type="button">Оставить</button>
+            <button class="pill accent" type="button">Скрыть</button>
+          </div>
+        </article>
+        <article class="card">
+          <div class="row">
+            <span class="badge">В работе</span>
+            <span class="meta" style="margin-left:auto">вчера</span>
+          </div>
+          <strong class="title" style="margin-top:8px">Комментарий · оскорбление</strong>
+          <span class="meta">К записи «Всем привет»</span>
+        </article>
+      </main>
+
+      <nav class="dock" aria-label="Основная навигация">
+        <button type="button" data-go="feed" class="is-on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10.5 12 4l8 6.5V20H4z"/></svg><span>Лента</span></button>
+        <button type="button" data-go="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 3 8l9 5 9-5-9-5zM3 13l9 5 9-5"/></svg><span>Проекты</span></button>
+        <button type="button" data-go="chats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 6h14v9H8l-3 3z"/></svg><span>Чаты</span></button>
+        <button type="button" id="moreBtn" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg><span>Ещё</span></button>
+        <button type="button" data-go="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.2"/><path d="M6 19c1.2-2.4 3.2-3.6 6-3.6s4.8 1.2 6 3.6"/></svg><span>Профиль</span></button>
+      </nav>
+
+      <div class="dim" id="dim"></div>
+      <div class="sheet" id="sheet" role="menu" aria-label="Разделы">
+        <div class="grab"></div>
+        <div class="sheet-head">
+          <strong>Разделы</strong>
+          <button class="round" type="button" id="closeMore" aria-label="Закрыть" style="width:32px;height:32px;flex-basis:32px">×</button>
+        </div>
+        <button class="section" type="button" data-go="career"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2"/></svg>Карьера</button>
+        <button class="section" type="button" data-go="courses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l9-4 9 4-9 4-9-4z"/><path d="M7 11v4c0 1.5 2.2 3 5 3s5-1.5 5-3v-4"/></svg>Курсы</button>
+        <button class="section" type="button" data-go="network"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3"/><path d="M6 19c1.2-2.2 3.2-3.4 6-3.4s4.8 1.2 6 3.4"/></svg>Сеть</button>
+        <button class="section" type="button" data-go="events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>События</button>
+        <button class="section" type="button" data-go="ideas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.2 4.2L17 8.5 13.2 9.7 12 14l-1.2-4.3L7 8.5l3.8-1.3L12 3z"/></svg>Идеи</button>
+        <button class="section" type="button" data-go="growth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16l5-5 3 3 8-8"/></svg>Развитие</button>
+        <button class="section" type="button" data-go="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg>Поиск</button>
+      </div>
+      <div class="sheet" id="alerts" role="dialog" aria-label="Уведомления">
+        <div class="grab"></div>
+        <div class="sheet-head">
+          <strong>Уведомления</strong>
+          <button class="round" type="button" id="closeAlerts" aria-label="Закрыть" style="width:32px;height:32px;flex-basis:32px">×</button>
+        </div>
+        <button class="alert" type="button" data-go="thread">
+          <span class="badge">Чат</span>
+          <span class="who"><strong>Adele Nurgali</strong><small>Аделя, тебе пришло уведомление на почту?</small></span>
+          <span class="when">1 окт</span>
+        </button>
+        <button class="alert" type="button">
+          <span class="badge">Пост</span>
+          <span class="who"><strong>Новый комментарий</strong><small>К записи «Всем привет»</small></span>
+          <span class="when">сегодня</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const app = document.getElementById("app");
+    const screens = [...document.querySelectorAll("[data-screen]")];
+    const navButtons = [...document.querySelectorAll(".dock [data-go]")];
+    const moreBtn = document.getElementById("moreBtn");
+    const helloTitle = document.getElementById("helloTitle");
+    const titles = {
+      feed: "Лента",
+      projects: "Проекты",
+      chats: "Чаты",
+      profile: "Профиль",
+      career: "Карьера",
+      courses: "Курсы",
+      growth: "Развитие",
+      events: "События",
+      network: "Сеть",
+      ideas: "Идеи",
+      search: "Поиск",
+      moderation: "Модерация"
+    };
+    const moreScreens = new Set(["career", "courses", "growth", "events", "network", "ideas", "search", "moderation"]);
+
+    function closeSheets() {
+      app.classList.remove("is-more", "is-alerts");
+      moreBtn.setAttribute("aria-expanded", "false");
+    }
+
+    function show(id) {
+      closeSheets();
+      app.dataset.screen = id;
+      app.classList.toggle("is-section", moreScreens.has(id));
+      screens.forEach((el) => {
+        if (el === app) return;
+        el.classList.toggle("is-on", el.dataset.screen === id);
+      });
+      const navId = id === "thread" ? "chats" : moreScreens.has(id) ? "" : id;
+      navButtons.forEach((btn) => btn.classList.toggle("is-on", btn.dataset.go === navId));
+      helloTitle.textContent = titles[id] || titles.feed;
+    }
+
+    moreBtn.addEventListener("click", () => {
+      const open = !app.classList.contains("is-more");
+      closeSheets();
+      app.classList.toggle("is-more", open);
+      moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    document.getElementById("dim").addEventListener("click", closeSheets);
+    document.getElementById("closeMore").addEventListener("click", closeSheets);
+    document.getElementById("closeAlerts").addEventListener("click", closeSheets);
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const root = document.documentElement;
+      const label = document.getElementById("themeLabel");
+      if (root.getAttribute("data-theme") === "dark") {
+        root.removeAttribute("data-theme");
+        label.textContent = "Тёмная";
+      } else {
+        root.setAttribute("data-theme", "dark");
+        label.textContent = "Светлая";
+      }
+    });
+    document.getElementById("filterBtn").addEventListener("click", () => {
+      const box = document.getElementById("feedFilters");
+      box.hidden = !box.hidden;
+      document.getElementById("filterBtn").setAttribute("aria-expanded", box.hidden ? "false" : "true");
+    });
+    document.querySelectorAll("[data-chips]").forEach((group) => {
+      group.addEventListener("click", (event) => {
+        const btn = event.target.closest("button");
+        if (!btn || !group.contains(btn)) return;
+        [...group.children].forEach((el) => {
+          if (el.tagName !== "BUTTON") return;
+          el.classList.toggle("is-on", el === btn);
+          el.setAttribute("aria-pressed", el === btn ? "true" : "false");
+        });
+        const pane = group.dataset.pane;
+        if (!pane) return;
+        const name = btn.textContent.trim();
+        document.querySelectorAll(`[data-pane-for="${pane}"]`).forEach((el) => {
+          el.hidden = el.dataset.paneId !== name;
+        });
+      });
+    });
+
+    const params = new URLSearchParams(location.search);
+    const initial = params.get("screen");
+    if (initial && document.getElementById(initial)) show(initial);
+    if (params.get("more") === "1") {
+      app.classList.add("is-more");
+      moreBtn.setAttribute("aria-expanded", "true");
+    }
+
+    document.addEventListener("click", (event) => {
+      const go = event.target.closest("[data-go]");
+      if (go) show(go.dataset.go);
+    });
+  </script>
+</body>
+</html>
