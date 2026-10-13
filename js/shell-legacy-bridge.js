@@ -1,11 +1,12 @@
 /**
- * Mounts legacy Mendflow section DOM (prod js/*) into the new desktop shell (#view).
- * Feed stays on the shell's live API renderer; all other sidebar routes use showView + refreshViewData.
+ * Prod Mendflow (legacy DOM + js/*) inside the new desktop shell.
+ * Feed: shell bundle. Other routes: full #appShell .app-content (no torn views).
  */
 'use strict';
 
 window.MF_SHELL_MODE = true;
 window.MF_S3_DEMO_ONLY = false;
+document.documentElement.classList.add('mf-shell-mode');
 
 var MF_SHELL_ROUTE_TO_VIEW = {
   career: 'internshipsView',
@@ -18,6 +19,7 @@ var MF_SHELL_ROUTE_TO_VIEW = {
   growth: 'growthView',
   profile: 'clientProfileView',
   search: '__search__',
+  admin: 'adminReportsView',
 };
 
 var MF_SHELL_VIEW_TO_ROUTE = Object.fromEntries(
@@ -27,8 +29,7 @@ var MF_SHELL_VIEW_TO_ROUTE = Object.fromEntries(
 );
 
 function mfShellCurrentRoute() {
-  var raw = (location.hash || '#feed').replace(/^#\/?/, '').split('/')[0] || 'feed';
-  return raw;
+  return (location.hash || '#feed').replace(/^#\/?/, '').split('/')[0] || 'feed';
 }
 
 function mfShellSetNavActive(route) {
@@ -37,8 +38,12 @@ function mfShellSetNavActive(route) {
   });
 }
 
+function mfShellGetViewEl() {
+  return document.getElementById('view');
+}
+
 function mfShellEnsureMount() {
-  var view = document.getElementById('view');
+  var view = mfShellGetViewEl();
   if (!view) return null;
   var mount = document.getElementById('mf-legacy-mount');
   if (!mount) {
@@ -46,6 +51,32 @@ function mfShellEnsureMount() {
     mount = document.getElementById('mf-legacy-mount');
   }
   return mount;
+}
+
+function mfShellShowLoading() {
+  var view = mfShellGetViewEl();
+  if (!view) return;
+  view.innerHTML =
+    '<div class="mf-shell-loading" role="status">Загрузка раздела…</div>';
+}
+
+function mfShellParkAppShell() {
+  var root = document.getElementById('mf-legacy-root');
+  var shell = document.getElementById('appShell');
+  if (root && shell && shell.parentElement !== root) {
+    root.appendChild(shell);
+  }
+}
+
+function mfShellAttachAppShell() {
+  var view = mfShellGetViewEl();
+  var shell = document.getElementById('appShell');
+  if (!view || !shell) return false;
+  view.innerHTML = '<div class="mf-legacy-mount" id="mf-legacy-mount"></div>';
+  var mount = document.getElementById('mf-legacy-mount');
+  shell.classList.remove('is-hidden');
+  mount.appendChild(shell);
+  return true;
 }
 
 function mfShellSearchPanelHtml() {
@@ -63,39 +94,40 @@ function mfShellSearchPanelHtml() {
   );
 }
 
-function mfShellRelocateView(viewId) {
-  if (!window.MF_SHELL_MODE || !viewId || viewId === 'workspaceView') return;
-  var el = document.getElementById(viewId);
-  var mount = mfShellEnsureMount();
-  if (!el || !mount) return;
-  mount.querySelectorAll('.app-view').forEach(function (v) {
-    if (v.id !== viewId) {
-      v.classList.add('is-hidden');
-      v.classList.remove('app-view-active');
-      var store = document.getElementById('mf-legacy-view-store');
-      if (store) store.appendChild(v);
-    }
-  });
-  mount.appendChild(el);
-  el.classList.remove('is-hidden');
-  el.classList.add('app-view-active');
-  var route = MF_SHELL_VIEW_TO_ROUTE[viewId];
-  if (route) mfShellSetNavActive(route);
-}
-
 function mfShellActivateRoute(route) {
-  if (route === 'feed') return;
+  if (!window.__MF_LEGACY_READY__) {
+    window.__MF_SHELL_PENDING_ROUTE__ = route;
+    mfShellShowLoading();
+    return;
+  }
+  window.__MF_SHELL_PENDING_ROUTE__ = null;
+
+  if (route === 'feed') {
+    mfShellParkAppShell();
+    return;
+  }
+
   if (route === 'search') {
-    var view = document.getElementById('view');
+    mfShellParkAppShell();
+    var view = mfShellGetViewEl();
     if (view) view.innerHTML = mfShellSearchPanelHtml();
     if (typeof attachGlobalSearch === 'function') attachGlobalSearch();
     mfShellSetNavActive('search');
     return;
   }
+
   var viewId = MF_SHELL_ROUTE_TO_VIEW[route];
   if (!viewId || typeof window.showView !== 'function') return;
+
+  if (!mfShellAttachAppShell()) {
+    mfShellShowLoading();
+    return;
+  }
+
   window.showView(viewId, { skipHash: true, skipRefresh: false });
-  mfShellRelocateView(viewId);
+  mfShellSetNavActive(route);
+  window.MF_EMOJI?.attachIcons?.(document.getElementById(viewId));
+  window.MF_EMOJI?.attachAll?.();
 }
 
 window.mfShellActivateRoute = mfShellActivateRoute;
@@ -109,8 +141,12 @@ function mfShellWrapShowView() {
       if (!opts.skipHash) location.hash = '#feed';
       return;
     }
+    if (window.MF_SHELL_MODE && id !== 'workspaceView') {
+      mfShellAttachAppShell();
+      var route = MF_SHELL_VIEW_TO_ROUTE[id];
+      if (route) mfShellSetNavActive(route);
+    }
     orig(id, opts);
-    if (window.MF_SHELL_MODE) mfShellRelocateView(id);
   }
   wrapped.__mfShellWrapped = true;
   window.showView = wrapped;
@@ -179,7 +215,7 @@ function mfShellPatchAuth() {
       document.dispatchEvent(new CustomEvent('mf:auth-ready'));
       mfShellSyncAuthUi();
       if (typeof mfHandleDeepLinks === 'function' && mfHandleDeepLinks()) return;
-      var parsed = typeof mfParseHash === 'function' ? mfParseHash() : { viewId: 'workspaceView' };
+      var parsed = typeof mfParseHash === 'function' ? mfParseHash() : { viewId: 'workspaceView', route: 'feed' };
       if (parsed.viewId === 'workspaceView' || parsed.route === 'feed') {
         location.hash = '#feed';
       } else {
@@ -191,21 +227,6 @@ function mfShellPatchAuth() {
   }
 }
 
-function mfShellPrepareLegacyStore() {
-  var root = document.getElementById('mf-legacy-root');
-  if (!root) return;
-  var store = document.getElementById('mf-legacy-view-store');
-  if (!store) {
-    store = document.createElement('div');
-    store.id = 'mf-legacy-view-store';
-    store.hidden = true;
-    root.appendChild(store);
-  }
-  root.querySelectorAll('.app-view').forEach(function (v) {
-    if (v.id !== 'workspaceView') store.appendChild(v);
-  });
-}
-
 async function mfShellLoadLegacyFragment() {
   var root = document.getElementById('mf-legacy-root');
   if (!root || root.dataset.loaded === '1') return;
@@ -213,7 +234,6 @@ async function mfShellLoadLegacyFragment() {
   if (!res.ok) throw new Error('legacy-fragment.html ' + res.status);
   root.innerHTML = await res.text();
   root.dataset.loaded = '1';
-  mfShellPrepareLegacyStore();
   mfShellMoveAuthScreens();
 }
 
@@ -241,13 +261,13 @@ var MF_SHELL_SCRIPT_CHAIN = [
   '/js/markdown-editor.js?v=20260701-media-proxy2',
   '/js/discussions.js?v=20260701-disc-hybrid',
   '/js/articles.js?v=20260701-upload-verify',
-  '/js/app.js?v=20261013-shell',
+  '/js/app.js?v=20261013-shell2',
   '/js/auth.js?v=20261006-split',
   '/js/feed.js?v=20261013-phone',
   '/js/chat.js?v=20261006-split',
   '/js/projects.js?v=20261006-split',
   '/js/profile.js?v=20261006-split',
-  '/js/boot.js?v=20261013-shell',
+  '/js/boot.js?v=20261013-shell2',
   '/js/ux-engine.js?v=20261006-split',
   '/js/legal.js?v=20261006-split',
 ];
@@ -263,9 +283,10 @@ async function mfShellBootLegacy() {
   if (typeof window.__MF_LEGACY_INIT__ === 'function') {
     window.__MF_LEGACY_INIT__();
   }
+  window.__MF_LEGACY_READY__ = true;
   mfShellSyncAuthUi();
-  var route = mfShellCurrentRoute();
-  if (route !== 'feed' && document.getElementById('view')) {
+  var route = window.__MF_SHELL_PENDING_ROUTE__ || mfShellCurrentRoute();
+  if (route && route !== 'feed') {
     mfShellActivateRoute(route);
   }
 }
@@ -273,7 +294,10 @@ async function mfShellBootLegacy() {
 window.addEventListener('hashchange', function () {
   if (!window.MF_SHELL_MODE) return;
   var route = mfShellCurrentRoute();
-  if (route === 'feed') return;
+  if (route === 'feed') {
+    mfShellParkAppShell();
+    return;
+  }
   mfShellActivateRoute(route);
 });
 

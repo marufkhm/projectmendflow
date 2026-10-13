@@ -1,37 +1,69 @@
-/* Legacy prod sections mounted inside the new desktop shell (#view). */
+/* Legacy prod app inside the new desktop shell */
+
+body.mf-shell-mode {
+  --text: var(--ink, #16131d);
+  --text-muted: var(--ink-soft, #625b70);
+  --surface-2: var(--surface-muted, #fafaf8);
+}
+
+[data-theme="dark"] body.mf-shell-mode {
+  --text: #f5f1ff;
+  --text-muted: #c9c0df;
+  --surface-2: #211a33;
+}
 
 .mf-legacy-mount {
   width: 100%;
-  min-height: 0;
+  min-width: 0;
 }
 
-.mf-legacy-mount > .app-view,
-.mf-legacy-mount > .panel,
-.mf-legacy-mount > section {
-  max-width: none;
-}
-
-.mf-legacy-mount .app-view.is-hidden {
+/* Hide duplicate chrome; keep prod section DOM under .app-content */
+body.mf-shell-mode #appShell .topbar,
+body.mf-shell-mode #appShell .workspace-sidebar,
+body.mf-shell-mode #appShell .mobile-bottom-nav,
+body.mf-shell-mode #appShell .mobile-more-backdrop,
+body.mf-shell-mode #appShell .mobile-more-sheet {
   display: none !important;
 }
 
-.mf-legacy-mount .app-view:not(.is-hidden) {
-  display: block;
+body.mf-shell-mode #appShell {
+  display: block !important;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
 }
 
-.mf-legacy-mount .msg-view:not(.is-hidden) {
-  display: flex;
+body.mf-shell-mode #appShell .app-layout {
+  display: block !important;
+  grid-template-columns: 1fr !important;
+  gap: 0;
 }
 
-.mf-legacy-mount #chatsView.msg-view {
+body.mf-shell-mode #appShell .app-content {
+  display: block !important;
+  min-width: 0;
+}
+
+body.mf-shell-mode #appShell .app-view.app-view-active {
+  display: block !important;
+}
+
+body.mf-shell-mode #appShell #chatsView.msg-view.app-view-active {
+  display: flex !important;
+}
+
+body.mf-shell-mode #appShell #projectsView.pw-workspace.app-view-active {
+  display: block !important;
   min-height: min(78vh, 900px);
 }
 
-.mf-legacy-mount #projectsView.pw-workspace {
-  min-height: min(78vh, 900px);
+#mf-legacy-root {
+  display: none !important;
 }
 
-/* Auth overlays the shell center column when logged out */
 body.mf-shell-auth .desk .main {
   position: relative;
 }
@@ -47,14 +79,6 @@ body.mf-shell-auth .mf-shell-auth-layer {
 
 [data-theme="dark"] body.mf-shell-auth .mf-shell-auth-layer {
   background: #12101a;
-}
-
-#mf-legacy-root {
-  display: none !important;
-}
-
-#mf-legacy-root .app-shell {
-  display: none !important;
 }
 
 .mf-shell-search-panel {
@@ -73,4 +97,11 @@ body.mf-shell-auth .mf-shell-auth-layer {
   right: 0;
   top: calc(100% + 6px);
   z-index: 50;
+}
+
+.mf-shell-loading {
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--text-muted, #625b70);
+  font-size: 14px;
 }
