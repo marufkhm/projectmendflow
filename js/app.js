@@ -535,6 +535,8 @@ function toggleTheme() {
   const t = document.documentElement.dataset.theme==='dark'?'light':'dark';
   applyTheme(t); localStorage.setItem('mendflow_theme', t);
 }
+window.toggleTheme = toggleTheme;
+window.applyTheme = applyTheme;
 
 /* ═══ МАРШРУТЫ / URL (сохранение раздела при F5) ═══════════════ */
 // TEMP: Sprint 3 — список скрытых разделов; выключить флаг MF_S3_DEMO_ONLY для S4+

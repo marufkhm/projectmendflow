@@ -17,7 +17,6 @@
     { go: 'events', view: 'eventsView', label: 'События', icon: 'calendar' },
     { go: 'ideas', view: 'ideasView', label: 'Идеи', icon: 'bulb' },
     { go: 'growth', view: 'growthView', label: 'Развитие', icon: 'spark' },
-    { go: 'search', view: null, label: 'Поиск', icon: 'search' },
     { go: 'profile', view: 'clientProfileView', label: 'Профиль', icon: 'user' },
   ];
 
@@ -50,11 +49,40 @@
   }
 
   function themeLabel() {
-    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'Светлая' : 'Тёмная';
+    var t = document.documentElement.getAttribute('data-theme') || 'light';
+    return t === 'dark' ? 'Светлая' : 'Тёмная';
   }
 
   function themeIcon() {
-    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'sun' : 'moon';
+    var t = document.documentElement.getAttribute('data-theme') || 'light';
+    return t === 'dark' ? 'sun' : 'moon';
+  }
+
+  function updateShellThemeButton(root) {
+    var btn = root && root.querySelector('[data-shell-theme-toggle]');
+    if (!btn) return;
+    var dark = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark';
+    btn.setAttribute('aria-pressed', String(dark));
+    btn.innerHTML =
+      '<span class="theme-toggle__svg" aria-hidden="true">' +
+      ico(themeIcon()) +
+      '</span><span class="theme-toggle__label">' +
+      themeLabel() +
+      '</span>';
+  }
+
+  function shellToggleTheme() {
+    if (typeof window.toggleTheme === 'function') {
+      window.toggleTheme();
+    } else if (typeof applyTheme === 'function') {
+      var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try {
+        localStorage.setItem('mendflow_theme', next);
+      } catch (_) {}
+    }
+    var root = document.getElementById('mfShellSidebarRoot');
+    if (root) updateShellThemeButton(root);
   }
 
   function renderSidebar() {
@@ -82,8 +110,9 @@
       '<a class="brand brand-future" href="#/feed" data-go="feed" data-view="workspaceView" aria-label="Mendflow">' +
       '<strong class="brand-wordmark">mendflow</strong></a>' +
       '<button type="button" class="theme-toggle" data-shell-theme-toggle aria-pressed="false">' +
+      '<span class="theme-toggle__svg" aria-hidden="true">' +
       ico(themeIcon()) +
-      '<span class="theme-toggle__label">' +
+      '</span><span class="theme-toggle__label">' +
       themeLabel() +
       '</span></button></div>' +
       '<nav class="nav" aria-label="Разделы">' +
@@ -109,16 +138,6 @@
 
   function navigate(item) {
     if (!item) return;
-    if (item.go === 'search') {
-      if (typeof showView === 'function') showView('workspaceView');
-      var input = document.getElementById('globalSearchInput');
-      if (input) {
-        input.focus();
-        input.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      }
-      setActive('search');
-      return;
-    }
     if (item.view && typeof showView === 'function') {
       showView(item.view);
     }
@@ -137,34 +156,30 @@
       document.body.insertAdjacentHTML('afterbegin', renderSidebar());
     }
     var root = document.getElementById('mfShellSidebarRoot');
-    root.addEventListener('click', function (e) {
-      var link = e.target.closest('[data-go]');
-      if (!link) return;
-      e.preventDefault();
-      var go = link.dataset.go;
-      var item = NAV.find(function (n) {
-        return n.go === go;
+    updateShellThemeButton(root);
+    if (root.dataset.navBound !== '1') {
+      root.dataset.navBound = '1';
+      root.addEventListener('click', function (e) {
+        if (e.target.closest('[data-shell-theme-toggle]')) {
+          e.preventDefault();
+          e.stopPropagation();
+          shellToggleTheme();
+          return;
+        }
+        var link = e.target.closest('[data-go]');
+        if (!link) return;
+        e.preventDefault();
+        var go = link.dataset.go;
+        var item = NAV.find(function (n) {
+          return n.go === go;
+        });
+        if (go === 'feed' && link.dataset.view === 'workspaceView') {
+          navigate(NAV[0]);
+          return;
+        }
+        navigate(item);
       });
-      if (go === 'feed' && link.dataset.view === 'workspaceView') {
-        navigate(NAV[0]);
-        return;
-      }
-      navigate(item);
-    });
-    root.querySelector('[data-shell-theme-toggle]')?.addEventListener('click', function () {
-      if (typeof toggleTheme === 'function') toggleTheme();
-      else if (typeof applyTheme === 'function') {
-        var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-        applyTheme(next);
-        try {
-          localStorage.setItem('mendflow_theme', next);
-        } catch (_) {}
-      }
-      var btn = root.querySelector('[data-shell-theme-toggle]');
-      if (btn) {
-        btn.innerHTML = ico(themeIcon()) + '<span class="theme-toggle__label">' + themeLabel() + '</span>';
-      }
-    });
+    }
     var active = document.querySelector('.app-view.app-view-active');
     setActive(goFromViewId(active?.id || 'workspaceView'));
   }
