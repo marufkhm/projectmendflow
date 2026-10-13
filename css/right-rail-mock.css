@@ -6,8 +6,15 @@
 .mf-right-rail-mock.workspace-right-rail,
 .mf-right-rail-mock.right-rail {
   display: grid;
-  gap: 14px;
+  gap: 12px;
   align-content: start;
+  width: 100%;
+  max-width: 320px;
+}
+
+/* Mock has 3 blocks only (no project rec rail) */
+.mf-right-rail-mock #projectRecRailCard {
+  display: none !important;
 }
 
 /* ── Outer white cards ── */
@@ -20,10 +27,16 @@
 [data-theme="dark"] .mf-right-rail-mock .events-rail-panel,
 [data-theme="dark"] .mf-right-rail-mock .friends-rail-panel {
   background: #ffffff !important;
-  border: 1px solid rgba(15, 23, 42, 0.06) !important;
-  border-radius: 28px !important;
-  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.06) !important;
-  padding: 16px 16px 18px !important;
+  border: 1px solid rgba(15, 23, 42, 0.05) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 2px 16px rgba(15, 23, 42, 0.05) !important;
+  padding: 18px 18px 16px !important;
+  gap: 10px !important;
+}
+
+.mf-right-rail-mock .feed-rail-panel.feed-rail-card {
+  border-radius: 26px !important;
+  box-shadow: 0 2px 16px rgba(15, 23, 42, 0.05) !important;
 }
 
 .mf-right-rail-mock .feed-rail-glow,
@@ -66,10 +79,11 @@
 
 .mf-right-rail-mock .feed-rail-title,
 [data-theme="dark"] .mf-right-rail-mock .feed-rail-title {
-  color: #6d28d9 !important;
-  font-size: 15px;
+  color: #5b21b6 !important;
+  font-size: 16px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
   width: 100%;
 }
 
@@ -78,12 +92,12 @@
 .mf-right-rail-mock .friends-rail-list,
 [data-theme="dark"] .mf-right-rail-mock .inbox-preview-list,
 [data-theme="dark"] .mf-right-rail-mock .friends-rail-list {
-  background: #e8e8ee !important;
+  background: #dcdee8 !important;
   border: none !important;
-  border-radius: 22px !important;
-  padding: 10px !important;
+  border-radius: 20px !important;
+  padding: 8px !important;
   min-height: 0;
-  gap: 8px;
+  gap: 6px;
 }
 
 /* ── EVENTS: dark grid well, light cards inside ── */
@@ -95,9 +109,9 @@
     linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) !important;
   background-size: 16px 16px !important;
   border: none !important;
-  border-radius: 22px !important;
-  padding: 12px !important;
-  min-height: 100px;
+  border-radius: 20px !important;
+  padding: 10px !important;
+  min-height: 108px;
 }
 
 .mf-right-rail-mock .feed-rail-loading,
@@ -119,27 +133,67 @@
 [data-theme="dark"] .mf-right-rail-mock .notif-preview-row,
 [data-theme="dark"] .mf-right-rail-mock .friend-rail-row {
   background: #ffffff !important;
-  border: 1px solid rgba(15, 23, 42, 0.05) !important;
-  border-radius: 16px !important;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  border: none !important;
+  border-radius: 14px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  padding: 10px 11px !important;
+}
+
+.mf-right-rail-mock .notif-preview-row:hover,
+.mf-right-rail-mock .friend-rail-row:hover {
+  transform: none;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.07);
 }
 
 .mf-right-rail-mock .notif-preview-row.is-read {
-  opacity: 0.75;
-  background: rgba(255, 255, 255, 0.92) !important;
+  opacity: 0.82;
+  background: rgba(255, 255, 255, 0.94) !important;
+}
+
+.mf-right-rail-mock .notif-preview-avatar,
+.mf-right-rail-mock .notif-preview-avatar.has-photo {
+  border-radius: 50% !important;
+  width: 36px !important;
+  height: 36px !important;
+}
+
+.mf-right-rail-mock .notif-preview-text {
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+  font-weight: 500 !important;
+}
+
+.mf-right-rail-mock .notif-preview-text strong {
+  font-weight: 800 !important;
+}
+
+.mf-right-rail-mock .notif-preview-time {
+  font-size: 10px !important;
+  color: #b4b8c2 !important;
+  margin-top: 3px;
 }
 
 .mf-right-rail-mock .event-rail-item,
 [data-theme="dark"] .mf-right-rail-mock .event-rail-item {
-  background: #f3f1ee !important;
-  border: 1px solid rgba(15, 23, 42, 0.06) !important;
-  border-radius: 16px !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  background: #f4f1ec !important;
+  border: none !important;
+  border-radius: 14px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  padding: 12px 11px !important;
 }
 
 .mf-right-rail-mock .event-rail-item:hover {
-  border-color: rgba(109, 40, 217, 0.2) !important;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+  transform: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+}
+
+.mf-right-rail-mock .event-rail-name {
+  font-size: 14px !important;
+  font-weight: 800 !important;
+}
+
+.mf-right-rail-mock .event-rail-format {
+  color: #7c3aed !important;
 }
 
 /* ── Typography ── */
@@ -185,16 +239,41 @@
 .mf-right-rail-mock .notif-empty-state {
   align-items: flex-start;
   text-align: left;
-  padding: 6px 2px 4px;
+  padding: 12px 11px;
+  margin: 0;
+  width: 100%;
+  box-sizing: border-box;
+  background: #ffffff !important;
+  border-radius: 14px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.mf-right-rail-mock .inbox-preview-list .feed-rail-empty,
+.mf-right-rail-mock .friends-rail-list .feed-rail-empty {
+  background: #ffffff !important;
+}
+
+.mf-right-rail-mock .events-rail-panel .event-rail-list .feed-rail-empty {
+  background: #f4f1ec !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
 }
 
 .mf-right-rail-mock .feed-rail-empty-icon,
 .mf-right-rail-mock .notif-empty-icon {
-  background: rgba(124, 58, 237, 0.08);
-  border: 1px dashed rgba(124, 58, 237, 0.22);
-  border-radius: 16px;
-  color: #7c3aed;
-  box-shadow: none;
+  display: none !important;
+}
+
+.mf-right-rail-mock .feed-rail-empty-title {
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  margin: 0 !important;
+}
+
+.mf-right-rail-mock .feed-rail-empty-hint {
+  font-size: 11px !important;
+  line-height: 1.45 !important;
+  margin: 4px 0 0 !important;
+  max-width: none !important;
 }
 
 /* ── Event icon + date pill (mock) ── */
@@ -214,13 +293,31 @@
 }
 
 /* ── Network add ── */
+.mf-right-rail-mock .friend-rail-avatar {
+  border-radius: 12px !important;
+  width: 38px !important;
+  height: 38px !important;
+}
+
+.mf-right-rail-mock .friend-rail-name {
+  font-size: 13px !important;
+}
+
+.mf-right-rail-mock .friend-rail-reason {
+  font-size: 11px !important;
+  color: #8b5cf6 !important;
+}
+
 .mf-right-rail-mock .friend-rail-add,
 [data-theme="dark"] .mf-right-rail-mock .friend-rail-add {
-  background: #ede9fe !important;
-  border: 1px solid rgba(124, 58, 237, 0.28) !important;
+  background: #ebe6ff !important;
+  border: none !important;
   color: #6d28d9 !important;
-  border-radius: 12px !important;
+  border-radius: 11px !important;
+  width: 34px !important;
+  height: 34px !important;
   box-shadow: none !important;
+  font-size: 18px !important;
 }
 
 .mf-right-rail-mock .friend-rail-add:hover {
@@ -235,19 +332,26 @@
 }
 
 /* ── Pill CTAs ── */
+.mf-right-rail-mock .feed-rail-panel .feed-rail-cta,
+.mf-right-rail-mock .feed-rail-panel .feed-rail-more,
 .mf-right-rail-mock .events-rail-panel .feed-rail-cta,
 .mf-right-rail-mock .friends-rail-panel .feed-rail-cta,
 .mf-right-rail-mock .friends-rail-panel .feed-rail-more,
+[data-theme="dark"] .mf-right-rail-mock .feed-rail-panel .feed-rail-cta,
+[data-theme="dark"] .mf-right-rail-mock .feed-rail-panel .feed-rail-more,
 [data-theme="dark"] .mf-right-rail-mock .events-rail-panel .feed-rail-cta,
 [data-theme="dark"] .mf-right-rail-mock .friends-rail-panel .feed-rail-cta,
 [data-theme="dark"] .mf-right-rail-mock .friends-rail-panel .feed-rail-more {
-  background: #f5f0ff !important;
-  border: 1px solid rgba(109, 40, 217, 0.35) !important;
+  background: #f3edff !important;
+  border: 1px solid rgba(109, 40, 217, 0.32) !important;
   color: #6d28d9 !important;
   border-radius: 999px !important;
   box-shadow: none !important;
   font-weight: 700 !important;
-  min-height: 44px;
+  font-size: 13px !important;
+  min-height: 42px;
+  margin-top: 6px !important;
+  padding: 10px 16px !important;
 }
 
 .mf-right-rail-mock .events-rail-panel .feed-rail-cta:hover,
