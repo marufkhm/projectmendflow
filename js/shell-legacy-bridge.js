@@ -6,6 +6,7 @@
 window.MF_SHELL_MODE = true;
 window.MF_S3_DEMO_ONLY = false;
 document.documentElement.classList.add('mf-shell-mode');
+document.body.classList.add('mf-shell-mode');
 
 var MF_SHELL_ROUTE_TO_VIEW = {
   feed: 'workspaceView',

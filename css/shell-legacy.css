@@ -1,12 +1,14 @@
 /* Legacy prod app inside the new desktop shell */
 
-body.mf-shell-mode {
+html.mf-shell-mode,
+html.mf-shell-mode body {
   --text: var(--ink, #16131d);
   --text-muted: var(--ink-soft, #625b70);
   --surface-2: var(--surface-muted, #fafaf8);
 }
 
-[data-theme="dark"] body.mf-shell-mode {
+[data-theme="dark"] html.mf-shell-mode,
+[data-theme="dark"] html.mf-shell-mode body {
   --text: #f5f1ff;
   --text-muted: #c9c0df;
   --surface-2: #211a33;
@@ -17,16 +19,20 @@ body.mf-shell-mode {
   min-width: 0;
 }
 
-/* Hide duplicate chrome; keep prod section DOM under .app-content */
-body.mf-shell-mode #appShell .topbar,
-body.mf-shell-mode #appShell .workspace-sidebar,
-body.mf-shell-mode #appShell .mobile-bottom-nav,
-body.mf-shell-mode #appShell .mobile-more-backdrop,
-body.mf-shell-mode #appShell .mobile-more-sheet {
+/* Hide duplicate legacy chrome — new shell sidebar/topbar only */
+html.mf-shell-mode #appShell .topbar,
+html.mf-shell-mode #appShell .app-topbar,
+html.mf-shell-mode #appShell .workspace-sidebar,
+html.mf-shell-mode #appShell .app-menu,
+html.mf-shell-mode #appShell .app-menu-future,
+html.mf-shell-mode #appShell .mobile-bottom-nav,
+html.mf-shell-mode #appShell .mobile-more-backdrop,
+html.mf-shell-mode #appShell .mobile-more-sheet,
+html.mf-shell-mode #appShell #topbarPrjNav {
   display: none !important;
 }
 
-body.mf-shell-mode #appShell {
+html.mf-shell-mode #appShell {
   display: block !important;
   min-width: 0;
   background: transparent;
@@ -36,26 +42,26 @@ body.mf-shell-mode #appShell {
   margin: 0;
 }
 
-body.mf-shell-mode #appShell .app-layout {
+html.mf-shell-mode #appShell .app-layout {
   display: block !important;
   grid-template-columns: 1fr !important;
   gap: 0;
 }
 
-body.mf-shell-mode #appShell .app-content {
+html.mf-shell-mode #appShell .app-content {
   display: block !important;
   min-width: 0;
 }
 
-body.mf-shell-mode #appShell .app-view.app-view-active {
+html.mf-shell-mode #appShell .app-view.app-view-active {
   display: block !important;
 }
 
-body.mf-shell-mode #appShell #chatsView.msg-view.app-view-active {
+html.mf-shell-mode #appShell #chatsView.msg-view.app-view-active {
   display: flex !important;
 }
 
-body.mf-shell-mode #appShell #projectsView.pw-workspace.app-view-active {
+html.mf-shell-mode #appShell #projectsView.pw-workspace.app-view-active {
   display: block !important;
   min-height: min(78vh, 900px);
 }
