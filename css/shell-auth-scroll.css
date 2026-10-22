@@ -81,7 +81,11 @@ body.mf-auth-open .auth-submit-btn {
     margin: 0;
     padding-left: max(10px, env(safe-area-inset-left, 0px));
     padding-right: max(10px, env(safe-area-inset-right, 0px));
-    padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+    padding-bottom: max(72px, calc(env(safe-area-inset-bottom, 0px) + 48px));
+  }
+
+  body.mf-auth-open .auth-screen.auth-screen-active {
+    padding-bottom: max(32px, env(safe-area-inset-bottom, 0px));
   }
 
   body.mf-auth-open .auth-screen .auth-layout {
