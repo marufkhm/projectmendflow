@@ -142,6 +142,7 @@
 
   function navigate(item) {
     if (!item) return;
+    if (document.body.classList.contains('mf-auth-open')) return;
     var shell = document.getElementById('appShell');
     var needsQueue =
       item.view
@@ -212,6 +213,13 @@
     mount();
     window.addEventListener('resize', mount);
     document.addEventListener('mf:auth-ready', mount);
+    document.addEventListener('mf:auth-open', function () {
+      var root = document.getElementById('mfShellSidebarRoot');
+      if (!root) return;
+      root.querySelectorAll('.nav__item').forEach(function (el) {
+        el.classList.remove('is-active');
+      });
+    });
     document.addEventListener('mf:theme-changed', function () {
       updateShellThemeButton(document.getElementById('mfShellSidebarRoot'));
     });

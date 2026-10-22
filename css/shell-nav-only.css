@@ -98,7 +98,7 @@ html[data-theme="dark"] body {
     overflow-y: auto;
   }
 
-  body.mf-desktop-shell-nav .page-shell {
+  body.mf-desktop-shell-nav:not(.mf-auth-open) .page-shell {
     margin: 0 0 0 var(--mf-shell-nav-w, 252px);
     width: auto;
     max-width: none;

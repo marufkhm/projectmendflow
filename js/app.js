@@ -971,6 +971,9 @@ function showView(id, opts = {}) {
     id = 'workspaceView';
   }
   const prevView = document.querySelector('.app-view.app-view-active')?.id;
+  if (prevView === id && !opts.skipRefresh && !opts.forceRefresh) {
+    opts.skipRefresh = true;
+  }
   if (prevView === 'adminReportsView' && id !== 'adminReportsView') {
     mfLockModeratorPanel();
   }
@@ -995,7 +998,10 @@ function showView(id, opts = {}) {
   });
   if (id !== 'chatsView') $('chatsView')?.classList.remove('has-active-chat');
   window.scrollTo(0, 0);
-  if (!opts.skipRefresh) refreshViewData(id);
+  if (!opts.skipRefresh) {
+    const viewId = id;
+    requestAnimationFrame(() => refreshViewData(viewId));
+  }
   if (!opts.skipHash && MF_VIEW_ROUTES[id]) mfWriteHash(id, { replace: !!opts.replaceHash });
   if (window.MF_PWA?.syncBottomNav) window.MF_PWA.syncBottomNav(id);
 }
@@ -1151,6 +1157,7 @@ function attachNavigation() {
 
 /* ═══ ПОКАЗ/СКРЫТИЕ ПРИЛОЖЕНИЯ ══════════════════════════════ */
 function showApp() {
+  document.body.classList.remove('mf-auth-open');
   $('registerScreen')?.classList.remove('auth-screen-active');
   $('loginScreen')?.classList.remove('auth-screen-active');
   $('appShell')?.classList.remove('is-hidden');
@@ -1193,8 +1200,11 @@ function showApp() {
   setTimeout(pollNotifications, 120);
 }
 function showAuth(screen='register', regStep) {
+  window.__MF_APP_INTERACTIVE__ = false;
+  window.mfClearNavQueue?.();
+  document.body.classList.add('mf-auth-open');
   $('appShell')?.classList.add('is-hidden');
-    $('registerScreen')?.classList.remove('auth-screen-active');
+  $('registerScreen')?.classList.remove('auth-screen-active');
   $('loginScreen')?.classList.remove('auth-screen-active');
 
   if (screen === 'login') {
@@ -1210,6 +1220,7 @@ function showAuth(screen='register', regStep) {
     $('registerScreen')?.classList.add('auth-screen-active');
     showRegStep(typeof regStep === 'number' ? regStep : 1);
   }
+  document.dispatchEvent(new CustomEvent('mf:auth-open'));
 }
 
 function showLoginCard(which = 'login') {

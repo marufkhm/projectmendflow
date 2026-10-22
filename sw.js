@@ -1,11 +1,12 @@
 /* Mendflow Service Worker — Sprint 19 */
-const CACHE = 'mendflow-v7-comfort-sections';
+const CACHE = 'mendflow-v8-auth-scroll-perf';
 const PRECACHE = [
   './style.css',
   './css/feed.css',
   './css/right-rail-mock.css',
   './css/shell-comfort-sections.css',
   './css/shell-nav-only.css',
+  './css/shell-auth-scroll.css',
   './css/shell-sidebar.css',
   './css/chat.css',
   './css/projects.css',
@@ -46,7 +47,12 @@ self.addEventListener('fetch', (event) => {
 
   const networkFirstCss =
     url.pathname.includes('/css/right-rail-mock.css') ||
-    url.pathname.includes('/css/feed.css');
+    url.pathname.includes('/css/feed.css') ||
+    url.pathname.includes('/css/shell-nav-only.css') ||
+    url.pathname.includes('/css/shell-auth-scroll.css') ||
+    url.pathname.includes('/style.css') ||
+    url.pathname.includes('/js/app.js') ||
+    url.pathname.includes('/js/mf-boot-perf.js');
 
   event.respondWith(
     networkFirstCss

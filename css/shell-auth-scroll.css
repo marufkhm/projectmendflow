@@ -1,0 +1,100 @@
+/**
+ * Auth (register/login) inside desktop shell + mobile: scrollable form, visible submit.
+ * Loaded after shell-nav-only.css and style.css auth portal rules.
+ */
+
+body.mf-auth-open {
+  overflow-x: hidden;
+}
+
+body.mf-auth-open #appShell.is-hidden {
+  display: none !important;
+}
+
+/* Override shell panel clip — registration form must scroll */
+body.mf-auth-open .page-shell {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+body.mf-auth-open .auth-screen.auth-screen-active {
+  overflow-x: hidden;
+  overflow-y: visible;
+  max-height: none;
+  min-height: min(100dvh, 100vh);
+  z-index: 40;
+  position: relative;
+}
+
+body.mf-auth-open .auth-screen .auth-layout {
+  min-height: 0;
+  padding-bottom: max(28px, env(safe-area-inset-bottom, 0px));
+}
+
+body.mf-auth-open .auth-stack {
+  min-width: 0;
+}
+
+body.mf-auth-open .auth-form {
+  padding-bottom: 8px;
+}
+
+body.mf-auth-open .auth-submit-btn {
+  position: relative;
+  z-index: 2;
+  min-height: 52px;
+}
+
+@media (min-width: 1024px) {
+  body.mf-desktop-shell-nav.mf-auth-open .page-shell {
+    margin: 0 0 0 var(--mf-shell-nav-w, 252px);
+    width: auto;
+    max-width: none;
+    box-sizing: border-box;
+    min-height: 100vh;
+    max-height: 100dvh;
+    border-top-left-radius: 36px;
+    border-bottom-left-radius: 36px;
+    box-shadow:
+      -8px 0 32px rgba(0, 0, 0, 0.22),
+      inset 1px 0 0 rgba(255, 255, 255, 0.04);
+    padding: 24px 36px 40px 28px;
+  }
+
+  html[data-theme="dark"] body.mf-desktop-shell-nav.mf-auth-open .page-shell {
+    box-shadow:
+      -8px 0 32px rgba(0, 0, 0, 0.45),
+      inset 1px 0 0 rgba(255, 255, 255, 0.05);
+  }
+
+  body.mf-desktop-shell-nav.mf-auth-open .auth-screen.auth-screen-active {
+    border-top-left-radius: inherit;
+  }
+}
+
+@media (max-width: 1024px) {
+  body.mf-auth-open .page-shell {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding-left: max(10px, env(safe-area-inset-left, 0px));
+    padding-right: max(10px, env(safe-area-inset-right, 0px));
+    padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  }
+
+  body.mf-auth-open .auth-screen .auth-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 4px 12px 24px;
+  }
+
+  body.mf-auth-open .auth-intro {
+    order: 2;
+  }
+
+  body.mf-auth-open .auth-stack {
+    order: 1;
+  }
+}

@@ -46,6 +46,10 @@
     });
   };
 
+  window.mfClearNavQueue = function mfClearNavQueue() {
+    navQueue.length = 0;
+  };
+
   document.addEventListener(
     'click',
     function (e) {
