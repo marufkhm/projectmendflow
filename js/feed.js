@@ -608,9 +608,15 @@ async function loadFeed(page=1, append=false, opts={}) {
     if (page === 1 && !append) window.mfPerfMark?.('feed-content');
   } catch(err){
     if (!append) {
-      const aborted = err && (err.name === 'AbortError' || /abort/i.test(String(err.message || '')));
-      const msg = aborted ? 'Лента загружается слишком долго. Проверьте сеть и обновите страницу.' : (err.message || 'Не удалось загрузить ленту');
-      listEl.innerHTML = `<p style="text-align:center;padding:2rem;color:#dc2626;font-size:14px">${esc(msg)}</p>`;
+      const timedOut = err && (err.code === 'MF_TIMEOUT' || err.name === 'AbortError' || /дольше обычного|слишком много времени|abort/i.test(String(err.message || '')));
+      const msg = timedOut
+        ? 'Лента подгружается дольше обычного.'
+        : (err.message || 'Не удалось загрузить ленту');
+      listEl.innerHTML = `<div style="text-align:center;padding:2rem;font-size:14px;color:var(--text-muted,#6b7280)">
+        <p style="margin:0 0 12px;color:#dc2626">${esc(msg)}</p>
+        <button type="button" class="primary-button" data-mf-feed-retry style="min-width:140px">Повторить</button>
+      </div>`;
+      listEl.querySelector('[data-mf-feed-retry]')?.addEventListener('click', () => loadFeed(1, false, { force: true }));
     }
   } finally { isLoading=false; }
 }

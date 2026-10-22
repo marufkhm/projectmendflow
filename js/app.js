@@ -777,6 +777,7 @@ function refreshViewData(viewId) {
       if (typeof crsLoadList === 'function') crsLoadList();
       break;
     case 'growthView':
+      window.mfWarmGrowthCaches?.();
       window.growthLoad?.();
       break;
     case 'ideasView':
@@ -1406,9 +1407,16 @@ async function api(endpoint, opts={}) {
   const isRead = method === 'GET' || method === 'HEAD';
   const maxAttempts = isRead ? 2 : 3;
   const { __mfAttempt, timeoutMs, ...fetchOpts } = opts;
-  const budget =
-    timeoutMs ??
-    (isRead ? window.MF_API_BUDGET_MS || 3000 : window.MF_API_WRITE_BUDGET_MS || 12000);
+  const epPath = String(endpoint).split('?')[0];
+  const isHeavyRead =
+    isRead
+    && (/\/growth(_admin)?\.php$/i.test(epPath)
+      || /\/friends\.php$/i.test(epPath)
+      || /\/network\.php$/i.test(epPath));
+  const readBudget = isHeavyRead
+    ? window.MF_GROWTH_API_BUDGET_MS || 10000
+    : window.MF_API_BUDGET_MS || 4500;
+  const budget = timeoutMs ?? (isRead ? readBudget : window.MF_API_WRITE_BUDGET_MS || 12000);
 
   if (typeof window.mfEnsureApi === 'function') {
     await window.mfEnsureApi();
@@ -1448,7 +1456,9 @@ async function api(endpoint, opts={}) {
       return api(endpoint, { ...fetchOpts, timeoutMs, __mfAttempt: attempt + 1 });
     }
     if (aborted) {
-      throw new Error('Запрос занял слишком много времени. Проверьте сеть или повторите.');
+      const err = new Error('Сервер отвечает дольше обычного. Нажмите «Повторить» или обновите страницу.');
+      err.code = 'MF_TIMEOUT';
+      throw err;
     }
     throw new Error('Нет соединения с сервером');
   } finally {
@@ -1476,6 +1486,39 @@ async function api(endpoint, opts={}) {
 
 window.resolveAuthToken = resolveAuthToken;
 window.api = api;
+
+async function mfWarmGrowthCaches() {
+  if (!resolveAuthToken()) return;
+  const t = window.MF_GROWTH_API_BUDGET_MS || 10000;
+  const jobs = [
+    window.api('/growth.php?action=map', { timeoutMs: t }).then((d) => {
+      window.MF_CACHE?.set('growth_map', d);
+    }),
+    window.api('/growth.php?action=today', { timeoutMs: t }).then((d) => {
+      window.MF_CACHE?.set('growth_today', d);
+    }),
+    window.api('/growth.php?action=plan', { timeoutMs: t }).then((d) => {
+      window.MF_CACHE?.set('growth_plan', d?.plan ?? d);
+    }),
+  ];
+  await Promise.allSettled(jobs);
+}
+
+async function mfWarmAppCaches() {
+  if (!resolveAuthToken() || window.__MF_WARM_DONE__) return;
+  window.__MF_WARM_DONE__ = true;
+  const feedKey = typeof feedCacheKey === 'function' ? feedCacheKey(1) : 'feed_p1';
+  await Promise.allSettled([
+    window.api('/posts.php?page=1&section=feed&mode=mixed', { timeoutMs: 8000 }).then((d) => {
+      if (d?.posts?.length) window.MF_CACHE?.set(feedKey, d.posts);
+    }),
+    mfWarmGrowthCaches(),
+    window.api('/friends.php?type=count', { timeoutMs: 8000 }).catch(() => {}),
+  ]);
+}
+
+window.mfWarmAppCaches = mfWarmAppCaches;
+window.mfWarmGrowthCaches = mfWarmGrowthCaches;
 
 /* ═══ БЛОКИРОВКИ И ЖАЛОБЫ ═══════════════════════════════════ */
 var mfBlockedIds = new Set();

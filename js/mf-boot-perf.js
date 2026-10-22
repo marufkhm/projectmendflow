@@ -8,7 +8,9 @@
   var navQueue = [];
   window.__MF_APP_INTERACTIVE__ = false;
   /** Max wait for read API / section primary load (ms). */
-  window.MF_API_BUDGET_MS = 3000;
+  window.MF_API_BUDGET_MS = 4500;
+  /** Развитие, сеть, рекомендации — медленнее на prod DB. */
+  window.MF_GROWTH_API_BUDGET_MS = 10000;
   /** POST/PUT/DELETE (not uploads). */
   window.MF_API_WRITE_BUDGET_MS = 12000;
 
@@ -83,6 +85,9 @@
       window.__MF_APP_INTERACTIVE__ = true;
       window.mfPerfMark('auth-ready');
       window.mfFlushNavQueue();
+      mfDeferIdle(function () {
+        if (typeof window.mfWarmAppCaches === 'function') window.mfWarmAppCaches();
+      }, 1500);
     },
     { once: true }
   );

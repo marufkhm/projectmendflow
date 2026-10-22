@@ -157,6 +157,13 @@
     if (err && err.status === 429) {
       return grMessageHtml('Слишком много запросов', 'Подождите пару минут и обновите раздел.', true);
     }
+    if (err && (err.code === 'MF_TIMEOUT' || /дольше обычного|слишком много времени/i.test(String(err.message || '')))) {
+      return grMessageHtml(
+        'Загрузка затянулась',
+        'Сервер «Развитие» иногда отвечает медленнее. Нажмите «Повторить» — часто срабатывает со второй попытки.',
+        true
+      );
+    }
     return grMessageHtml('Не удалось загрузить раздел', (err && err.message) || 'Проверьте соединение и попробуйте ещё раз.', true);
   }
 
@@ -863,26 +870,16 @@
     body.innerHTML = grLoadingHtml('Открываем сессию…');
     const reqId = grState.requestId;
     try {
-      const [consent, privacyRes, diag, week, coach] = await Promise.all([
+      const [consent, privacyRes, diag, week, coach, practice, groupsRes] = await Promise.all([
         window.api('/growth.php?action=consent'),
         window.api('/growth.php?action=privacy').catch(() => null),
         window.api('/growth.php?action=diagnostic'),
         window.api('/growth.php?action=week_summary'),
         window.api('/growth.php?action=coach'),
+        window.api('/growth.php?action=practice').catch(() => null),
+        window.api('/growth.php?action=my_groups').catch(() => ({ groups: [] })),
       ]);
-      let practice = null;
-      let groups = [];
-      try {
-        practice = await window.api('/growth.php?action=practice');
-      } catch (practiceErr) {
-        practice = null;
-      }
-      try {
-        const g = await window.api('/growth.php?action=my_groups');
-        groups = g.groups || [];
-      } catch (groupErr) {
-        groups = [];
-      }
+      const groups = (groupsRes && groupsRes.groups) || [];
       grState.practice = practice;
       if (reqId !== grState.requestId) return;
       const privacy = (privacyRes && (privacyRes.privacy || privacyRes)) || {};
@@ -1131,9 +1128,15 @@
         if (reqId !== grState.requestId) return;
         await grRenderSessionHome();
       } else if (grState.tab === 'map') {
+        const cachedMap = window.MF_CACHE?.peek('growth_map');
+        if (cachedMap) {
+          grState.map = cachedMap;
+          grRenderMap(cachedMap);
+        }
         const d = await window.api('/growth.php?action=map');
         if (reqId !== grState.requestId) return;
         grState.map = d;
+        window.MF_CACHE?.set('growth_map', d);
         grRenderMap(d);
       } else if (grState.tab === 'teacher') {
         if (reqId !== grState.requestId) return;
@@ -1143,11 +1146,18 @@
         if (reqId !== grState.requestId) return;
         grRenderQuality(d);
       } else {
+        const cachedToday = window.MF_CACHE?.peek('growth_today');
+        const cachedPlan = window.MF_CACHE?.peek('growth_plan');
+        if (cachedToday && cachedPlan !== undefined && cachedPlan !== null) {
+          grRenderToday(cachedToday, cachedPlan);
+        }
         const [today, plan] = await Promise.all([
           window.api('/growth.php?action=today'),
           window.api('/growth.php?action=plan'),
         ]);
         if (reqId !== grState.requestId) return;
+        window.MF_CACHE?.set('growth_today', today);
+        window.MF_CACHE?.set('growth_plan', plan.plan);
         grRenderToday(today, plan.plan);
       }
     } catch (err) {
