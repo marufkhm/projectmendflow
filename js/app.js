@@ -754,16 +754,16 @@ function refreshViewData(viewId) {
       } else if (feedFilter.section === 'articles') {
         if (typeof loadArticles === 'function') loadArticles(window.artState?.tab || 'popular');
       } else if (typeof loadFeed === 'function') {
-        loadFeed(1, false, { force: true });
+        loadFeed(1, false, { force: false });
       }
       break;
     case 'connectView':
       window.MF_EMOJI?.attachIcons?.($('connectView'));
       loadNetworkData(true);
-      loadFriendRecommendations(true);
+      window.mfDeferIdle?.(() => loadFriendRecommendations(true), 800);
       break;
     case 'projectsView':
-      loadProjectRecommendations(true);
+      window.mfDeferIdle?.(() => loadProjectRecommendations(true), 600);
       if (prjState.tab === 'my') prjLoadMy();
       else prjLoadExplore();
       break;
@@ -797,11 +797,13 @@ function refreshViewData(viewId) {
         updateBadge();
         updateProfileActivity();
         loadProfilePosts();
-        loadFriends();
-        loadProfileBadges(currentUser.id, {
-          compactId: 'clientProfileBadges',
-          panelId: 'clientProfileBadgesPanel',
-        });
+        window.mfDeferIdle?.(() => {
+          loadFriends();
+          loadProfileBadges(currentUser.id, {
+            compactId: 'clientProfileBadges',
+            panelId: 'clientProfileBadgesPanel',
+          });
+        }, 400);
       }
       break;
     case 'adminReportsView':
@@ -1190,7 +1192,7 @@ function showApp() {
     if (typeof window._fallbackUniView === 'function') window._fallbackUniView();
     return;
   }
-  pollNotifications();
+  window.mfDeferIdle?.(() => pollNotifications(), 500);
   document.dispatchEvent(new CustomEvent('mf:auth-ready'));
   mfRestoreAppView({ replaceHash: true });
   if (typeof loadFeed === 'function') {
@@ -1199,6 +1201,14 @@ function showApp() {
   }
   setTimeout(pollNotifications, 120);
 }
+function mfOpenAuthFromHash() {
+  const route = (location.hash || '').replace(/^#\/?/, '').split('/').filter(Boolean)[0]?.toLowerCase();
+  if (route === 'login') showAuth('login');
+  else if (route === 'register') showAuth('register');
+  else showAuth('register');
+}
+window.mfOpenAuthFromHash = mfOpenAuthFromHash;
+
 function showAuth(screen='register', regStep) {
   window.__MF_APP_INTERACTIVE__ = false;
   window.mfClearNavQueue?.();
@@ -1392,17 +1402,33 @@ function clearTokenCookie() {
 
 async function api(endpoint, opts={}) {
   const attempt = opts.__mfAttempt || 0;
-  const maxAttempts = 3;
-  const { __mfAttempt, ...fetchOpts } = opts;
+  const method = String(opts.method || 'GET').toUpperCase();
+  const isRead = method === 'GET' || method === 'HEAD';
+  const maxAttempts = isRead ? 2 : 3;
+  const { __mfAttempt, timeoutMs, ...fetchOpts } = opts;
+  const budget =
+    timeoutMs ??
+    (isRead ? window.MF_API_BUDGET_MS || 3000 : window.MF_API_WRITE_BUDGET_MS || 12000);
 
   if (typeof window.mfEnsureApi === 'function') {
     await window.mfEnsureApi();
   }
   let url = (window.API_BASE || (window.location.origin + '/api')).replace(/\/$/, '') + endpoint;
+  let ctrl = null;
+  let timer = null;
+  const outerSignal = fetchOpts.signal;
+  if (budget > 0 && typeof AbortController !== 'undefined') {
+    ctrl = new AbortController();
+    timer = setTimeout(() => ctrl.abort(), budget);
+    if (outerSignal) {
+      outerSignal.addEventListener('abort', () => ctrl.abort(), { once: true });
+    }
+  }
   const cfg = {
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json', ...(fetchOpts.headers || {}) },
     ...fetchOpts,
+    signal: ctrl ? ctrl.signal : outerSignal,
   };
   const token = resolveAuthToken();
   if (token) {
@@ -1416,11 +1442,17 @@ async function api(endpoint, opts={}) {
   try {
     res = await fetch(url, cfg);
   } catch (e) {
-    if (attempt < maxAttempts - 1) {
-      await new Promise((r) => setTimeout(r, 350 * (attempt + 1)));
-      return api(endpoint, { ...fetchOpts, __mfAttempt: attempt + 1 });
+    const aborted = e && (e.name === 'AbortError' || /abort/i.test(String(e.message || '')));
+    if (attempt < maxAttempts - 1 && (aborted || !e.status)) {
+      await new Promise((r) => setTimeout(r, aborted ? 180 : 350 * (attempt + 1)));
+      return api(endpoint, { ...fetchOpts, timeoutMs, __mfAttempt: attempt + 1 });
+    }
+    if (aborted) {
+      throw new Error('Запрос занял слишком много времени. Проверьте сеть или повторите.');
     }
     throw new Error('Нет соединения с сервером');
+  } finally {
+    if (timer) clearTimeout(timer);
   }
   const raw = await res.text();
   let data;

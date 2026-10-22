@@ -538,14 +538,8 @@ function renderCompanyFeedPost(p) {
   return div;
 }
 
-async function mfFetchFeedPage(endpoint, timeoutMs = 28000) {
-  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
-  try {
-    return await api(endpoint, ctrl ? { signal: ctrl.signal } : {});
-  } finally {
-    if (timer) clearTimeout(timer);
-  }
+async function mfFetchFeedPage(endpoint, timeoutMs) {
+  return api(endpoint, { timeoutMs: timeoutMs ?? window.MF_API_BUDGET_MS ?? 3000 });
 }
 
 function renderFeedPostItem(p) {
@@ -5008,15 +5002,29 @@ function frRenderList(listEl, ideas, opts = {}) {
 
 async function frLoadPlatformIdeas() {
   const list = $('frPlatformList');
-  if (list) list.innerHTML = frLoadingHtml();
   frState.scope = 'platform';
   frState.createProjectId = null;
+  const frCacheKey = 'ideas_platform';
+  if (window.MF_CACHE) {
+    const cached = window.MF_CACHE.peek(frCacheKey);
+    if (cached && cached.length) {
+      frState.ideas = cached;
+      frUpdateCatalogStats(frState.ideas);
+      frRenderList(list, frState.ideas, { showCreate: true, scope: 'platform' });
+    } else if (list) {
+      list.innerHTML = frLoadingHtml();
+    }
+  } else if (list) {
+    list.innerHTML = frLoadingHtml();
+  }
   try {
     const d = await api('/feature_requests.php?platform=1');
     frState.ideas = d.ideas || [];
+    if (window.MF_CACHE) window.MF_CACHE.set(frCacheKey, [...frState.ideas]);
     frUpdateCatalogStats(frState.ideas);
     frRenderList(list, frState.ideas, { showCreate: true, scope: 'platform' });
   } catch (e) {
+    if (frState.ideas?.length) return;
     frUpdateCatalogStats([]);
     if (list) {
       list.innerHTML = frEmptyStateHtml({

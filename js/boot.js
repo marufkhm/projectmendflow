@@ -115,7 +115,7 @@ function init() {
       };
       setTimeout(bootInvite, 300);
     } else {
-      showAuth('register');
+      mfOpenAuthFromHash();
     }
   }
 

@@ -497,12 +497,28 @@
       }
     }
 
-    grid.innerHTML = '<div class="crs-loading crs-loading--hero"><div class="crs-loading-pulse" aria-hidden="true"></div><p>Загрузка каталога…</p></div>';
+    const q = $('crsSearchInput')?.value?.trim() || '';
+    const tag = $('crsTagInput')?.value?.trim() || '';
+    const cat = $('crsCategoryInput')?.value || '';
+    const level = $('crsLevelInput')?.value || '';
+    const crsCacheKey = `courses_${crsState.tab}_${q}_${tag}_${cat}_${level}`;
+    if (window.MF_CACHE) {
+      const cached = window.MF_CACHE.peek(crsCacheKey);
+      if (cached && cached.length) {
+        crsState.courses = cached;
+        crsUpdateCatalogStats(crsState.courses);
+        grid.innerHTML = '';
+        crsState.courses.forEach((c) => grid.appendChild(crsRenderCard(c)));
+        crsAttachGridIcons(grid);
+      } else if (window.MF_SKELETON) {
+        window.MF_SKELETON.showSkeletons('crsGrid', 'card', 6);
+      } else {
+        grid.innerHTML = '<div class="crs-loading crs-loading--hero"><div class="crs-loading-pulse" aria-hidden="true"></div><p>Загрузка каталога…</p></div>';
+      }
+    } else {
+      grid.innerHTML = '<div class="crs-loading crs-loading--hero"><div class="crs-loading-pulse" aria-hidden="true"></div><p>Загрузка каталога…</p></div>';
+    }
     try {
-      const q = $('crsSearchInput')?.value?.trim() || '';
-      const tag = $('crsTagInput')?.value?.trim() || '';
-      const cat = $('crsCategoryInput')?.value || '';
-      const level = $('crsLevelInput')?.value || '';
       const params = new URLSearchParams({ action: 'list', tab: crsState.tab, _: Date.now() });
       if (q) params.set('q', q);
       if (tag) params.set('tag', tag);
@@ -510,6 +526,7 @@
       if (level) params.set('level', level);
       const d = await api('/courses.php?' + params);
       crsState.courses = d.courses || [];
+      if (window.MF_CACHE) window.MF_CACHE.set(crsCacheKey, [...crsState.courses]);
       crsUpdateCatalogStats(crsState.courses);
       grid.innerHTML = '';
       if (!crsState.courses.length) {

@@ -137,7 +137,7 @@
     return [...new Set(list.map((s) => s.replace(/\/$/, '')))];
   }
 
-  async function probeApiBase(base, timeoutMs = 2200) {
+  async function probeApiBase(base, timeoutMs = 1500) {
     const url = base.replace(/\/$/, '') + '/ping.php?_=' + Date.now();
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;

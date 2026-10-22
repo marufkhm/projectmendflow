@@ -267,7 +267,20 @@ async function prjLoadMy() {
     return;
   }
 
-  grid.innerHTML = '<div class="prj-loading">Загрузка...</div>';
+  if (window.MF_CACHE) {
+    const cached = window.MF_CACHE.peek('projects_my');
+    if (cached && cached.length) {
+      grid.innerHTML = '';
+      cached.forEach((p) => grid.appendChild(prjRenderMyCard(p)));
+      prjAppendNewProjectCard(grid);
+    } else if (window.MF_SKELETON) {
+      window.MF_SKELETON.showSkeletons('prjMyGrid', 'card', 4);
+    } else {
+      grid.innerHTML = '<div class="prj-loading">Загрузка...</div>';
+    }
+  } else {
+    grid.innerHTML = '<div class="prj-loading">Загрузка...</div>';
+  }
   try {
     const d = await api('/projects.php?action=my');
     prjState.myProjects = d.projects || [];

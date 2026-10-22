@@ -357,13 +357,18 @@ $('loginForm')?.addEventListener('submit', async e => {
     applyCoverToProfile(null);
     syncUserProfile(r.user);
     showMsg('loginMessage', 'Вход выполнен!', 'success');
-    setTimeout(async () => {
-      purgeStaleProfileAvatar();
-      await refreshAccountBranding();
-      await hydrateCurrentUserProfile();
-      showApp();
-      setTimeout(() => mfHandleDeepLinks(), 200);
-    }, 800);
+    purgeStaleProfileAvatar();
+    window.mfPerfMark?.('login-showApp');
+    showApp();
+    if (typeof sendHeartbeat === 'function') sendHeartbeat();
+    Promise.all([
+      refreshAccountBranding(),
+      hydrateCurrentUserProfile(),
+    ]).then(() => {
+      applyProfileToUI(loadProfile(currentUser?.id));
+      updateBadge();
+    }).catch(() => {});
+    setTimeout(() => mfHandleDeepLinks(), 120);
   } catch(err) {
     const info = err.data;
     if (info && (info.requires_verification || info.email_verified === false)) {

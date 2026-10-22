@@ -7,6 +7,18 @@
 
   var navQueue = [];
   window.__MF_APP_INTERACTIVE__ = false;
+  /** Max wait for read API / section primary load (ms). */
+  window.MF_API_BUDGET_MS = 3000;
+  /** POST/PUT/DELETE (not uploads). */
+  window.MF_API_WRITE_BUDGET_MS = 12000;
+
+  window.mfDeferIdle = function mfDeferIdle(fn, fallbackMs) {
+    if (typeof requestIdleCallback === 'function') {
+      requestIdleCallback(fn, { timeout: fallbackMs || 2500 });
+    } else {
+      setTimeout(fn, fallbackMs || 250);
+    }
+  };
 
   window.mfPerfMark = function mfPerfMark(name) {
     try {
