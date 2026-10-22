@@ -29,6 +29,9 @@ logs/
 *.swp
 *.swo
 
+# ── Node (local Playwright smoke only) ────────────────────────
+node_modules/
+
 # ── PHP dependencies ──────────────────────────────────────────
 /vendor/
 composer.lock

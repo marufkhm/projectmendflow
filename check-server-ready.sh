@@ -218,6 +218,19 @@ else
 fi
 echo ""
 
+# ── Shell comfort (desktop nav sections) ─────────────────────
+echo "→ Shell comfort CSS coverage..."
+if [[ -x scripts/verify-shell-comfort.sh ]]; then
+  if bash scripts/verify-shell-comfort.sh; then
+    ok "verify-shell-comfort.sh"
+  else
+    fail "verify-shell-comfort.sh — см. вывод выше"
+  fi
+else
+  warn "scripts/verify-shell-comfort.sh не найден — пропуск"
+fi
+echo ""
+
 # ── Итог ──────────────────────────────────────────────────────
 echo "============================================"
 if [[ "$errors" -gt 0 ]]; then

@@ -41,39 +41,57 @@
     gap: 18px;
   }
 
-  /* Career / Network catalog heroes */
+  /* Catalog heroes (career, network, events, courses, ideas) */
   body.mf-desktop-shell-nav .career-catalog-wrap,
-  body.mf-desktop-shell-nav .net-catalog-wrap {
+  body.mf-desktop-shell-nav .net-catalog-wrap,
+  body.mf-desktop-shell-nav .ev-catalog-wrap,
+  body.mf-desktop-shell-nav .crs-catalog-wrap,
+  body.mf-desktop-shell-nav .fr-catalog-wrap {
     gap: 26px;
   }
 
   body.mf-desktop-shell-nav .career-catalog-hero-inner,
-  body.mf-desktop-shell-nav .net-catalog-hero-inner {
+  body.mf-desktop-shell-nav .net-catalog-hero-inner,
+  body.mf-desktop-shell-nav .ev-catalog-hero-inner,
+  body.mf-desktop-shell-nav .crs-catalog-hero-inner,
+  body.mf-desktop-shell-nav .fr-catalog-hero-inner {
     gap: 20px;
     padding: 6px 0 14px;
   }
 
   body.mf-desktop-shell-nav .career-catalog-title,
-  body.mf-desktop-shell-nav .net-catalog-title {
+  body.mf-desktop-shell-nav .net-catalog-title,
+  body.mf-desktop-shell-nav .ev-catalog-title,
+  body.mf-desktop-shell-nav .crs-catalog-title,
+  body.mf-desktop-shell-nav .fr-catalog-title {
     font-size: clamp(1.85rem, 3vw, 2.55rem) !important;
     line-height: 1.12;
     margin: 8px 0 12px;
   }
 
   body.mf-desktop-shell-nav .career-catalog-sub,
-  body.mf-desktop-shell-nav .net-catalog-sub {
+  body.mf-desktop-shell-nav .net-catalog-sub,
+  body.mf-desktop-shell-nav .ev-catalog-sub,
+  body.mf-desktop-shell-nav .crs-catalog-sub,
+  body.mf-desktop-shell-nav .fr-catalog-sub {
     font-size: 15px;
     line-height: 1.6;
     max-width: 42rem;
   }
 
   body.mf-desktop-shell-nav .career-catalog-stats,
-  body.mf-desktop-shell-nav .net-catalog-stats {
+  body.mf-desktop-shell-nav .net-catalog-stats,
+  body.mf-desktop-shell-nav .ev-catalog-stats,
+  body.mf-desktop-shell-nav .crs-catalog-stats,
+  body.mf-desktop-shell-nav .fr-catalog-stats {
     gap: 14px;
     margin-top: 8px;
   }
 
   body.mf-desktop-shell-nav .career-hero-btn,
+  body.mf-desktop-shell-nav .ev-catalog-create,
+  body.mf-desktop-shell-nav .crs-catalog-create,
+  body.mf-desktop-shell-nav .fr-catalog-create,
   body.mf-desktop-shell-nav .net-catalog-wrap .ghost-button,
   body.mf-desktop-shell-nav .net-catalog-wrap .primary-button {
     min-height: 44px;
@@ -81,7 +99,21 @@
     font-size: 14px;
   }
 
-  /* Events / Ideas / Courses tops */
+  body.mf-desktop-shell-nav .ev-pref-panel,
+  body.mf-desktop-shell-nav .crs-explore-panel,
+  body.mf-desktop-shell-nav .fr-explore-panel {
+    padding: 20px 22px !important;
+    border-radius: 18px !important;
+    margin-bottom: 18px;
+  }
+
+  body.mf-desktop-shell-nav .crs-filter-pill,
+  body.mf-desktop-shell-nav .ev-pref-form .mf-events-city-pill {
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+
+  /* Legacy section tops (detail / older layouts) */
   body.mf-desktop-shell-nav .events-view-top,
   body.mf-desktop-shell-nav .ideas-view-top,
   body.mf-desktop-shell-nav .courses-view-top {
