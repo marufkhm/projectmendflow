@@ -138,7 +138,7 @@ html[data-theme="dark"] body {
     margin-left: 0;
   }
 
-  /* ── Desktop comfort: feed + rail breathing room (shell only) ── */
+  /* ── Desktop comfort: feed + rail (workspace only) ── */
   body.mf-desktop-shell-nav .page-shell {
     padding: 24px 36px 40px 28px;
   }

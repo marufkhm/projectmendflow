@@ -1,0 +1,228 @@
+/**
+ * Desktop shell — comfort spacing for all app sections (not feed-only).
+ * Feed grid + right rail stay in shell-nav-only.css / right-rail-mock.css.
+ */
+
+@media (min-width: 1024px) {
+  body.mf-desktop-shell-nav .app-content {
+    max-width: 1240px;
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+  }
+
+  body.mf-desktop-shell-nav .app-content > .section-view.panel,
+  body.mf-desktop-shell-nav .app-content > .app-view.section-view.panel {
+    padding: 28px 30px 36px !important;
+    border-radius: 22px !important;
+  }
+
+  body.mf-desktop-shell-nav .section-view-top {
+    margin-bottom: 26px;
+    gap: 12px;
+  }
+
+  body.mf-desktop-shell-nav .section-view-top h1 {
+    margin: 10px 0 14px;
+    line-height: 1.12;
+  }
+
+  body.mf-desktop-shell-nav .section-view-top p,
+  body.mf-desktop-shell-nav .eyebrow {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  body.mf-desktop-shell-nav .section-card-grid {
+    gap: 22px;
+  }
+
+  body.mf-desktop-shell-nav .section-card-grid-single {
+    gap: 18px;
+  }
+
+  /* Career / Network catalog heroes */
+  body.mf-desktop-shell-nav .career-catalog-wrap,
+  body.mf-desktop-shell-nav .net-catalog-wrap {
+    gap: 26px;
+  }
+
+  body.mf-desktop-shell-nav .career-catalog-hero-inner,
+  body.mf-desktop-shell-nav .net-catalog-hero-inner {
+    gap: 20px;
+    padding: 6px 0 14px;
+  }
+
+  body.mf-desktop-shell-nav .career-catalog-title,
+  body.mf-desktop-shell-nav .net-catalog-title {
+    font-size: clamp(1.85rem, 3vw, 2.55rem) !important;
+    line-height: 1.12;
+    margin: 8px 0 12px;
+  }
+
+  body.mf-desktop-shell-nav .career-catalog-sub,
+  body.mf-desktop-shell-nav .net-catalog-sub {
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 42rem;
+  }
+
+  body.mf-desktop-shell-nav .career-catalog-stats,
+  body.mf-desktop-shell-nav .net-catalog-stats {
+    gap: 14px;
+    margin-top: 8px;
+  }
+
+  body.mf-desktop-shell-nav .career-hero-btn,
+  body.mf-desktop-shell-nav .net-catalog-wrap .ghost-button,
+  body.mf-desktop-shell-nav .net-catalog-wrap .primary-button {
+    min-height: 44px;
+    padding: 10px 18px;
+    font-size: 14px;
+  }
+
+  /* Events / Ideas / Courses tops */
+  body.mf-desktop-shell-nav .events-view-top,
+  body.mf-desktop-shell-nav .ideas-view-top,
+  body.mf-desktop-shell-nav .courses-view-top {
+    margin-bottom: 24px;
+    gap: 14px;
+  }
+
+  body.mf-desktop-shell-nav .events-view-top h1,
+  body.mf-desktop-shell-nav .ideas-view-top h1 {
+    font-size: clamp(1.85rem, 3vw, 2.5rem);
+    margin: 8px 0 12px;
+  }
+
+  body.mf-desktop-shell-nav .events-filter-bar,
+  body.mf-desktop-shell-nav .filter-bar,
+  body.mf-desktop-shell-nav .events-preferences {
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  body.mf-desktop-shell-nav .app-content .filter-input {
+    min-height: 48px;
+    font-size: 15px;
+    padding: 12px 16px;
+  }
+
+  /* Cards & rows in sections */
+  body.mf-desktop-shell-nav .section-view .thread-card,
+  body.mf-desktop-shell-nav .event-card-full,
+  body.mf-desktop-shell-nav .event-card,
+  body.mf-desktop-shell-nav .vacancy-card,
+  body.mf-desktop-shell-nav .idea-card,
+  body.mf-desktop-shell-nav .crs-card,
+  body.mf-desktop-shell-nav .friend-suggestion-card {
+    padding: 22px 24px !important;
+    border-radius: 18px !important;
+  }
+
+  body.mf-desktop-shell-nav .empty-state,
+  body.mf-desktop-shell-nav .ev-empty-state,
+  body.mf-desktop-shell-nav .net-empty,
+  body.mf-desktop-shell-nav .career-empty {
+    padding: 32px 28px !important;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  /* Workspace: discussions / articles panes */
+  body.mf-desktop-shell-nav .discussions-view,
+  body.mf-desktop-shell-nav .articles-view {
+    display: grid;
+    gap: 18px;
+    padding-top: 6px;
+  }
+
+  body.mf-desktop-shell-nav .discussions-view .thread-card,
+  body.mf-desktop-shell-nav .articles-view .thread-card {
+    padding: 22px 24px;
+  }
+
+  body.mf-desktop-shell-nav .disc-page-view .panel,
+  body.mf-desktop-shell-nav .art-page-view .panel,
+  body.mf-desktop-shell-nav #postDetailView.panel {
+    padding: 28px 30px !important;
+    border-radius: 22px !important;
+    max-width: 820px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  /* Growth */
+  body.mf-desktop-shell-nav .growth-view.panel {
+    padding: 28px 30px 36px !important;
+  }
+
+  body.mf-desktop-shell-nav .growth-view .gr-wrap {
+    gap: 22px;
+  }
+
+  body.mf-desktop-shell-nav .growth-view .gr-hero {
+    padding: 28px 26px;
+    margin-bottom: 22px;
+    border-radius: 20px;
+  }
+
+  body.mf-desktop-shell-nav .growth-view .gr-title {
+    font-size: clamp(1.75rem, 2.8vw, 2.35rem);
+    margin-bottom: 10px;
+  }
+
+  body.mf-desktop-shell-nav .growth-view .gr-sub {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  body.mf-desktop-shell-nav .growth-view .gr-tabs {
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  body.mf-desktop-shell-nav .growth-view .gr-tab {
+    padding: 12px 18px;
+    font-size: 14px;
+  }
+
+  /* Profile */
+  body.mf-desktop-shell-nav #clientProfileView {
+    max-width: 1120px;
+    margin: 0 auto;
+    width: 100%;
+    padding: 8px 0 36px;
+    box-sizing: border-box;
+  }
+
+  body.mf-desktop-shell-nav #clientProfileView .upf-card {
+    padding: 22px 24px;
+    border-radius: 20px;
+  }
+
+  /* Org profile views */
+  body.mf-desktop-shell-nav #universityView .uni-body,
+  body.mf-desktop-shell-nav #clubView .uni-body,
+  body.mf-desktop-shell-nav #companyView .co-page-root {
+    padding-left: 8px;
+    padding-right: 8px;
+    padding-bottom: 36px;
+  }
+
+  /* Section buttons & tabs */
+  body.mf-desktop-shell-nav .app-content .ghost-button,
+  body.mf-desktop-shell-nav .app-content .primary-button {
+    min-height: 44px;
+    padding: 10px 18px;
+    font-size: 14px;
+  }
+
+  body.mf-desktop-shell-nav .tab-switch .tab-button,
+  body.mf-desktop-shell-nav .events-format-tabs .tab-button,
+  body.mf-desktop-shell-nav .net-catalog-tabs .tab-button,
+  body.mf-desktop-shell-nav .career-catalog-tabs .tab-button {
+    padding: 10px 16px;
+    font-size: 14px;
+  }
+}

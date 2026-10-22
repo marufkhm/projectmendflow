@@ -21069,7 +21069,7 @@ button.art-tag-chip:hover {
   }
 }
 
-/* Desktop shell comfort — complements css/shell-nav-only.css */
+/* Desktop shell comfort — complements css/shell-nav-only.css + shell-comfort-sections.css */
 @media (min-width: 1024px) {
   body.mf-desktop-shell-nav .workspace-posts-stack {
     gap: 18px;
@@ -21077,5 +21077,18 @@ button.art-tag-chip:hover {
 
   body.mf-desktop-shell-nav .social-post-head {
     gap: 14px;
+  }
+
+  body.mf-desktop-shell-nav .app-content .panel h2,
+  body.mf-desktop-shell-nav .app-content .panel h3 {
+    line-height: 1.3;
+  }
+
+  body.mf-desktop-shell-nav .list-row,
+  body.mf-desktop-shell-nav .mentor-item,
+  body.mf-desktop-shell-nav .side-list button {
+    min-height: 48px;
+    padding-top: 12px;
+    padding-bottom: 12px;
   }
 }

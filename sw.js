@@ -1,9 +1,12 @@
 /* Mendflow Service Worker — Sprint 19 */
-const CACHE = 'mendflow-v6-rail';
+const CACHE = 'mendflow-v7-comfort-sections';
 const PRECACHE = [
   './style.css',
   './css/feed.css',
   './css/right-rail-mock.css',
+  './css/shell-comfort-sections.css',
+  './css/shell-nav-only.css',
+  './css/shell-sidebar.css',
   './css/chat.css',
   './css/projects.css',
   './mobile.css',

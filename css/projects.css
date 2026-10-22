@@ -921,3 +921,34 @@
   color: var(--ink-muted) !important;
 }
 
+@media (min-width: 1024px) {
+  body.mf-desktop-shell-nav #projectsView.pw-workspace.app-view-active {
+    gap: 26px;
+    padding: 8px 6px 28px;
+    max-width: 1180px;
+    margin: 0 auto;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  body.mf-desktop-shell-nav .pw-header-row {
+    margin-bottom: 10px;
+    gap: 16px;
+  }
+
+  body.mf-desktop-shell-nav .pw-breadcrumb {
+    font-size: 0.76rem;
+    margin-bottom: 10px;
+  }
+
+  body.mf-desktop-shell-nav .prj-feed-layout {
+    gap: 28px;
+  }
+
+  body.mf-desktop-shell-nav .prj-post-card,
+  body.mf-desktop-shell-nav .prj-new-card {
+    padding: 22px 24px;
+    border-radius: 18px;
+  }
+}
+
