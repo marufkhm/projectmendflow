@@ -756,3 +756,35 @@ html[data-theme="dark"] body .mf-right-rail-mock .feed-rail-title {
   color: #5b21b6 !important;
 }
 
+/* Desktop shell: slightly roomier feed rail defaults (non-mock views too) */
+@media (min-width: 1024px) {
+  body.mf-desktop-shell-nav .feed-rail-panel {
+    padding: 20px 18px !important;
+    gap: 12px;
+  }
+
+  body.mf-desktop-shell-nav .feed-rail-kicker {
+    font-size: 11px;
+    margin-bottom: 8px;
+  }
+
+  body.mf-desktop-shell-nav .feed-rail-title {
+    font-size: 17px;
+  }
+
+  body.mf-desktop-shell-nav .notif-preview-row,
+  body.mf-desktop-shell-nav .friend-rail-row {
+    padding: 12px 13px;
+  }
+
+  body.mf-desktop-shell-nav .notif-preview-text {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  body.mf-desktop-shell-nav .notif-preview-time {
+    font-size: 11px;
+    margin-top: 4px;
+  }
+}
+

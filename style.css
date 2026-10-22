@@ -21068,3 +21068,14 @@ button.art-tag-chip:hover {
     transition: none !important;
   }
 }
+
+/* Desktop shell comfort — complements css/shell-nav-only.css */
+@media (min-width: 1024px) {
+  body.mf-desktop-shell-nav .workspace-posts-stack {
+    gap: 18px;
+  }
+
+  body.mf-desktop-shell-nav .social-post-head {
+    gap: 14px;
+  }
+}
