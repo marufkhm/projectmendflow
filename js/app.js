@@ -745,8 +745,10 @@ function refreshViewData(viewId) {
   switch (viewId) {
     case 'workspaceView':
       updateFeedSectionUI();
-      loadFriendRecommendations(true);
-      loadProjectRecommendations(true);
+      setTimeout(function () {
+        loadFriendRecommendations(true);
+        loadProjectRecommendations(true);
+      }, 400);
       if (feedFilter.section === 'discussions') {
         if (typeof loadDiscussions === 'function') loadDiscussions(window.discState?.tab || 'new');
       } else if (feedFilter.section === 'articles') {
@@ -1154,11 +1156,15 @@ function showApp() {
   $('appShell')?.classList.remove('is-hidden');
   mfS3ApplyDemoNav();
   updateBadge();
-  fetchUserCount();
-  setTimeout(() => {
+  const deferIdle = (fn, fallbackMs) => {
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(fn, { timeout: fallbackMs || 2500 });
+    else setTimeout(fn, fallbackMs || 400);
+  };
+  deferIdle(() => fetchUserCount(), 1200);
+  deferIdle(() => {
     loadEvents();
     loadEventPreferences();
-  }, 80);
+  }, 1500);
   if (currentToken && currentUser && typeof initSprint5Realtime === 'function' && !window.RT) {
     initSprint5Realtime({
       apiBase: getMfApiBase(),
@@ -1167,6 +1173,7 @@ function showApp() {
     });
   }
   if (isUniversityAccount() && !mfS3DemoOnly()) {
+    document.dispatchEvent(new CustomEvent('mf:auth-ready'));
     const uniId = getUniversityId();
     if (uniId && typeof openUniversityPage === 'function') {
       openUniversityPage(uniId);
@@ -1180,6 +1187,7 @@ function showApp() {
   document.dispatchEvent(new CustomEvent('mf:auth-ready'));
   mfRestoreAppView({ replaceHash: true });
   if (typeof loadFeed === 'function') {
+    window.__MF_FEED_BOOTSTRAP__ = true;
     setTimeout(() => loadFeed(1, false, { force: true }), 0);
   }
   setTimeout(pollNotifications, 120);
@@ -1372,11 +1380,19 @@ function clearTokenCookie() {
 }
 
 async function api(endpoint, opts={}) {
+  const attempt = opts.__mfAttempt || 0;
+  const maxAttempts = 3;
+  const { __mfAttempt, ...fetchOpts } = opts;
+
   if (typeof window.mfEnsureApi === 'function') {
     await window.mfEnsureApi();
   }
   let url = (window.API_BASE || (window.location.origin + '/api')).replace(/\/$/, '') + endpoint;
-  const cfg = { credentials: 'same-origin', headers:{'Content-Type':'application/json',...(opts.headers||{})}, ...opts };
+  const cfg = {
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', ...(fetchOpts.headers || {}) },
+    ...fetchOpts,
+  };
   const token = resolveAuthToken();
   if (token) {
     cfg.headers['Authorization'] = `Bearer ${token}`;
@@ -1386,8 +1402,15 @@ async function api(endpoint, opts={}) {
     }
   }
   let res;
-  try { res = await fetch(url, cfg); }
-  catch(e) { throw new Error('Нет соединения с сервером'); }
+  try {
+    res = await fetch(url, cfg);
+  } catch (e) {
+    if (attempt < maxAttempts - 1) {
+      await new Promise((r) => setTimeout(r, 350 * (attempt + 1)));
+      return api(endpoint, { ...fetchOpts, __mfAttempt: attempt + 1 });
+    }
+    throw new Error('Нет соединения с сервером');
+  }
   const raw = await res.text();
   let data;
   try { data = JSON.parse(raw); }
@@ -1395,7 +1418,11 @@ async function api(endpoint, opts={}) {
     const preview = raw.replace(/<[^>]+>/g,'').trim().slice(0,300);
     throw new Error('Сервер вернул не JSON (' + url + '): ' + preview);
   }
-  if(!res.ok) {
+  if (!res.ok) {
+    if (res.status >= 502 && res.status <= 504 && attempt < maxAttempts - 1) {
+      await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+      return api(endpoint, { ...fetchOpts, __mfAttempt: attempt + 1 });
+    }
     const err = new Error(data.error||`HTTP ${res.status}`);
     err.status = res.status;
     err.data = data;

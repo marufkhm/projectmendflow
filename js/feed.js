@@ -611,6 +611,7 @@ async function loadFeed(page=1, append=false, opts={}) {
     if (window.MF_FEED_RANKING) window.MF_FEED_RANKING.observe(listEl);
     currentPage=page;
     updateProfileActivity();
+    if (page === 1 && !append) window.mfPerfMark?.('feed-content');
   } catch(err){
     if (!append) {
       const aborted = err && (err.name === 'AbortError' || /abort/i.test(String(err.message || '')));

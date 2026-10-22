@@ -302,23 +302,16 @@
     if (window.__MF_API_RESOLVED) return window.API_BASE;
 
     const candidates = apiBaseCandidates(window.__MF_DIR__);
-    const primary = candidates[0];
-    if (primary && await probeApiBase(primary)) {
-      window.API_BASE = primary.replace(/\/$/, '');
-      window.__MF_API_RESOLVED = true;
-      return window.API_BASE;
-    }
+    const probes = candidates.map((base, i) =>
+      probeApiBase(base, i === 0 ? 2200 : 1400).then((ok) => (ok ? base.replace(/\/$/, '') : null))
+    );
+    const winner = (await Promise.all(probes)).find(Boolean);
 
-    for (let i = 1; i < candidates.length; i++) {
-      const base = candidates[i];
-      if (await probeApiBase(base)) {
-        window.API_BASE = base.replace(/\/$/, '');
-        window.__MF_API_RESOLVED = true;
-        return window.API_BASE;
-      }
+    if (winner) {
+      window.API_BASE = winner;
     }
-
     window.__MF_API_RESOLVED = true;
+    window.mfPerfMark?.('api-resolved');
     return window.API_BASE;
   };
 

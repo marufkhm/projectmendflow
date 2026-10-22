@@ -142,6 +142,15 @@
 
   function navigate(item) {
     if (!item) return;
+    var shell = document.getElementById('appShell');
+    var needsQueue =
+      item.view
+      && (!window.__MF_APP_INTERACTIVE__ || (shell && shell.classList.contains('is-hidden')));
+    if (needsQueue && typeof window.mfQueueNav === 'function') {
+      window.mfQueueNav(item.view);
+      setActive(item.go);
+      return;
+    }
     if (item.view && typeof showView === 'function') {
       showView(item.view);
     }

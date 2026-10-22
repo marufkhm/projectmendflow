@@ -194,6 +194,7 @@
 
   /* ── Show skeleton on initial feed load ───────────────────── */
   function onAppReady() {
+    if (window.__MF_FEED_BOOTSTRAP__) return;
     const postsListEl = document.getElementById('workspacePostsList');
     if (!postsListEl) return;
     const hasPosts = postsListEl.querySelector('.social-post, .generated-post, .company-feed-post, .feed-filter-empty, p');

@@ -49,6 +49,12 @@ function init() {
     syncUserProfile(currentUser);
     attachAvatarUpload();
     const bootApp = async () => {
+      applyProfileToUI(loadProfile(currentUser?.id));
+      window.mfPerfMark?.('showApp-call');
+      showApp();
+      window.mfPerfMark?.('showApp-done');
+      sendHeartbeat();
+
       if (currentToken) {
         try {
           await api('/friends.php?type=count');
@@ -64,10 +70,6 @@ function init() {
           }
         }
       }
-
-      applyProfileToUI(loadProfile(currentUser?.id));
-      showApp();
-      sendHeartbeat();
 
       Promise.all([
         refreshAccountBranding(),
