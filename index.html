@@ -65,6 +65,7 @@
   <link rel="stylesheet" href="/css/shell-nav-only.css?v=20261022-auth-scroll">
   <link rel="stylesheet" href="/css/shell-auth-scroll.css?v=20261102-no-auth-sidebar">
   <link rel="stylesheet" href="/css/shell-comfort-sections.css?v=20261022-auth-scroll">
+  <link rel="stylesheet" href="/css/prep.css?v=20261102-prep">
   <link rel="stylesheet" href="/css/theme-fix.css?v=20261014-sidebar-mock">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script src="/js/mendflow-emojis.js?v=20260705-sparkles-ideas"></script>
@@ -73,7 +74,7 @@
   <script src="/js/events-map.js?v=20260930-osm"></script>
   <script src="/js/feed-ranking.js?v=20260929-token"></script>
   <script src="/js/mobile-ui.js?v=20260930-m1"></script>
-  <script src="/js/pwa.js?v=20261013-phone" defer></script>
+  <script src="/js/pwa.js?v=20261102-prep" defer></script>
   <style>
     :root {
       --text: var(--ink, #16131d);
@@ -1939,6 +1940,7 @@
             <button class="menu-item mf-s3-hide" type="button" data-view-target="projectsView"><span class="menu-item-label">Проекты</span></button>
             <button class="menu-item mf-s3-hide" type="button" data-view-target="coursesView"><span class="menu-item-label">Курсы</span></button>
             <button class="menu-item mf-s3-hide" type="button" data-view-target="growthView"><span class="menu-item-label">Развитие</span></button>
+            <button class="menu-item mf-s3-hide" type="button" data-view-target="prepView"><span class="menu-item-label">Подготовка</span></button>
             <button class="menu-item mf-s3-hide" type="button" data-view-target="eventsView"><span class="menu-item-label">События</span></button>
             <button class="menu-item menu-item--iconed mf-s3-hide" type="button" data-view-target="ideasView"><span class="menu-item-icon menu-item-icon--sparkles" data-mf-ico="sparkles" data-mf-ico-size="18"></span><span class="menu-item-label">Идеи</span></button>
             <button class="menu-item mf-s3-hide" type="button" data-view-target="connectView"><span class="menu-item-label">Сеть</span></button>
@@ -2236,6 +2238,11 @@
           <!-- ══ GROWTH VIEW («Развитие», js/growth.js) ═════════════ -->
           <section class="panel section-view app-view growth-view is-hidden" id="growthView">
             <div class="gr-wrap" id="growthRoot"></div>
+          </section>
+
+          <!-- ══ PREP VIEW («Подготовка», js/prep.js) ═══════════════ -->
+          <section class="panel section-view app-view prep-view is-hidden" id="prepView">
+            <div class="prep-wrap" id="prepRoot"></div>
           </section>
 
           <!-- ══ COURSES VIEW ══════════════════════════════════════ -->
@@ -5171,6 +5178,10 @@
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
         <span>Развитие</span>
       </button>
+      <button type="button" class="mobile-more-item mf-s3-hide" data-view-target="prepView" role="menuitem">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6M8 11h6"/></svg>
+        <span>Подготовка</span>
+      </button>
       <button type="button" class="mobile-more-item is-hidden mf-s3-hide" id="mobileAdminMenuItem" data-view-target="adminReportsView" role="menuitem">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         <span>Модерация</span>
@@ -7949,6 +7960,7 @@
   <script src="/js/realtime.js?v=20261102-session-security"></script>
   <script src="/js/courses.js?v=20261102-session-security"></script>
   <script src="/js/growth.js?v=20261022-growth-budget"></script>
+  <script src="/js/prep.js?v=20261102-prep" defer></script>
   <script src="/js/markdown-editor.js?v=20260701-media-proxy2"></script>
   <script src="/js/discussions.js?v=20260701-disc-hybrid"></script>
   <script src="/js/articles.js?v=20261102-session-security"></script>
@@ -8125,7 +8137,7 @@
     </div>
   </div>
 
-  <script src="/js/app.js?v=20261102-session-security2"></script>
+  <script src="/js/app.js?v=20261102-prep"></script>
   <script src="/js/auth.js?v=20261102-session-security"></script>
   <script src="/js/feed.js?v=20261022-growth-budget"></script>
   <script src="/js/chat.js?v=20261102-session-security"></script>
@@ -8134,6 +8146,6 @@
   <script src="/js/boot.js?v=20261022-budget-3s"></script>
   <script src="/js/ux-engine.js?v=20261022-perf-nav"></script>
   <script src="/js/legal.js?v=20261006-split"></script>
-  <script src="/js/shell-nav-only.js?v=20261022-auth-scroll"></script>
+  <script src="/js/shell-nav-only.js?v=20261102-prep"></script>
 </body>
 </html>

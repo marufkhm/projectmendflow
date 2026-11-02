@@ -18,6 +18,7 @@ var MF_SHELL_ROUTE_TO_VIEW = {
   events: 'eventsView',
   ideas: 'ideasView',
   growth: 'growthView',
+  prep: 'prepView',
   profile: 'clientProfileView',
   search: '__search__',
   admin: 'adminReportsView',

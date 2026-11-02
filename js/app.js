@@ -547,7 +547,7 @@ window.applyTheme = applyTheme;
 // TEMP: Sprint 3 — список скрытых разделов; выключить флаг MF_S3_DEMO_ONLY для S4+
 var MF_S3_BLOCKED_VIEWS = new Set([
   'internshipsView', 'projectsView', 'coursesView', 'courseDetailView', 'courseEditorView',
-  'growthView', 'eventsView', 'eventDetailView', 'ideasView', 'connectView', 'chatsView',
+  'growthView', 'prepView', 'eventsView', 'eventDetailView', 'ideasView', 'connectView', 'chatsView',
   'adminReportsView', 'universityView', 'companyView', 'clubView',
   'discussionDetailView', 'articleDetailView', 'articleEditorView',
 ]);
@@ -581,6 +581,7 @@ var MF_ROUTE_VIEWS = {
   projects: 'projectsView',
   courses: 'coursesView',
   growth: 'growthView',
+  prep: 'prepView',
   events: 'eventsView',
   ideas: 'ideasView',
   network: 'connectView',
@@ -779,6 +780,9 @@ function refreshViewData(viewId) {
     case 'growthView':
       window.mfWarmGrowthCaches?.();
       window.growthLoad?.();
+      break;
+    case 'prepView':
+      window.prepLoad?.();
       break;
     case 'ideasView':
       window.MF_EMOJI?.attachIcons?.($('ideasView'));

@@ -17,6 +17,7 @@
     { go: 'events', view: 'eventsView', label: 'События', icon: 'calendar' },
     { go: 'ideas', view: 'ideasView', label: 'Идеи', icon: 'bulb' },
     { go: 'growth', view: 'growthView', label: 'Развитие', icon: 'spark' },
+    { go: 'prep', view: 'prepView', label: 'Подготовка', icon: 'prep' },
     { go: 'profile', view: 'clientProfileView', label: 'Профиль', icon: 'user' },
   ];
 
@@ -29,6 +30,7 @@
     message: '<path d="M4 5h16v11H8l-4 3z"/>',
     calendar: '<path d="M5 6h14v14H5zM5 10h14M9 4v4M15 4v4"/>',
     bulb: '<path d="M9 18h6M10 21h4M12 3a5 5 0 0 1 3 9c-.8.6-1.2 1.4-1.3 2.3H10.3C10.2 13.4 9.8 12.6 9 12a5 5 0 0 1 3-9z"/>',
+    prep: '<path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/>',
     spark: '<path d="M12 3l1.2 4.2L17 8.5l-3.8 1.3L12 14l-1.2-4.2L7 8.5l3.8-1.3zM18 13l.7 2.4L21 16l-2.3.8L18 19l-.7-2.2L15 16l2.3-.6z"/>',
     search: '<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>',
     user: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/>',
