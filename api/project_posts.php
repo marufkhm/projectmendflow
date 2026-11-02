@@ -15,6 +15,7 @@ try {
         $userId    = verifyTokenSoft();
         $projectId = (int)($_GET['project_id'] ?? 0);
         if (!$projectId) { http_response_code(400); echo json_encode(['error'=>'project_id required']); exit; }
+        mfRequireProjectView($pdo, $projectId, $userId ? (int)$userId : null);
 
         $page   = max(1,  (int)($_GET['page']  ?? 1));
         $limit  = min(30, (int)($_GET['limit'] ?? 10));
@@ -103,6 +104,7 @@ try {
         // ── Like / unlike ────────────────────────────────────
         if ($action === 'like') {
             $postId = (int)($data['post_id'] ?? 0);
+            requirePostAccess($pdo, $postId, (int)$userId);
             $check  = $pdo->prepare("SELECT id FROM project_post_likes WHERE post_id=? AND user_id=?");
             $check->execute([$postId, $userId]);
             if ($check->fetch()) {
@@ -123,6 +125,7 @@ try {
             $postId = (int)($data['post_id'] ?? 0);
             $emoji  = mb_substr(trim($data['emoji'] ?? ''), 0, 10);
             if (!$postId || !$emoji) { http_response_code(400); echo json_encode(['error'=>'post_id и emoji обязательны']); exit; }
+            requirePostAccess($pdo, $postId, (int)$userId);
 
             // Check existing reaction by this user on this post
             $cur = $pdo->prepare("SELECT emoji FROM project_post_reactions WHERE post_id=? AND user_id=?");
@@ -158,6 +161,7 @@ try {
             $postRow = $postStmt->fetch();
             if (!$postRow) { http_response_code(404); echo json_encode(['error'=>'Пост не найден']); exit; }
             $projectId = (int)$postRow['project_id'];
+            mfRequireProjectView($pdo, $projectId, (int)$userId);
 
             $pdo->prepare("INSERT INTO project_post_comments (post_id, author_id, content) VALUES (?,?,?)")->execute([$postId, $userId, $content]);
             $commentId = (int)$pdo->lastInsertId();
@@ -183,6 +187,7 @@ try {
         // ── Get comments ─────────────────────────────────────
         if ($action === 'get_comments') {
             $postId = (int)($data['post_id'] ?? 0);
+            requirePostAccess($pdo, $postId, (int)$userId);
             $stmt   = $pdo->prepare("
                 SELECT c.*, u.first_name, u.last_name, u.avatar
                 FROM project_post_comments c JOIN users u ON c.author_id=u.id
@@ -198,6 +203,7 @@ try {
         // ── Get activity ─────────────────────────────────────
         if ($action === 'get_activity') {
             $projectId = (int)($data['project_id'] ?? 0);
+            mfRequireProjectView($pdo, $projectId, (int)$userId);
             $stmt = $pdo->prepare("
                 SELECT pa.*, u.first_name, u.last_name
                 FROM project_activity pa
@@ -253,6 +259,14 @@ function logActivity(PDO $pdo, int $projectId, int $userId, string $type, ?strin
         $pdo->prepare("INSERT INTO project_activity (project_id, user_id, type, meta) VALUES (?,?,?,?)")
             ->execute([$projectId, $userId, $type, $meta]);
     } catch (Throwable $e) { /* non-critical */ }
+}
+
+function requirePostAccess(PDO $pdo, int $postId, int $userId): void {
+    $stmt = $pdo->prepare("SELECT project_id FROM project_posts WHERE id=?");
+    $stmt->execute([$postId]);
+    $projectId = $stmt->fetchColumn();
+    if (!$projectId) { http_response_code(404); echo json_encode(['error'=>'Пост не найден']); exit; }
+    mfRequireProjectView($pdo, (int)$projectId, $userId);
 }
 
 function requireMember(PDO $pdo, int $projectId, int $userId): void {

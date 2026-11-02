@@ -28,8 +28,15 @@ try {
         exit;
     }
 
+    if (mfAccountAttemptsExceeded('verify_email', $email, 8, 900)) {
+        http_response_code(429);
+        echo json_encode(['error' => 'Слишком много попыток. Подождите 15 минут.']);
+        exit;
+    }
+
     $userId = verifyEmailCode($pdo, $email, $code);
     if (!$userId) {
+        mfRecordAccountFailure('verify_email', $email);
         http_response_code(400);
         echo json_encode(['error' => 'Неверный или просроченный код']);
         exit;

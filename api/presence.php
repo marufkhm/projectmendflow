@@ -29,6 +29,9 @@ if ($method === 'POST') {
     $action    = in_array($body['action'] ?? '', ['heartbeat','editing','idle'], true)
                  ? $body['action'] : 'heartbeat';
     $context   = isset($body['context']) ? substr((string)$body['context'], 0, 120) : null;
+    if ($projectId) {
+        mfRequireProjectView($pdo, $projectId, $userId);
+    }
 
     $status = ($action === 'idle') ? 'idle' : 'connected';
 
@@ -89,6 +92,7 @@ if (isset($_GET['user_ids'])) {
 if (isset($_GET['project_id'])) {
     // /api/presence.php?project_id=123
     $projectId = (int)$_GET['project_id'];
+    mfRequireProjectView($pdo, $projectId, $userId);
 
     $stmt = $pdo->prepare(
         'SELECT rp.user_id,

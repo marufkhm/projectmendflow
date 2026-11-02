@@ -298,10 +298,7 @@ try {
             $project = $stmt->fetch();
             if (!$project) { http_response_code(404); echo json_encode(['error' => 'Проект не найден']); exit; }
 
-            // Viewer permission check
-            if (!$project['is_public'] && !$userId) {
-                http_response_code(403); echo json_encode(['error' => 'Нет доступа']); exit;
-            }
+            mfRequireProjectView($pdo, $projectId, $userId ? (int)$userId : null);
 
             $project['tags']       = $project['tags'] ? explode(',', $project['tags']) : [];
             $project['time_ago']   = timeAgo($project['created_at']);
@@ -344,6 +341,7 @@ try {
         // GET /projects.php?action=members&id=X
         if ($action === 'members') {
             $projectId = (int)($_GET['id'] ?? 0);
+            mfRequireProjectView($pdo, $projectId, $userId ? (int)$userId : null);
             $stmt = $pdo->prepare("
                 SELECT
                     pm.id, pm.permission_role, pm.specialization_role, pm.joined_at,
@@ -647,6 +645,7 @@ try {
                 $pdo->prepare("DELETE FROM project_followers WHERE project_id=? AND user_id=?")->execute([$projectId, $userId]);
                 echo json_encode(['following' => false]);
             } else {
+                mfRequireProjectView($pdo, $projectId, (int)$userId);
                 $pdo->prepare("INSERT INTO project_followers (project_id, user_id) VALUES (?,?)")->execute([$projectId, $userId]);
                 echo json_encode(['following' => true]);
             }
@@ -656,6 +655,7 @@ try {
         // Join request
         if ($action === 'join_request') {
             $projectId = (int)($data['id'] ?? 0);
+            mfRequireProjectView($pdo, $projectId, (int)$userId);
             $message   = trim($data['message'] ?? '');
             $roleId    = (int)($data['role_id'] ?? 0);
 

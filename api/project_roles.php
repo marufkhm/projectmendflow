@@ -216,6 +216,7 @@ try {
         }
 
         $userId = verifyTokenSoft();
+        mfRequireProjectView($pdo, $projectId, $userId ? (int)$userId : null);
 
         if (!empty($_GET['applications'])) {
             if (!$userId) {
@@ -353,6 +354,7 @@ try {
             $roleId = (int)($data['role_id'] ?? 0);
             $role   = fetchRole($pdo, $roleId);
             $projectId = (int)$role['project_id'];
+            mfRequireProjectView($pdo, $projectId, (int)$userId);
 
             if ($role['status'] !== 'open') {
                 http_response_code(400);

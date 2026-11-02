@@ -61,6 +61,7 @@ REQUIRED=(
   .user.ini
   .env.example
   api/db.php
+  api/session.php
   api/notify_email.php
   api/config.php
   api/ping.php

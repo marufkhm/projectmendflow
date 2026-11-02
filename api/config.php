@@ -61,6 +61,52 @@ function validatePasswordStrength(string $password): ?string
     return null;
 }
 
+function mfIpInCidr(string $ip, string $cidr): bool {
+    [$subnet, $bits] = array_pad(explode('/', $cidr, 2), 2, null);
+    $ipBin  = @inet_pton($ip);
+    $netBin = @inet_pton((string)$subnet);
+    if ($ipBin === false || $netBin === false || strlen($ipBin) !== strlen($netBin)) return false;
+    $bits  = $bits === null ? strlen($ipBin) * 8 : (int)$bits;
+    $bytes = (int)floor($bits / 8);
+    if (strncmp($ipBin, $netBin, $bytes) !== 0) return false;
+    $rest = $bits % 8;
+    if ($rest === 0) return true;
+    $mask = chr((0xFF << (8 - $rest)) & 0xFF);
+    return (($ipBin[$bytes] ^ $netBin[$bytes]) & $mask) === "\0";
+}
+
+/**
+ * IP клиента для лимитов. Заголовкам верим, только если запрос пришёл от своего прокси:
+ * иначе X-Forwarded-For подделывается и лимит обходится.
+ */
+function mfClientIp(): string {
+    static $cloudflare = [
+        '173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18',
+        '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17',
+        '162.158.0.0/15', '104.16.0.0/13', '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22',
+        '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32',
+        '2a06:98c0::/29', '2c0f:f248::/32',
+    ];
+    $remote = (string)($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
+
+    foreach ($cloudflare as $cidr) {
+        if (mfIpInCidr($remote, $cidr)) {
+            $cf = trim((string)($_SERVER['HTTP_CF_CONNECTING_IP'] ?? ''));
+            return filter_var($cf, FILTER_VALIDATE_IP) ? $cf : $remote;
+        }
+    }
+
+    foreach (preg_split('/[\s,;]+/', (string)env('TRUSTED_PROXIES', ''), -1, PREG_SPLIT_NO_EMPTY) as $cidr) {
+        if (mfIpInCidr($remote, $cidr)) {
+            // Последний адрес дописал наш прокси, остальные мог подставить клиент
+            $chain = explode(',', (string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''));
+            $last  = trim((string)end($chain));
+            return filter_var($last, FILTER_VALIDATE_IP) ? $last : $remote;
+        }
+    }
+    return $remote;
+}
+
 if (!function_exists('str_starts_with')) {
     function str_starts_with(string $haystack, string $needle): bool
     {

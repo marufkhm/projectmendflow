@@ -32,6 +32,15 @@ try {
         exit;
     }
 
+    if (mfAccountAttemptsExceeded('login', $email, 20, 900)) {
+        http_response_code(429);
+        echo json_encode([
+            'error' => 'Слишком много неудачных попыток входа в этот аккаунт. Подождите 15 минут.',
+            'retry_after' => 900,
+        ]);
+        exit;
+    }
+
     ensureAuthEmailSchema($pdo);
     ensureSessionsSchema($pdo);
     ensureUserAccountSchema();
@@ -57,6 +66,7 @@ try {
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$user || !password_verify($password, $user['password_hash'])) {
+        mfRecordAccountFailure('login', $email);
         http_response_code(401);
         echo json_encode(['error' => 'Неверный email или пароль']);
         exit;

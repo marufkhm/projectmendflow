@@ -710,11 +710,6 @@ function attachRealChat() {
     }
   });
 
-  // Грузим диалоги при переходе в чаты
-  document.querySelectorAll('[data-view-target="chatsView"]').forEach(b => {
-    b.addEventListener('click', () => loadConversations());
-  });
-
   setChatThreadVisible(false);
 }
 

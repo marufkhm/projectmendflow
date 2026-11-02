@@ -156,9 +156,21 @@ function getBearerToken() {
         }
     }
     if ($raw && preg_match('/Bearer\s+(.+)$/i', $raw, $m)) return trim($m[1]);
-    if (!empty($_GET['token']))        return trim($_GET['token']);
-    if (!empty($_COOKIE['mf_token']))  return trim($_COOKIE['mf_token']);
+    // EventSource не умеет слать заголовки, поэтому cookie принимаем только в SSE
+    if (!empty($_COOKIE['mf_token']) && basename((string)($_SERVER['SCRIPT_NAME'] ?? '')) === 'sse.php') {
+        return trim($_COOKIE['mf_token']);
+    }
     return null;
+}
+
+function mfSetSessionCookie(string $token, int $ttl = 2592000): void {
+    setcookie('mf_token', $token, [
+        'expires'  => $token === '' ? time() - 3600 : time() + $ttl,
+        'path'     => '/',
+        'secure'   => mfRequestScheme() === 'https',
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
 }
 
 function verifyToken() {
@@ -185,6 +197,28 @@ function verifyToken() {
         exit;
     }
     return (int)$row['user_id'];
+}
+
+/** null — проекта нет. Приватный проект видят только владелец и участники. */
+function mfCanViewProject(PDO $pdo, int $projectId, ?int $userId): ?bool {
+    $st = $pdo->prepare('SELECT is_public, owner_id FROM projects WHERE id = ?');
+    $st->execute([$projectId]);
+    $project = $st->fetch(PDO::FETCH_ASSOC);
+    if (!$project) return null;
+    if ($project['is_public']) return true;
+    if (!$userId) return false;
+    if ((int)$project['owner_id'] === $userId) return true;
+    $st = $pdo->prepare('SELECT 1 FROM project_members WHERE project_id = ? AND user_id = ?');
+    $st->execute([$projectId, $userId]);
+    return (bool)$st->fetchColumn();
+}
+
+function mfRequireProjectView(PDO $pdo, int $projectId, ?int $userId): void {
+    $canView = mfCanViewProject($pdo, $projectId, $userId);
+    if ($canView === true) return;
+    http_response_code($canView === null ? 404 : 403);
+    echo json_encode(['error' => $canView === null ? 'Проект не найден' : 'Нет доступа']);
+    exit;
 }
 
 function verifyTokenSoft() {
@@ -216,6 +250,7 @@ function generateToken($userId) {
             $pdo->exec("DELETE FROM sessions WHERE expires_at < NOW()");
         } catch (Throwable $e) {}
     }
+    mfSetSessionCookie($token);
     return $token;
 }
 
@@ -262,6 +297,26 @@ function userIsActiveSql(string $alias = 'u'): string {
  * @param int    $windowSec Окно в секундах
  * @return bool  true = разрешено, false = заблокировано
  */
+/** Лимит на аккаунт: не зависит от IP, считает только неудачные попытки. */
+function mfAccountAttemptsExceeded(string $action, string $email, int $maxFails, int $windowSec): bool {
+    global $pdo;
+    try {
+        $st = $pdo->prepare("SELECT COUNT(*) FROM rate_limits WHERE ip = 'account' AND action = ? AND hit_at >= ?");
+        $st->execute([$action . ':' . sha1($email), date('Y-m-d H:i:s', time() - $windowSec)]);
+        return (int)$st->fetchColumn() >= $maxFails;
+    } catch (Throwable $e) {
+        return false;
+    }
+}
+
+function mfRecordAccountFailure(string $action, string $email): void {
+    global $pdo;
+    try {
+        $pdo->prepare("INSERT INTO rate_limits (ip, action, hit_at) VALUES ('account', ?, ?)")
+            ->execute([$action . ':' . sha1($email), date('Y-m-d H:i:s')]);
+    } catch (Throwable $e) {}
+}
+
 function checkRateLimit(string $action, int $maxHits, int $windowSec): bool {
     global $pdo;
 
@@ -278,8 +333,7 @@ function checkRateLimit(string $action, int $maxHits, int $windowSec): bool {
         return true; // Если таблицу создать нельзя — не блокируем
     }
 
-    $ip  = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
-    $ip  = trim(explode(',', $ip)[0]); // Берём первый IP из proxy-цепочки
+    $ip  = mfClientIp();
     $now = date('Y-m-d H:i:s');
     $win = date('Y-m-d H:i:s', time() - $windowSec);
 

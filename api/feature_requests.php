@@ -22,6 +22,9 @@ try {
 
         if ($id) {
             $idea = fetchFeatureRequest($pdo, $id, $userId);
+            if (!empty($idea['project_id'])) {
+                mfRequireProjectView($pdo, (int)$idea['project_id'], $userId ? (int)$userId : null);
+            }
             echo json_encode(['idea' => $idea], JSON_UNESCAPED_UNICODE);
             exit;
         }

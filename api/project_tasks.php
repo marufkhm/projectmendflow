@@ -45,6 +45,11 @@ try {
 
         // Comments for a task
         if ($action === 'comments' && $taskId) {
+            $stmt = $pdo->prepare("SELECT project_id FROM project_tasks WHERE id=?");
+            $stmt->execute([$taskId]);
+            $taskRow = $stmt->fetch();
+            if (!$taskRow) { http_response_code(404); echo json_encode(['error' => 'Задача не найдена']); exit; }
+            requireAccess($pdo, (int)$taskRow['project_id'], $userId);
             ensureTaskCommentsTable($pdo);
             $stmt = $pdo->prepare("
                 SELECT tc.*, u.first_name, u.last_name, u.avatar

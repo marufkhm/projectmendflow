@@ -380,7 +380,7 @@ class RealtimeManager {
     /* ── SSE: global ────────────────────────────────────────── */
 
     _openGlobalSSE() {
-        const url = `${this._api}/sse.php?channel=global&token=${encodeURIComponent(this._token)}`;
+        const url = `${this._api}/sse.php?channel=global`;
         this._globalSrc = this._createSSE(url, 'global');
     }
 
@@ -394,7 +394,7 @@ class RealtimeManager {
 
     _openProjectSSE() {
         if (!this._projectId) return;
-        const url = `${this._api}/sse.php?channel=project&project_id=${this._projectId}&token=${encodeURIComponent(this._token)}`;
+        const url = `${this._api}/sse.php?channel=project&project_id=${this._projectId}`;
         this._projectSrc = this._createSSE(url, 'project');
     }
 
@@ -409,7 +409,7 @@ class RealtimeManager {
 
     _createSSE(url, scope) {
         // NOTE: EventSource doesn't support custom headers.
-        // Token is passed as query param. Ensure HTTPS in production.
+        // Auth goes through the HttpOnly mf_token cookie (api/session.php).
         const src = new EventSource(url, { withCredentials: false });
 
         const EVENT_TYPES = [

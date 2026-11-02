@@ -46,7 +46,6 @@ function attachAvatarUpload(){
     }
     try {
       let uploadUrl = `${getMfApiBase()}/avatar.php`;
-      if (token) uploadUrl += `?token=${encodeURIComponent(token)}`;
       const res=await fetch(uploadUrl,{method:'POST',headers,body:fd,credentials:'same-origin'});
       const d=await parseJsonResponse(res,'avatar.php');
       const avatar = d.avatar || d.url;

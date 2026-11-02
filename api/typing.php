@@ -20,6 +20,21 @@ header('Content-Type: application/json; charset=utf-8');
 $userId = (int)$authUser['id'];
 $method = $_SERVER['REQUEST_METHOD'];
 
+function typingRequireContextAccess(PDO $pdo, string $ctxType, int $ctxId, int $userId): void
+{
+    $tables = [
+        'project_post_comment' => 'project_posts',
+        'project_doc'          => 'project_docs',
+        'task_comment'         => 'project_tasks',
+    ];
+    if (!isset($tables[$ctxType])) {
+        return;
+    }
+    $stmt = $pdo->prepare("SELECT project_id FROM {$tables[$ctxType]} WHERE id = ?");
+    $stmt->execute([$ctxId]);
+    mfRequireProjectView($pdo, (int)$stmt->fetchColumn(), $userId);
+}
+
 /* ── POST — set typing state ─────────────────────────────── */
 if ($method === 'POST') {
     $body        = json_decode(file_get_contents('php://input'), true) ?? [];
@@ -34,6 +49,8 @@ if ($method === 'POST') {
         echo json_encode(['error' => 'context_id required']);
         exit;
     }
+
+    typingRequireContextAccess($pdo, $ctxType, $ctxId, $userId);
 
     if ($ctxType === 'chat' && !mfAreFriends($pdo, $userId, $ctxId)) {
         http_response_code(403);
@@ -78,6 +95,8 @@ if ($ctxId <= 0) {
     echo json_encode(['typing' => []]);
     exit;
 }
+
+typingRequireContextAccess($pdo, (string)$ctxType, $ctxId, $userId);
 
 // Expire old entries (> 5 seconds) first
 try {

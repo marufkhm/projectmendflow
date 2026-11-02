@@ -46,6 +46,12 @@
 
 Ошибки: `401` неверные данные, `403` email не подтверждён (`requires_verification: true`, код отправлен повторно), `403` аккаунт заблокирован (`banned: true`), `429` > 40 попыток за 15 минут.
 
+### POST `session.php` (auth)
+
+`{ "action": "cookie" }` — HttpOnly-cookie `mf_token` для SSE (EventSource не шлёт заголовки). Обычный API cookie не принимает, токен в URL (`?token=`) не принимается нигде.
+
+`{ "action": "logout" }` — удаляет текущую сессию на сервере и cookie. `200`: `{ "success": true }`.
+
 ## Лента
 
 ### GET `posts.php?page=1&mode=recommendations`

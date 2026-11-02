@@ -902,7 +902,6 @@
     }
     const base = typeof window.API_BASE !== 'undefined' ? window.API_BASE : '/api';
     let url = `${base.replace(/\/$/, '')}/upload.php`;
-    if (token) url += `?token=${encodeURIComponent(token)}`;
     const res = await fetch(url, { method: 'POST', headers, body: fd, credentials: 'same-origin' });
     const raw = await res.text();
     let data;

@@ -46,15 +46,7 @@ if ($channel === 'project' && $projectId <= 0) {
 
 /* ── Verify project membership (for project channel) ────── */
 if ($channel === 'project') {
-    $stmt = $pdo->prepare(
-        'SELECT permission_role FROM project_members
-          WHERE project_id = ? AND user_id = ?
-          LIMIT 1'
-    );
-    $stmt->execute([$projectId, $userId]);
-    $membership = $stmt->fetch(PDO::FETCH_ASSOC);
-    // Viewers and up can subscribe; public projects also allowed
-    // Here we allow any authenticated user (adjust if project is private)
+    mfRequireProjectView($pdo, $projectId, $userId);
 }
 
 /* ── Register presence ───────────────────────────────────── */

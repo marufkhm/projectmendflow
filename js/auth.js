@@ -35,11 +35,13 @@ function mfValidatePassword(pw) {
   if (!/[^a-zA-Zа-яА-ЯёЁ0-9]/u.test(pw)) return 'Пароль должен содержать спецсимвол (!@#$% и т.п.)';
   return null;
 }
-function doLogout() {
+async function doLogout() {
+  const token = resolveAuthToken();
   mfLockModeratorPanel();
   currentToken=null; currentUser=null;
   localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY);
   clearTokenCookie();
+  await mfRevokeSession(token);
   location.reload();
 }
 function loadAuth() {

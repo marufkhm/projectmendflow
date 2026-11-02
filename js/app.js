@@ -791,6 +791,7 @@ function refreshViewData(viewId) {
       break;
     case 'chatsView':
       window.MF_EMOJI?.attachIcons?.($('chatsView'));
+      if (typeof loadConversations === 'function') loadConversations();
       break;
     case 'clientProfileView':
       if (currentUser) {
@@ -1388,11 +1389,32 @@ function resolveAuthToken() {
   return currentToken || null;
 }
 
+var mfSessionCookieToken = null;
+
+/** HttpOnly-cookie для SSE выставляет сервер: из JS её не прочитать. */
 function persistTokenCookie(token) {
-  if (!token) return;
-  try {
-    document.cookie = `mf_token=${encodeURIComponent(token)}; path=/; max-age=${2592000}; SameSite=Lax`;
-  } catch (_) {}
+  if (!token || mfSessionCookieToken === token) return;
+  mfSessionCookieToken = token;
+  fetch(`${getMfApiBase()}/session.php`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, 'X-Auth-Token': token },
+    body: JSON.stringify({ action: 'cookie' }),
+  }).catch(() => { mfSessionCookieToken = null; });
+}
+
+/** Отзывает токен на сервере; при недоступном сервере выход всё равно завершается. */
+function mfRevokeSession(token) {
+  mfSessionCookieToken = null;
+  if (!token) return Promise.resolve();
+  const request = fetch(`${getMfApiBase()}/session.php`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    keepalive: true,
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, 'X-Auth-Token': token },
+    body: JSON.stringify({ action: 'logout' }),
+  }).catch(() => {});
+  return Promise.race([request, new Promise((resolve) => setTimeout(resolve, 1500))]);
 }
 
 function clearTokenCookie() {
@@ -1442,9 +1464,6 @@ async function api(endpoint, opts={}) {
   if (token) {
     cfg.headers['Authorization'] = `Bearer ${token}`;
     cfg.headers['X-Auth-Token'] = token;
-    if (!/[?&]token=/.test(url)) {
-      url += (url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(token);
-    }
   }
   let res;
   try {

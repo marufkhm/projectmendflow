@@ -48,29 +48,19 @@ body.mf-auth-open .auth-submit-btn {
 }
 
 @media (min-width: 1024px) {
+  /* Экраны входа и регистрации — без бокового меню */
+  body.mf-desktop-shell-nav.mf-auth-open .mf-shell-sidebar-root {
+    display: none;
+  }
+
   body.mf-desktop-shell-nav.mf-auth-open .page-shell {
-    margin: 0 0 0 var(--mf-shell-nav-w, 252px);
+    margin: 0;
     width: auto;
     max-width: none;
     box-sizing: border-box;
     min-height: 100vh;
     max-height: 100dvh;
-    border-top-left-radius: 36px;
-    border-bottom-left-radius: 36px;
-    box-shadow:
-      -8px 0 32px rgba(0, 0, 0, 0.22),
-      inset 1px 0 0 rgba(255, 255, 255, 0.04);
     padding: 24px 36px 40px 28px;
-  }
-
-  html[data-theme="dark"] body.mf-desktop-shell-nav.mf-auth-open .page-shell {
-    box-shadow:
-      -8px 0 32px rgba(0, 0, 0, 0.45),
-      inset 1px 0 0 rgba(255, 255, 255, 0.05);
-  }
-
-  body.mf-desktop-shell-nav.mf-auth-open .auth-screen.auth-screen-active {
-    border-top-left-radius: inherit;
   }
 }
 
