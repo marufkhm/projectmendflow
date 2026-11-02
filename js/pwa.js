@@ -136,6 +136,8 @@
     closeMoreMenu().then(() => {
       replayingClick = true;
       try { btn.click(); } finally { replayingClick = false; }
+      /* Шторка уже скрыта, а общий обработчик в app.js игнорирует клики внутри .is-hidden */
+      if (btn.closest('#mobileMoreSheet')) window.mfQueueNav?.(btn.dataset.viewTarget);
     });
   }
 
