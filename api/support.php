@@ -107,7 +107,11 @@ try {
         if (!checkRateLimit('support_ask_' . $userId, 20, 3600)) {
             supportJson(['error' => 'Слишком много вопросов подряд. Попробуйте через час.'], 429);
         }
-        $result = supportAnswer($message, supportLlmForUser($pdo, $userId));
+        $result = supportAnswer($message, supportLlmForUser($pdo, $userId), MF_SUPPORT_KB, [
+            'attempt' => min(10, max(1, (int)($data['attempt'] ?? 1))),
+            'exclude' => array_slice((array)($data['exclude'] ?? []), 0, 10),
+            'context' => (array)($data['context'] ?? []),
+        ]);
         if ($result['status'] === 'escalate') {
             if (checkRateLimit('support_ticket_' . $userId, 10, 86400)) {
                 $ticket = supportOpenTicket($pdo, $userId, $message, (string)$result['topic'], (string)$result['priority']);

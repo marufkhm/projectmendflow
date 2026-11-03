@@ -82,13 +82,78 @@ foreach ($questions as $q => $id) {
     check("article source: {$q}", $r['source'] === 'article');
 }
 
-/* ── Нет статьи: не выдумываем ────────────────────────────────────────────── */
-foreach (['Привет', 'Какая столица Франции?', 'Напиши мне курсовую по истории', 'asdf qwer', '', 'Сколько стоит подписка?'] as $q) {
+/* ── Приветствия отвечаем сами ────────────────────────────────────────────── */
+foreach (['Привет', 'привет!', 'Здравствуйте', 'Добрый день', 'hello', 'Спасибо', 'спасибо большое!'] as $q) {
     $called = false;
     $r = supportAnswer($q, static function () use (&$called) { $called = true; return '{}'; });
-    check("no_match: {$q}", $r['status'] === 'no_match' && !$r['articles'], $r['status']);
-    check("no llm without article: {$q}", !$called);
+    check("greeting: {$q}", $r['status'] === 'greeting' && $r['answer'] !== '' && !$called, $r['status']);
 }
+check('greeting with question is not greeting', supportAnswer('Привет, забыл пароль')['status'] === 'answered');
+check('sensitive beats greeting', supportAnswer('Привет, меня взломали')['status'] === 'escalate');
+
+/* ── Нет статьи по словам: без модели не выдумываем ───────────────────────── */
+foreach (['Какая столица Франции?', 'Напиши мне курсовую по истории', 'asdf qwer', '', 'Сколько стоит подписка?'] as $q) {
+    $r = supportAnswer($q);
+    check("no_match: {$q}", $r['status'] === 'no_match' && !$r['articles'], $r['status']);
+}
+
+/* ── Модератора предлагаем только с третьей неудачной попытки ─────────────── */
+$q = 'Сколько стоит подписка?';
+$r1 = supportAnswer($q);
+$r2 = supportAnswer('А точнее?', null, MF_SUPPORT_KB, ['attempt' => 2, 'context' => [$q]]);
+$r3 = supportAnswer('Всё равно не понятно', null, MF_SUPPORT_KB, ['attempt' => 3, 'context' => [$q, 'А точнее?']]);
+$r4 = supportAnswer('И ещё раз', null, MF_SUPPORT_KB, ['attempt' => 4, 'context' => [$q]]);
+check('attempt 1 no offer', $r1['status'] === 'no_match' && $r1['offer_human'] === false && !str_contains($r1['answer'], 'модератор'));
+check('attempt 2 no offer', $r2['status'] === 'no_match' && $r2['offer_human'] === false && !str_contains($r2['answer'], 'модератор'));
+check('attempt texts differ', $r1['answer'] !== $r2['answer']);
+check('attempt 3 offers', $r3['status'] === 'no_match' && $r3['offer_human'] === true && str_contains($r3['answer'], 'модератор'));
+check('attempt 4 offers', $r4['offer_human'] === true);
+check('answered never offers', supportAnswer('Забыл пароль', null, MF_SUPPORT_KB, ['attempt' => 5])['offer_human'] === false);
+check('greeting never offers', supportAnswer('Привет', null, MF_SUPPORT_KB, ['attempt' => 5])['offer_human'] === false);
+check('sensitive escalates on first attempt', supportAnswer('Меня взломали')['status'] === 'escalate');
+
+/* ── Уточнение учитывает предыдущий вопрос ────────────────────────────────── */
+$r = supportAnswer('восстановить пароль', null, MF_SUPPORT_KB, ['attempt' => 2, 'context' => ['Не могу попасть внутрь']]);
+check('clarified question finds article', $r['status'] === 'answered' && $r['articles'][0]['id'] === 'forgot-password');
+$r = supportAnswer('именно забыл', null, MF_SUPPORT_KB, ['attempt' => 2, 'context' => ['пароль']]);
+check('context joins with message', $r['status'] === 'answered' && $r['articles'][0]['id'] === 'forgot-password', $r['status']);
+check('sensitive in context escalates', supportAnswer('помогите', null, MF_SUPPORT_KB, ['attempt' => 2, 'context' => ['меня взломали']])['status'] === 'escalate');
+$seen = '';
+supportAnswer('а как быть?', static function (array $m) use (&$seen) { $seen = $m[1]['content']; return '{}'; }, MF_SUPPORT_KB, ['attempt' => 2, 'context' => ['почта ivan@example.com не работает']]);
+check('context redacted for llm', !str_contains($seen, 'ivan@example.com') && str_contains($seen, 'а как быть?'));
+
+/* ── «Не помогло»: статья больше не предлагается ──────────────────────────── */
+$r = supportAnswer('Забыл пароль', null, MF_SUPPORT_KB, ['attempt' => 2, 'exclude' => ['forgot-password']]);
+check('rejected article not shown', !in_array('forgot-password', array_column($r['articles'], 'id'), true));
+$seen = '';
+supportAnswer('Забыл пароль', static function (array $m) use (&$seen) { $seen = $m[1]['content']; return '{}'; }, MF_SUPPORT_KB, ['attempt' => 2, 'exclude' => ['forgot-password']]);
+check('rejected article not sent to llm', !str_contains($seen, 'forgot-password'));
+$r = supportAnswer('Забыл пароль', fakeLlm(['can_answer' => true, 'answer' => 'Текст.', 'cited' => ['forgot-password']]), MF_SUPPORT_KB, ['attempt' => 2, 'exclude' => ['forgot-password']]);
+check('rejected article cannot be cited', !in_array('forgot-password', array_column($r['articles'], 'id'), true));
+
+/* ── Нет статьи по словам: модель выбирает из всей справки ────────────────── */
+$seen = null;
+$r = supportAnswer('Как мне избавиться от назойливого человека?', static function (array $m) use (&$seen) {
+    $seen = $m[1]['content'];
+    return json_encode(['can_answer' => true, 'answer' => 'Заблокируйте его в меню пользователя.', 'cited' => ['block-user']], JSON_UNESCAPED_UNICODE);
+});
+check('paraphrase answered by llm', $r['status'] === 'answered' && $r['source'] === 'llm' && $r['articles'][0]['id'] === 'block-user');
+check('whole kb sent', $seen !== null && str_contains($seen, 'block-user') && str_contains($seen, 'forgot-password') && str_contains($seen, 'theme'));
+$noHit = 'Какая столица Франции?';
+$cases = [
+    'cannot answer' => static fn () => json_encode(['can_answer' => false, 'answer' => '', 'cited' => []]),
+    'made up article' => static fn () => json_encode(['can_answer' => true, 'answer' => 'Париж.', 'cited' => ['geo']]),
+    'no citation' => static fn () => json_encode(['can_answer' => true, 'answer' => 'Париж.', 'cited' => []]),
+    'bad json' => static fn () => 'Париж',
+    'failure' => static function () { throw new RuntimeException('down'); },
+];
+foreach ($cases as $name => $fn) {
+    $r = supportAnswer($noHit, $fn);
+    check("no hit stays no_match: {$name}", $r['status'] === 'no_match' && !$r['articles'], $r['status']);
+}
+$called = false;
+supportAnswer('!!!', static function () use (&$called) { $called = true; return '{}'; });
+check('no llm for punctuation', !$called);
 
 /* ── Ответ LLM проходит только с реальной цитатой ─────────────────────────── */
 $q = 'Забыл пароль';

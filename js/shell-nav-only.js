@@ -20,6 +20,7 @@
     { go: 'prep', view: 'prepView', label: 'Подготовка', icon: 'prep' },
     { go: 'help', view: 'helpView', label: 'Помощь', icon: 'help' },
     { go: 'profile', view: 'clientProfileView', label: 'Профиль', icon: 'user' },
+    { go: 'admin', view: 'adminReportsView', label: 'Модерация', icon: 'shield', adminOnly: true },
   ];
 
   var ICONS = {
@@ -32,6 +33,7 @@
     calendar: '<path d="M5 6h14v14H5zM5 10h14M9 4v4M15 4v4"/>',
     bulb: '<path d="M9 18h6M10 21h4M12 3a5 5 0 0 1 3 9c-.8.6-1.2 1.4-1.3 2.3H10.3C10.2 13.4 9.8 12.6 9 12a5 5 0 0 1 3-9z"/>',
     help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
     prep: '<path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/>',
     spark: '<path d="M12 3l1.2 4.2L17 8.5l-3.8 1.3L12 14l-1.2-4.2L7 8.5l3.8-1.3zM18 13l.7 2.4L21 16l-2.3.8L18 19l-.7-2.2L15 16l2.3-.6z"/>',
     search: '<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>',
@@ -96,7 +98,11 @@
   function renderSidebar() {
     var items = NAV.map(function (item) {
       return (
-        '<a class="nav__item" href="#/' +
+        '<a class="nav__item' +
+        (item.adminOnly && !window.mfPlatformAdmin ? ' is-hidden' : '') +
+        '"' +
+        (item.adminOnly ? ' id="shellAdminNavItem"' : '') +
+        ' href="#/' +
         item.go +
         '" data-go="' +
         item.go +
