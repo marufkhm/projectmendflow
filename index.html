@@ -66,6 +66,7 @@
   <link rel="stylesheet" href="/css/shell-auth-scroll.css?v=20261102-no-auth-sidebar">
   <link rel="stylesheet" href="/css/shell-comfort-sections.css?v=20261022-auth-scroll">
   <link rel="stylesheet" href="/css/prep.css?v=20261102-prep">
+  <link rel="stylesheet" href="/css/help.css?v=20261104-help">
   <link rel="stylesheet" href="/css/theme-fix.css?v=20261014-sidebar-mock">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script src="/js/mendflow-emojis.js?v=20260705-sparkles-ideas"></script>
@@ -74,7 +75,7 @@
   <script src="/js/events-map.js?v=20260930-osm"></script>
   <script src="/js/feed-ranking.js?v=20260929-token"></script>
   <script src="/js/mobile-ui.js?v=20260930-m1"></script>
-  <script src="/js/pwa.js?v=20261102-more-nav" defer></script>
+  <script src="/js/pwa.js?v=20261104-help" defer></script>
   <style>
     :root {
       --text: var(--ink, #16131d);
@@ -1941,6 +1942,7 @@
             <button class="menu-item mf-s3-hide" type="button" data-view-target="coursesView"><span class="menu-item-label">Курсы</span></button>
             <button class="menu-item mf-s3-hide" type="button" data-view-target="growthView"><span class="menu-item-label">Развитие</span></button>
             <button class="menu-item mf-s3-hide" type="button" data-view-target="prepView"><span class="menu-item-label">Подготовка</span></button>
+            <button class="menu-item mf-s3-hide" type="button" data-view-target="helpView"><span class="menu-item-label">Помощь</span></button>
             <button class="menu-item mf-s3-hide" type="button" data-view-target="eventsView"><span class="menu-item-label">События</span></button>
             <button class="menu-item menu-item--iconed mf-s3-hide" type="button" data-view-target="ideasView"><span class="menu-item-icon menu-item-icon--sparkles" data-mf-ico="sparkles" data-mf-ico-size="18"></span><span class="menu-item-label">Идеи</span></button>
             <button class="menu-item mf-s3-hide" type="button" data-view-target="connectView"><span class="menu-item-label">Сеть</span></button>
@@ -2243,6 +2245,11 @@
           <!-- ══ PREP VIEW («Подготовка», js/prep.js) ═══════════════ -->
           <section class="panel section-view app-view prep-view is-hidden" id="prepView">
             <div class="prep-wrap" id="prepRoot"></div>
+          </section>
+
+          <!-- ══ HELP VIEW («Помощь», js/help.js) ═══════════════ -->
+          <section class="panel section-view app-view help-view is-hidden" id="helpView">
+            <div class="help-wrap" id="helpRoot"></div>
           </section>
 
           <!-- ══ COURSES VIEW ══════════════════════════════════════ -->
@@ -4963,7 +4970,7 @@
                 <div class="adm-hero-copy">
                   <span class="adm-kicker">Platform admin</span>
                   <h1 class="adm-title">Модерация</h1>
-                  <p class="adm-sub">Жалобы, пользователи, статистика и журнал действий модераторов платформы.</p>
+                  <p class="adm-sub">Жалобы, обращения, пользователи, статистика и журнал действий модераторов платформы.</p>
                 </div>
                 <button class="ghost-button adm-refresh-btn" type="button" id="adminPanelRefreshBtn">Обновить</button>
               </header>
@@ -4971,6 +4978,7 @@
               <div class="adm-main-tabs" role="tablist" aria-label="Разделы админки">
                 <button class="adm-main-tab is-active" type="button" data-adm-panel="overview" role="tab" aria-selected="true">Обзор</button>
                 <button class="adm-main-tab" type="button" data-adm-panel="reports" role="tab">Жалобы</button>
+                <button class="adm-main-tab" type="button" data-adm-panel="support" role="tab">Обращения</button>
                 <button class="adm-main-tab" type="button" data-adm-panel="users" role="tab">Пользователи</button>
                 <button class="adm-main-tab" type="button" data-adm-panel="logs" role="tab">Логи</button>
               </div>
@@ -4990,6 +4998,20 @@
                 </div>
                 <div class="adm-list-wrap panel">
                   <div class="adm-list" id="adminReportsList">
+                    <p class="adm-empty">Загрузка…</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="adm-panel-wrap is-hidden" id="adminPanelSupport">
+                <div class="adm-tabs" role="tablist" aria-label="Фильтр обращений">
+                  <button class="adm-tab is-active" type="button" data-sup-filter="new" role="tab" aria-selected="true">Новые</button>
+                  <button class="adm-tab" type="button" data-sup-filter="reviewed" role="tab">В работе</button>
+                  <button class="adm-tab" type="button" data-sup-filter="resolved" role="tab">Решённые</button>
+                  <button class="adm-tab" type="button" data-sup-filter="all" role="tab">Все</button>
+                </div>
+                <div class="adm-list-wrap panel">
+                  <div class="adm-list" id="adminSupportList">
                     <p class="adm-empty">Загрузка…</p>
                   </div>
                 </div>
@@ -5181,6 +5203,10 @@
       <button type="button" class="mobile-more-item mf-s3-hide" data-view-target="prepView" role="menuitem">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6M8 11h6"/></svg>
         <span>Подготовка</span>
+      </button>
+      <button type="button" class="mobile-more-item mf-s3-hide" data-view-target="helpView" role="menuitem">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>
+        <span>Помощь</span>
       </button>
       <button type="button" class="mobile-more-item is-hidden mf-s3-hide" id="mobileAdminMenuItem" data-view-target="adminReportsView" role="menuitem">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -7961,6 +7987,7 @@
   <script src="/js/courses.js?v=20261102-session-security"></script>
   <script src="/js/growth.js?v=20261022-growth-budget"></script>
   <script src="/js/prep.js?v=20261102-prep" defer></script>
+  <script src="/js/help.js?v=20261104-help" defer></script>
   <script src="/js/markdown-editor.js?v=20260701-media-proxy2"></script>
   <script src="/js/discussions.js?v=20260701-disc-hybrid"></script>
   <script src="/js/articles.js?v=20261102-session-security"></script>
@@ -8137,15 +8164,15 @@
     </div>
   </div>
 
-  <script src="/js/app.js?v=20261102-prep"></script>
+  <script src="/js/app.js?v=20261104-help"></script>
   <script src="/js/auth.js?v=20261102-session-security"></script>
-  <script src="/js/feed.js?v=20261022-growth-budget"></script>
+  <script src="/js/feed.js?v=20261104-help"></script>
   <script src="/js/chat.js?v=20261102-session-security"></script>
   <script src="/js/projects.js?v=20261022-budget-3s"></script>
   <script src="/js/profile.js?v=20261102-session-security"></script>
   <script src="/js/boot.js?v=20261022-budget-3s"></script>
   <script src="/js/ux-engine.js?v=20261022-perf-nav"></script>
   <script src="/js/legal.js?v=20261006-split"></script>
-  <script src="/js/shell-nav-only.js?v=20261102-prep"></script>
+  <script src="/js/shell-nav-only.js?v=20261104-help"></script>
 </body>
 </html>

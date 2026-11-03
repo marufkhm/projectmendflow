@@ -1193,6 +1193,7 @@ function notifTypeText(type) {
     case 'friend_request': return 'отправил(а) заявку в друзья';
     case 'friend_accepted': return 'принял(а) вашу заявку в друзья';
     case 'feature_status': return 'обновил(а) статус идеи';
+    case 'support_reply': return 'ответил(а) на ваше обращение';
     case 'job_application': return 'новый отклик на вакансию';
     case 'job_status': return 'обновил(а) статус отклика';
     case 'task_assigned': return 'назначил(а) вас ответственным за задачу';
@@ -1283,6 +1284,12 @@ async function openNotificationTarget(n) {
     return;
   }
 
+  if (n.type === 'support_reply') {
+    window.helpOpenTicket?.(n.ref_id);
+    showView('helpView');
+    return;
+  }
+
   const TASK_NOTIF_TYPES = ['task_assigned', 'task_due_soon', 'task_overdue', 'task_commented', 'task_status_changed', 'task_mentioned'];
   if (TASK_NOTIF_TYPES.includes(n.type) && n.ref_id) {
     const pid = parseInt(String(n.post_type || '').replace('project_', ''), 10);
@@ -1363,6 +1370,7 @@ function notifIconId(type) {
     friend_request: 'people',
     friend_accepted: 'check',
     feature_status: 'sparkles',
+    support_reply: 'check',
     job_application: 'building',
     job_status: 'target',
     task_assigned: 'check',

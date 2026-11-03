@@ -547,7 +547,7 @@ window.applyTheme = applyTheme;
 // TEMP: Sprint 3 — список скрытых разделов; выключить флаг MF_S3_DEMO_ONLY для S4+
 var MF_S3_BLOCKED_VIEWS = new Set([
   'internshipsView', 'projectsView', 'coursesView', 'courseDetailView', 'courseEditorView',
-  'growthView', 'prepView', 'eventsView', 'eventDetailView', 'ideasView', 'connectView', 'chatsView',
+  'growthView', 'prepView', 'helpView', 'eventsView', 'eventDetailView', 'ideasView', 'connectView', 'chatsView',
   'adminReportsView', 'universityView', 'companyView', 'clubView',
   'discussionDetailView', 'articleDetailView', 'articleEditorView',
 ]);
@@ -582,6 +582,7 @@ var MF_ROUTE_VIEWS = {
   courses: 'coursesView',
   growth: 'growthView',
   prep: 'prepView',
+  help: 'helpView',
   events: 'eventsView',
   ideas: 'ideasView',
   network: 'connectView',
@@ -783,6 +784,9 @@ function refreshViewData(viewId) {
       break;
     case 'prepView':
       window.prepLoad?.();
+      break;
+    case 'helpView':
+      window.helpLoad?.();
       break;
     case 'ideasView':
       window.MF_EMOJI?.attachIcons?.($('ideasView'));
@@ -1858,6 +1862,8 @@ var MF_MOD_ACTION_LABELS = {
   platform_unban: 'Разбан',
   admin_block: 'Блок (админ)',
   delete_content: 'Удаление контента',
+  support_reply: 'Ответ на обращение',
+  support_status: 'Статус обращения',
 };
 
 async function mfCheckPlatformAdmin() {
@@ -2097,6 +2103,10 @@ async function adminLoadStats() {
       ['Жалоб (новые)', s.reports_new],
       ['Жалоб (в работе)', s.reports_reviewed],
       ['Жалоб (решённые)', s.reports_resolved],
+      ['Обращений (новые)', s.support_new],
+      ['Обращений (в работе)', s.support_reviewed],
+      ['ИИ поддержки: вызовов за 30 дней', s.support_ai_calls_30d],
+      ['ИИ поддержки: токенов за 30 дней', s.support_ai_tokens_30d],
       ['Блокировок', s.blocks_total],
       ['Постов', s.posts_total],
       ['Действий за 24ч', s.logs_24h],
@@ -2219,6 +2229,7 @@ function adminSwitchPanel(panel) {
   });
   $('adminPanelOverview')?.classList.toggle('is-hidden', adminActivePanel !== 'overview');
   $('adminPanelReports')?.classList.toggle('is-hidden', adminActivePanel !== 'reports');
+  $('adminPanelSupport')?.classList.toggle('is-hidden', adminActivePanel !== 'support');
   $('adminPanelUsers')?.classList.toggle('is-hidden', adminActivePanel !== 'users');
   $('adminPanelLogs')?.classList.toggle('is-hidden', adminActivePanel !== 'logs');
   adminLoadPanel();
@@ -2229,6 +2240,7 @@ function adminLoadPanel() {
     mfCheckPlatformAdmin().then(() => {
       if (adminActivePanel === 'overview') adminLoadStats();
       else if (adminActivePanel === 'reports') adminLoadReports();
+      else if (adminActivePanel === 'support') window.adminLoadSupport?.();
       else if (adminActivePanel === 'users') adminLoadUsers();
       else if (adminActivePanel === 'logs') adminLoadLogs();
     });
@@ -2236,6 +2248,7 @@ function adminLoadPanel() {
   }
   if (adminActivePanel === 'overview') adminLoadStats();
   else if (adminActivePanel === 'reports') adminLoadReports();
+  else if (adminActivePanel === 'support') window.adminLoadSupport?.();
   else if (adminActivePanel === 'users') adminLoadUsers();
   else if (adminActivePanel === 'logs') adminLoadLogs();
 }

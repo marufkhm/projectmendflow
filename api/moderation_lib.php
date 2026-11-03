@@ -511,6 +511,10 @@ function mfAdminStats(PDO $pdo): array
         'blocks_total'      => 0,
         'posts_total'       => 0,
         'logs_24h'          => 0,
+        'support_new'       => 0,
+        'support_reviewed'  => 0,
+        'support_ai_calls_30d' => 0,
+        'support_ai_tokens_30d' => 0,
     ];
 
     try {
@@ -530,6 +534,15 @@ function mfAdminStats(PDO $pdo): array
     try {
         ensureBlocksSchema();
         $stats['blocks_total'] = (int)$pdo->query('SELECT COUNT(*) FROM user_blocks')->fetchColumn();
+    } catch (Throwable $e) {}
+    try {
+        require_once __DIR__ . '/support_lib.php';
+        supportEnsureSchema($pdo);
+        $stats['support_new'] = supportCountByStatus($pdo, 'new');
+        $stats['support_reviewed'] = supportCountByStatus($pdo, 'reviewed');
+        $usage = supportLlmUsage30d($pdo);
+        $stats['support_ai_calls_30d'] = $usage['calls'];
+        $stats['support_ai_tokens_30d'] = $usage['tokens'];
     } catch (Throwable $e) {}
     try {
         $stats['posts_total'] = (int)$pdo->query('SELECT COUNT(*) FROM posts')->fetchColumn();

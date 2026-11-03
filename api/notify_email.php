@@ -107,6 +107,7 @@ function mfInboxEmailTypeLabel(string $type): string
 {
     return [
         'like'                 => 'лайк на ваш пост',
+        'support_reply'        => 'ответ на ваше обращение',
         'comment'              => 'комментарий к вашему посту',
         'repost'               => 'репост вашего поста',
         'friend_request'       => 'заявку в друзья',

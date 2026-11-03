@@ -272,7 +272,8 @@ try {
                 WHERE n.user_id = ? AND n.type IN (
                     'feature_status', 'job_application', 'job_status',
                     'task_assigned', 'task_due_soon', 'task_overdue',
-                    'task_commented', 'task_status_changed', 'task_mentioned', 'post_mentioned'
+                    'task_commented', 'task_status_changed', 'task_mentioned', 'post_mentioned',
+                    'support_reply'
                 )
             ";
             $params = [$userId];

@@ -54,6 +54,11 @@ try {
                         "SELECT COUNT(*) FROM reports WHERE status = 'new'"
                     )->fetchColumn();
                 } catch (Throwable $e) {}
+                try {
+                    require_once __DIR__ . '/support_lib.php';
+                    supportEnsureSchema($pdo);
+                    $newCount += supportCountByStatus($pdo, 'new');
+                } catch (Throwable $e) {}
             }
             adminJson([
                 'platform_admin'          => $isAdmin,
