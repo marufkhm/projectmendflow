@@ -82,13 +82,44 @@ foreach ($questions as $q => $id) {
     check("article source: {$q}", $r['source'] === 'article');
 }
 
-/* ── Нет статьи: не выдумываем ────────────────────────────────────────────── */
-foreach (['Привет', 'Какая столица Франции?', 'Напиши мне курсовую по истории', 'asdf qwer', '', 'Сколько стоит подписка?'] as $q) {
+/* ── Приветствия отвечаем сами ────────────────────────────────────────────── */
+foreach (['Привет', 'привет!', 'Здравствуйте', 'Добрый день', 'hello', 'Спасибо', 'спасибо большое!'] as $q) {
     $called = false;
     $r = supportAnswer($q, static function () use (&$called) { $called = true; return '{}'; });
-    check("no_match: {$q}", $r['status'] === 'no_match' && !$r['articles'], $r['status']);
-    check("no llm without article: {$q}", !$called);
+    check("greeting: {$q}", $r['status'] === 'greeting' && $r['answer'] !== '' && !$called, $r['status']);
 }
+check('greeting with question is not greeting', supportAnswer('Привет, забыл пароль')['status'] === 'answered');
+check('sensitive beats greeting', supportAnswer('Привет, меня взломали')['status'] === 'escalate');
+
+/* ── Нет статьи по словам: без модели не выдумываем ───────────────────────── */
+foreach (['Какая столица Франции?', 'Напиши мне курсовую по истории', 'asdf qwer', '', 'Сколько стоит подписка?'] as $q) {
+    $r = supportAnswer($q);
+    check("no_match: {$q}", $r['status'] === 'no_match' && !$r['articles'], $r['status']);
+}
+
+/* ── Нет статьи по словам: модель выбирает из всей справки ────────────────── */
+$seen = null;
+$r = supportAnswer('Как мне избавиться от назойливого человека?', static function (array $m) use (&$seen) {
+    $seen = $m[1]['content'];
+    return json_encode(['can_answer' => true, 'answer' => 'Заблокируйте его в меню пользователя.', 'cited' => ['block-user']], JSON_UNESCAPED_UNICODE);
+});
+check('paraphrase answered by llm', $r['status'] === 'answered' && $r['source'] === 'llm' && $r['articles'][0]['id'] === 'block-user');
+check('whole kb sent', $seen !== null && str_contains($seen, 'block-user') && str_contains($seen, 'forgot-password') && str_contains($seen, 'theme'));
+$noHit = 'Какая столица Франции?';
+$cases = [
+    'cannot answer' => static fn () => json_encode(['can_answer' => false, 'answer' => '', 'cited' => []]),
+    'made up article' => static fn () => json_encode(['can_answer' => true, 'answer' => 'Париж.', 'cited' => ['geo']]),
+    'no citation' => static fn () => json_encode(['can_answer' => true, 'answer' => 'Париж.', 'cited' => []]),
+    'bad json' => static fn () => 'Париж',
+    'failure' => static function () { throw new RuntimeException('down'); },
+];
+foreach ($cases as $name => $fn) {
+    $r = supportAnswer($noHit, $fn);
+    check("no hit stays no_match: {$name}", $r['status'] === 'no_match' && !$r['articles'], $r['status']);
+}
+$called = false;
+supportAnswer('!!!', static function () use (&$called) { $called = true; return '{}'; });
+check('no llm for punctuation', !$called);
 
 /* ── Ответ LLM проходит только с реальной цитатой ─────────────────────────── */
 $q = 'Забыл пароль';

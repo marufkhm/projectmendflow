@@ -69,7 +69,7 @@
     var action = '';
     if (item.ticketId) {
       action = '<button type="button" class="hp-link" data-hp-open="' + item.ticketId + '">Открыть обращение #' + item.ticketId + '</button>';
-    } else if (item.status !== 'escalate') {
+    } else if (item.status !== 'escalate' && item.status !== 'greeting') {
       action = '<button type="button" class="hp-link" data-hp-escalate="' + i + '">' + (item.status === 'no_match' ? 'Передать модератору' : 'Не помогло, передать модератору') + '</button>';
     }
     return '<div class="hp-msg"><div class="hp-msg-who">Помощник</div><div class="hp-msg-body">' + esc(item.text) + '</div>' + articles + action + '</div>';
