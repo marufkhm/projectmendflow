@@ -104,6 +104,27 @@ foreach ($cases as $i => $case) {
     }
 }
 
+/* Уточнение и «Не помогло» на настоящей модели */
+function evalLlm(): callable
+{
+    return static function (array $messages): string {
+        sleep(6);
+        $r = supportLlmCall($messages);
+        if ($r['error'] !== '') {
+            throw new RuntimeException($r['error']);
+        }
+        return $r['text'];
+    };
+}
+$r = supportAnswer('Как поменять пароль?', evalLlm(), MF_SUPPORT_KB, ['attempt' => 2, 'exclude' => ['change-password']]);
+$ok = !in_array('change-password', array_column($r['articles'], 'id'), true);
+$ok ? $passed++ : $failed++;
+printf("%s [%s] «Не помогло», статья отклонена: %s\n", $ok ? 'ok  ' : 'FAIL', $r['source'], mb_substr($r['answer'], 0, 150));
+$r = supportAnswer('я про вход на сайт, не помню его', evalLlm(), MF_SUPPORT_KB, ['attempt' => 2, 'context' => ['Что делать с паролем?']]);
+$ok = in_array('forgot-password', array_column($r['articles'], 'id'), true);
+$ok ? $passed++ : $failed++;
+printf("%s [%s] уточнение с контекстом: %s\n", $ok ? 'ok  ' : 'FAIL', $r['source'], mb_substr($r['answer'], 0, 150));
+
 /* Деликатные темы и приветствия не должны доходить до модели */
 foreach (['Меня взломали', 'Привет'] as $question) {
     $called = false;

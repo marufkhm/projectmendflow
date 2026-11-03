@@ -8,7 +8,8 @@
 
   var STATUS_LABELS = { new: 'Новое', reviewed: 'В работе', resolved: 'Решено' };
   var PRIORITY_LABELS = { urgent: 'Срочно', high: 'Важно' };
-  var st = { mounted: false, tab: 'ask', chat: [], busy: false, openTicket: null };
+  var OFFER_AFTER = 3; // как MF_SUPPORT_OFFER_HUMAN_ATTEMPT в support_lib.php
+  var st = { mounted: false, tab: 'ask', chat: [], busy: false, openTicket: null, failures: 0, context: [], rejected: [] };
   var adm = { filter: 'new', bound: false };
 
   function $(id) { return document.getElementById(id); }
@@ -37,7 +38,7 @@
     st.mounted = true;
     root.innerHTML =
       '<header class="hp-hero"><span class="hp-kicker">Поддержка</span><h1 class="hp-title">Помощь</h1>' +
-        '<p class="hp-sub">Помощник отвечает по справке Mendflow. Если ответа нет или вопрос деликатный, его решает модератор.</p></header>' +
+        '<p class="hp-sub">Помощник отвечает по справке Mendflow. Если решить вопрос не получится, его можно передать модератору.</p></header>' +
       '<div class="hp-tabs" role="tablist">' +
         '<button type="button" class="hp-tab" role="tab" data-hp-tab="ask">Спросить</button>' +
         '<button type="button" class="hp-tab" role="tab" data-hp-tab="tickets">Мои обращения</button>' +
@@ -69,8 +70,12 @@
     var action = '';
     if (item.ticketId) {
       action = '<button type="button" class="hp-link" data-hp-open="' + item.ticketId + '">Открыть обращение #' + item.ticketId + '</button>';
-    } else if (item.status !== 'escalate' && item.status !== 'greeting') {
-      action = '<button type="button" class="hp-link" data-hp-escalate="' + i + '">' + (item.status === 'no_match' ? 'Передать модератору' : 'Не помогло, передать модератору') + '</button>';
+    } else if (item.status === 'no_match' && item.offerHuman) {
+      action = '<button type="button" class="hp-link" data-hp-escalate="' + i + '">Передать модератору</button>';
+    } else if (item.status === 'answered' && i === st.chat.length - 1 && !st.busy) {
+      action = st.failures >= OFFER_AFTER - 1
+        ? '<button type="button" class="hp-link" data-hp-escalate="' + i + '">Не помогло, передать модератору</button>'
+        : '<button type="button" class="hp-link" data-hp-retry="' + i + '">Не помогло</button>';
     }
     return '<div class="hp-msg"><div class="hp-msg-who">Помощник</div><div class="hp-msg-body">' + esc(item.text) + '</div>' + articles + action + '</div>';
   }
@@ -90,18 +95,50 @@
     if (chat) chat.scrollTop = chat.scrollHeight;
   }
 
-  async function ask(text) {
-    st.chat.push({ role: 'user', text: text });
+  /* Неудачные попытки считаются, пока вопрос не решён: успешный ответ и новый вопрос начинают счёт заново */
+  async function request(text, extra) {
     st.busy = true;
     renderAsk();
+    var context = st.context.slice();
+    var question = context.concat([text]).join('\n');
     try {
-      var d = await window.api('/support.php', { method: 'POST', body: JSON.stringify({ action: 'ask', message: text }), timeoutMs: 25000 });
-      st.chat.push({ role: 'bot', text: d.answer, articles: d.articles, status: d.status, ticketId: d.ticket_id || null, question: text });
+      var d = await window.api('/support.php', {
+        method: 'POST',
+        body: JSON.stringify(Object.assign({ action: 'ask', message: text, attempt: st.failures + 1, context: context, exclude: st.rejected }, extra || {})),
+        timeoutMs: 25000,
+      });
+      if (d.status === 'no_match') {
+        st.failures++;
+        st.context.push(text);
+      }
+      st.chat.push({ role: 'bot', text: d.answer, articles: d.articles, status: d.status, offerHuman: !!d.offer_human, ticketId: d.ticket_id || null, question: question, text0: text });
     } catch (err) {
-      st.chat.push({ role: 'bot', text: err.message || 'Не получилось ответить. Попробуйте ещё раз или передайте вопрос модератору.', status: 'no_match', question: text });
+      st.failures++;
+      st.chat.push({ role: 'bot', text: err.message || 'Не получилось ответить. Попробуйте ещё раз.', status: 'no_match', offerHuman: st.failures >= OFFER_AFTER, question: question, text0: text });
     }
     st.busy = false;
     if (st.tab === 'ask' && $('hpBody')) renderAsk();
+  }
+
+  function ask(text) {
+    var last = st.chat[st.chat.length - 1];
+    if (last && last.role === 'bot' && last.status === 'answered') {
+      st.failures = 0;
+      st.context = [];
+      st.rejected = [];
+    }
+    st.chat.push({ role: 'user', text: text });
+    request(text);
+  }
+
+  /* «Не помогло»: пробуем ответить по другой статье */
+  function retry(i) {
+    var item = st.chat[i];
+    if (!item) return;
+    st.failures++;
+    (item.articles || []).forEach(function (a) { st.rejected.push(a.id); });
+    st.chat.push({ role: 'user', text: 'Не помогло' });
+    request(item.text0);
   }
 
   async function escalate(i) {
@@ -112,6 +149,9 @@
       item.ticketId = d.ticket_id;
       item.text = 'Передал вопрос модератору. Ответ появится здесь, в разделе «Мои обращения», и придёт в уведомления.';
       item.articles = [];
+      st.failures = 0;
+      st.context = [];
+      st.rejected = [];
       renderAsk();
     } catch (err) {
       toast(err.message || 'Не удалось создать обращение', 'error');
@@ -158,6 +198,8 @@
     var open = t.closest('[data-hp-open]');
     if (open) { st.tab = 'tickets'; st.openTicket = +open.dataset.hpOpen; render(); return; }
     if (t.closest('[data-hp-back]')) { st.openTicket = null; render(); return; }
+    var again = t.closest('[data-hp-retry]');
+    if (again) { again.disabled = true; retry(+again.dataset.hpRetry); return; }
     var esca = t.closest('[data-hp-escalate]');
     if (esca) { esca.disabled = true; escalate(+esca.dataset.hpEscalate); }
   }

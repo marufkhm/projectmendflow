@@ -105,6 +105,15 @@ check('no ticket for plain question', empty($r['ticket_id']));
 [$code, $r] = call('POST', 'support.php', ['action' => 'ask', 'message' => 'Какая столица Франции?'], $alice['token']);
 check('no_match without ticket', $r['status'] === 'no_match' && empty($r['ticket_id']));
 
+/* ── Попытки: модератор предлагается только на третьей ────────────────────── */
+$q = "Какая столица Франции {$uniq}?";
+[$code, $a1] = call('POST', 'support.php', ['action' => 'ask', 'message' => $q, 'attempt' => 1], $alice['token']);
+[$code, $a3] = call('POST', 'support.php', ['action' => 'ask', 'message' => 'Не понятно', 'attempt' => 3, 'context' => [$q, 'А точнее?'], 'exclude' => ['theme']], $alice['token']);
+check('first attempt no offer', $a1['status'] === 'no_match' && $a1['offer_human'] === false, json_encode($a1, JSON_UNESCAPED_UNICODE));
+check('third attempt offers', $a3['status'] === 'no_match' && $a3['offer_human'] === true, json_encode($a3, JSON_UNESCAPED_UNICODE));
+[$code] = call('POST', 'support.php', ['action' => 'ask', 'message' => 'Забыл пароль', 'attempt' => 'мусор', 'context' => 'строка', 'exclude' => [['x'], 5]], $alice['token']);
+check('bad attempt params ignored', $code === 200, (string)$code);
+
 /* ── Чувствительная тема сразу создаёт обращение ──────────────────────────── */
 $question = "Меня взломали, помогите {$uniq}";
 [$code, $r] = call('POST', 'support.php', ['action' => 'ask', 'message' => $question], $alice['token']);

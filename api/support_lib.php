@@ -14,6 +14,7 @@ require_once __DIR__ . '/support_kb.php';
 const MF_SUPPORT_MAX_LEN = 1000;
 const MF_SUPPORT_STATUSES = ['new', 'reviewed', 'resolved'];
 const MF_SUPPORT_MIN_SCORE = 4;
+const MF_SUPPORT_OFFER_HUMAN_ATTEMPT = 3; // с какой неудачной попытки предлагать модератора
 const MF_SUPPORT_LLM_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
 const MF_SUPPORT_LLM_DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const MF_SUPPORT_LLM_MAX_TOKENS = 1000; // с запасом: у новых моделей размышления входят в этот лимит
@@ -216,6 +217,7 @@ function supportResult(string $status, string $answer, array $articles, string $
         'source' => $source, // llm | article | rule
         'topic' => null,
         'priority' => 'normal',
+        'offer_human' => false,
         'reasons' => [],
     ], $extra);
 }
@@ -227,6 +229,18 @@ function supportEscalationText(string $topic): string
         return 'Это важно, поэтому я передаю обращение модераторам. Если вам или кому-то рядом угрожает опасность прямо сейчас, сразу звоните в экстренные службы (112) или обратитесь к человеку, которому доверяете.';
     }
     return 'С этим вопросом разберётся модератор, поэтому я передаю ему обращение. Не присылайте в обращении пароли и коды из писем.';
+}
+
+/** Что сказать, когда статья не нашлась: сначала просим уточнить, потом предлагаем модератора. */
+function supportNoMatchText(int $attempt): string
+{
+    if ($attempt >= MF_SUPPORT_OFFER_HUMAN_ATTEMPT) {
+        return 'Не получается найти ответ в справке. Могу передать вопрос модератору, он разберётся лично.';
+    }
+    if ($attempt === 2) {
+        return 'Пока не нашёл. Попробуйте описать иначе: в каком разделе это происходит и какую ошибку или сообщение вы видите?';
+    }
+    return 'Не совсем понял вопрос. Расскажите подробнее: что вы хотите сделать и что происходит?';
 }
 
 /** Короткий ответ на приветствие или благодарность: модель для этого не нужна. */
@@ -281,12 +295,21 @@ function supportLlmDraft(string $text, array $articles, callable $llm, array &$r
  * Основная функция помощника. Никогда не бросает исключений: при любом сбое остаётся путь к человеку.
  * Если поиск по словам ничего не нашёл, модель получает всю справку: так находятся вопросы другими словами.
  * @param callable|null $llm fn(array $messages): string — вызов модели; null = работа без LLM
+ * @param array{attempt?:int,exclude?:string[],context?:string[]} $opts номер попытки, статьи, которые
+ *        не помогли, и предыдущие вопросы этого же обращения к помощнику
  */
-function supportAnswer(string $message, ?callable $llm = null, array $kb = MF_SUPPORT_KB): array
+function supportAnswer(string $message, ?callable $llm = null, array $kb = MF_SUPPORT_KB, array $opts = []): array
 {
     $reasons = [];
+    $attempt = max(1, (int)($opts['attempt'] ?? 1));
     try {
-        $text = supportNormalize($message);
+        $exclude = array_values(array_filter((array)($opts['exclude'] ?? []), 'is_string'));
+        if ($exclude) {
+            $kb = array_values(array_filter($kb, static fn ($a) => !in_array($a['id'], $exclude, true)));
+        }
+        $message = supportNormalize($message);
+        $context = array_filter(array_map(static fn ($c) => supportNormalize((string)$c), array_slice((array)($opts['context'] ?? []), -3)));
+        $text = supportNormalize(implode('. ', array_merge($context, [$message])));
         $topic = supportSensitiveTopic($text);
         if ($topic) {
             return supportResult('escalate', supportEscalationText($topic['topic']), [], 'rule', [
@@ -296,7 +319,7 @@ function supportAnswer(string $message, ?callable $llm = null, array $kb = MF_SU
             ]);
         }
 
-        $smallTalk = supportSmallTalk($text);
+        $smallTalk = supportSmallTalk($message);
         if ($smallTalk !== null) {
             return supportResult('greeting', $smallTalk, [], 'rule');
         }
@@ -320,16 +343,14 @@ function supportAnswer(string $message, ?callable $llm = null, array $kb = MF_SU
                 return $draft;
             }
         }
-        return supportResult(
-            'no_match',
-            'В справке я не нашёл ответа и не хочу гадать. Уточните вопрос или передайте его модератору.',
-            [],
-            'rule',
-            ['reasons' => $reasons]
-        );
+        return supportResult('no_match', supportNoMatchText($attempt), [], 'rule', [
+            'reasons' => $reasons,
+            'offer_human' => $attempt >= MF_SUPPORT_OFFER_HUMAN_ATTEMPT,
+        ]);
     } catch (Throwable $e) {
         return supportResult('no_match', 'Сейчас не получилось ответить. Вы можете передать вопрос модератору.', [], 'rule', [
             'reasons' => ['internal_error'],
+            'offer_human' => true,
         ]);
     }
 }
