@@ -50,10 +50,36 @@
     ['other', 'Другое'],
   ];
 
+  const GR_ICON_ATTRS = 'viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+  const GR_ICONS = {
+    entry: '<path d="M4 12h11M11 7.5l4.5 4.5-4.5 4.5"/><path d="M15 4.5h4.5v15H15"/>',
+    lesson: '<path d="M12 6.5C10.5 5 8 4.5 4 4.5v14c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-14c-4 0-6.5.5-8 2zM12 6.5v14"/>',
+    test: '<rect x="4.5" y="4.5" width="15" height="15" rx="3"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+    cases: '<rect x="3.5" y="8" width="17" height="11.5" rx="2.5"/><path d="M9 8V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v2"/>',
+    sim: '<rect x="3.5" y="6" width="17" height="12" rx="3"/><path d="M8 10.5v3M6.5 12h3M15 11h.5M17 13h.5"/>',
+    review: '<path d="M4.5 12a7.5 7.5 0 0 1 13-5l2 2M19.5 12a7.5 7.5 0 0 1-13 5l-2-2"/><path d="M19.5 4.5V9H15M4.5 19.5V15H9"/>',
+    done: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    compass: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".5"/>',
+    bars: '<path d="M5 20V11M12 20V5M19 20v-7M3 20h18"/>',
+    lock: '<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>',
+    shield: '<path d="M12 3.5l7 2.5v5.5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>',
+    people: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5c1.9.8 3 2.8 3 5.5"/>',
+    calendar: '<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+  };
+  const GR_BLOCK_ICONS = ['compass', 'search', 'target', 'bars'];
+  const GR_BLOCK_TONES = ['lav', 'pink', 'blue', 'green'];
+
+  function grIcon(id) {
+    return `<svg ${GR_ICON_ATTRS}>${GR_ICONS[id] || ''}</svg>`;
+  }
+
   const grState = {
     tab: 'map',
     map: null,
-    openTopics: new Set(),
+    mapBlock: -1,
+    mapTopic: 0,
     requestId: 0,
     pick: '',
     confidence: 2,
@@ -78,6 +104,10 @@
     return `${n} ${forms[2]}`;
   }
 
+  function grPluralWord(n, forms) {
+    return grPlural(n, forms).replace(/^\S+\s/, '');
+  }
+
   function grHasToken() {
     const token = typeof window.resolveAuthToken === 'function'
       ? window.resolveAuthToken()
@@ -89,18 +119,73 @@
     return $('grBody');
   }
 
+  function grTabLocked(key) {
+    if (key !== 'teacher' && key !== 'quality') return false;
+    const user = window.currentUser || (typeof currentUser !== 'undefined' ? currentUser : null);
+    return !user || (!user.is_admin && (user.role || 'student') === 'student');
+  }
+
+  function grApplyHero(d) {
+    const title = $('grTitle');
+    if (title && d.role) title.textContent = `Путь ${d.role.name}`;
+    const box = $('grHeroStats');
+    const s = d.stats;
+    if (!box || !s) return;
+    const total = +s.topics || 0;
+    const mastered = +s.mastered || 0;
+    const later = +s.later || 0;
+    const radius = 42;
+    const length = 2 * Math.PI * radius;
+    const part = (n) => (total ? (n / total) * length : 0);
+    const arc = (color, n, offset) => `<circle cx="50" cy="50" r="${radius}" fill="none" stroke="${color}" stroke-width="9" stroke-dasharray="${part(n)} ${length - part(n)}" stroke-dashoffset="${-offset}"/>`;
+    const rest = Math.max(0, total - mastered - later);
+    box.innerHTML = `
+      <div class="gr-ring" role="img" aria-label="Освоено ${mastered} из ${total} тем">
+        <svg viewBox="0 0 100 100"><g transform="rotate(-90 50 50)">
+          <circle cx="50" cy="50" r="${radius}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="9"/>
+          ${arc('#7eeab8', rest, part(mastered) + part(later))}${arc('#fbc48d', later, part(mastered))}${arc('#fff', mastered, 0)}
+        </g></svg>
+        <span class="gr-ring-value"><strong>${mastered}</strong><small>из ${total}</small></span>
+      </div>
+      <ul class="gr-hero-legend">
+        <li><i style="background:rgba(255,255,255,.5)"></i><strong>${total}</strong>Тем</li>
+        <li><i style="background:#7eeab8"></i><strong>${+s.available || 0}</strong>Доступно</li>
+        <li><i style="background:#fbc48d"></i><strong>${later}</strong>Позже</li>
+        <li><i style="background:#fff"></i><strong>${mastered}</strong>Освоено</li>
+      </ul>`;
+    box.classList.remove('is-hidden');
+  }
+
+  function grLoadHero() {
+    const known = grState.map || window.MF_CACHE?.peek('growth_map');
+    if (known) grApplyHero(known);
+    if (grState.tab === 'map' || !grHasToken()) return;
+    window.api('/growth.php?action=map').then((d) => {
+      grState.map = d;
+      window.MF_CACHE?.set('growth_map', d);
+      grApplyHero(d);
+    }).catch(() => {});
+  }
+
   function grRenderShell() {
     const root = $('growthRoot');
     if (!root || root.dataset.ready) return;
     root.dataset.ready = '1';
     root.innerHTML = `
       <header class="gr-hero">
-        <span class="gr-kicker">Развитие</span>
-        <h1 class="gr-title" id="grTitle">Путь Product Manager</h1>
-        <p class="gr-sub">Карта навыков роли и план на неделю. Уровень каждого понятия считается по вашим ответам, а не по самооценке.</p>
-        <div class="gr-tabs" role="tablist" aria-label="Разделы развития">
-          ${GR_TABS.map((t) => `<button type="button" class="gr-tab" role="tab" data-gr-tab="${t.key}" aria-selected="false">${esc(t.label)}</button>`).join('')}
+        <svg class="gr-hero-net" viewBox="0 0 520 260" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+          <g stroke="#fff" stroke-opacity=".3" stroke-dasharray="3 5" fill="none"><path d="M60 170L170 40 300 40M170 40l-30 180M300 40l150 40M60 170l240 60"/></g>
+          <g fill="#fff" fill-opacity=".28"><circle cx="60" cy="170" r="10"/><circle cx="170" cy="40" r="6"/><circle cx="300" cy="40" r="15"/><circle cx="450" cy="80" r="7"/><circle cx="300" cy="230" r="6"/></g>
+        </svg>
+        <div class="gr-hero-main">
+          <span class="gr-kicker">Развитие</span>
+          <h1 class="gr-title" id="grTitle">Путь Product Manager</h1>
+          <p class="gr-sub">Карта навыков роли и план на неделю. Уровень каждого понятия считается по вашим ответам, а не по самооценке.</p>
+          <div class="gr-tabs" role="tablist" aria-label="Разделы развития">
+            ${GR_TABS.map((t) => `<button type="button" class="gr-tab" role="tab" data-gr-tab="${t.key}" aria-selected="false">${esc(t.label)}${grTabLocked(t.key) ? `<span class="gr-tab-lock" title="Для преподавателей">${grIcon('lock')}</span>` : ''}</button>`).join('')}
+          </div>
         </div>
+        <div class="gr-hero-stats is-hidden" id="grHeroStats"></div>
       </header>
       <div class="gr-body" id="grBody" aria-live="polite"></div>`;
 
@@ -192,12 +277,7 @@
     return `<ol class="gr-steps">${rows.map((s) => `<li class="gr-step-pip is-${esc(s.state)}">${esc(GR_STEP_LABEL[s.id] || s.id)}</li>`).join('')}</ol>`;
   }
 
-  function grTopicHtml(t) {
-    const st = GR_STATUS[t.status] || GR_STATUS.available;
-    const open = grState.openTopics.has(t.id);
-    const prereqNote = t.status === 'later' && t.prereqs.length
-      ? `<p class="gr-topic-note">Сначала: ${t.prereqs.map((p) => esc(p.name)).join(', ')}</p>`
-      : '';
+  function grTopicBodyHtml(t) {
     const similar = t.similar.length
       ? `<p class="gr-topic-meta">Похоже на: ${t.similar.map((s) => esc(s.name)).join(', ')}</p>`
       : '';
@@ -225,35 +305,52 @@
         ${grReportForm('case', c.id)}
       </article>`).join('');
 
+    return `${similar}
+      <div class="gr-concepts">${concepts || '<p class="gr-topic-meta">Понятия темы ещё не добавлены.</p>'}</div>
+      ${cases}`;
+  }
+
+  function grTopicCardHtml(t, active) {
+    const st = GR_STATUS[t.status] || GR_STATUS.available;
+    const steps = (t.steps && t.steps.length ? t.steps : Object.keys(GR_STEP_LABEL).map((id) => ({ id, state: id === 'entry' ? 'current' : 'todo' })));
     return `
-      <article class="gr-topic ${st.cls}${open ? ' is-open' : ''}" data-gr-topic="${t.id}" id="grTopic${t.id}">
-        <button type="button" class="gr-topic-head" data-gr-toggle="${t.id}" aria-expanded="${open ? 'true' : 'false'}" aria-controls="grTopicBody${t.id}">
+      <article class="gr-topic ${st.cls}${active ? ' is-selected' : ''}" id="grTopic${t.id}">
+        <button type="button" class="gr-topic-head" data-gr-select-topic="${t.id}" aria-pressed="${active ? 'true' : 'false'}">
           <span class="gr-topic-top">
+            <span class="gr-topic-ico">${grIcon(t.layer === 'soft' ? 'people' : 'compass')}</span>
             <span class="gr-chip ${st.cls}">${esc(st.label)}</span>
-            ${t.layer === 'soft' ? '<span class="gr-chip is-soft">soft skill</span>' : ''}
           </span>
           <span class="gr-topic-name">${esc(t.name)}</span>
+          <span class="gr-topic-pips">${steps.map((s) => `<span class="gr-pip is-${esc(s.state)}" title="${esc(GR_STEP_LABEL[s.id] || s.id)}">${grIcon(s.id)}</span>`).join('')}</span>
           ${grLevelBar(t.level, t.touched)}
-          <span class="gr-topic-count">${grPlural((t.concepts || []).length, ['понятие', 'понятия', 'понятий'])} · ${t.n_items ? grPlural(t.n_items, ['задание', 'задания', 'заданий']) : 'задания готовятся'}</span>
+          <span class="gr-topic-count">${grPlural((t.concepts || []).length, ['понятие', 'понятия', 'понятий'])}${t.n_items ? '' : ' · задания готовятся'}</span>
         </button>
-        ${grStepBar(t.steps)}
-        ${prereqNote}
-        <div class="gr-topic-body" id="grTopicBody${t.id}">
-          ${similar}
-          <div class="gr-concepts">${concepts || '<p class="gr-topic-meta">Понятия темы ещё не добавлены.</p>'}</div>
-          ${cases}
-        </div>
       </article>`;
   }
 
-  function grStatsHtml(stats) {
-    const items = [
-      ['Тем', stats.topics],
-      ['Доступно', stats.available],
-      ['Позже', stats.later],
-      ['Освоено', stats.mastered],
-    ];
-    return `<div class="gr-stats">${items.map(([l, n]) => `<div class="gr-stat"><strong>${+n || 0}</strong><span>${esc(l)}</span></div>`).join('')}</div>`;
+  function grTopicSideHtml(t) {
+    const st = GR_STATUS[t.status] || GR_STATUS.available;
+    const steps = (t.steps && t.steps.length ? t.steps : Object.keys(GR_STEP_LABEL).map((id) => ({ id, state: id === 'entry' ? 'current' : 'todo' })));
+    const stateLabel = { done: 'пройдено', current: 'сейчас', todo: '' };
+    return `
+      <div class="gr-side-head">
+        <span class="gr-side-ico">${grIcon(t.layer === 'soft' ? 'people' : 'compass')}</span>
+        <span class="gr-chip ${st.cls}">${esc(st.label)}</span>
+        <h2 class="gr-side-title">${esc(t.name)}</h2>
+        <p class="gr-topic-count">${grPlural((t.concepts || []).length, ['понятие', 'понятия', 'понятий'])}${t.n_items ? '' : ' · задания готовятся'}</p>
+      </div>
+      <div class="gr-side-body">
+        <ol class="gr-side-steps">${steps.map((s) => `
+          <li class="gr-side-step is-${esc(s.state)}">
+            <span class="gr-side-step-ico">${grIcon(s.id)}</span>
+            <span>${esc(GR_STEP_LABEL[s.id] || s.id)}</span>
+            ${stateLabel[s.state] ? `<small>${stateLabel[s.state]}</small>` : ''}
+          </li>`).join('')}</ol>
+        ${t.status === 'later' && t.prereqs.length
+          ? `<p class="gr-topic-note">Сначала: ${t.prereqs.map((p) => esc(p.name)).join(', ')}</p>`
+          : `<button type="button" class="primary-button gr-side-start" data-gr-session-topic="${t.id}">Начать сессию</button>`}
+        ${grTopicBodyHtml(t)}
+      </div>`;
   }
 
   function grTeacherGroupsHtml(groups) {
@@ -393,8 +490,8 @@
       <label class="gr-check"><input type="checkbox" data-gr-group-consent="${+g.id}" ${g.consent_visible ? 'checked' : ''}> Видно преподавателю</label>
       <label class="gr-check"><input type="checkbox" data-gr-group-push="${+g.id}" ${g.push_ok ? 'checked' : ''}> Напоминания о повторениях</label>
     </li>`).join('');
-    return `<section class="gr-card">
-      <h2 class="gr-card-title">Группа преподавателя</h2>
+    return `<section class="gr-card gr-card--blue">
+      <h2 class="gr-card-title gr-card-title--ico"><span class="gr-card-ico">${grIcon('people')}</span>Группа преподавателя</h2>
       <p class="gr-card-text">Без согласия преподаватель видит только, что вы в группе.</p>
       <form data-gr-join-group>
         <label class="gr-field">Код приглашения<input name="code" maxlength="16" placeholder="ABCD2345"></label>
@@ -477,38 +574,70 @@
   function grRenderMap(d) {
     const body = grBody();
     if (!body) return;
-    const title = $('grTitle');
-    if (title && d.role) title.textContent = `Путь ${d.role.name}`;
+    grApplyHero(d);
 
     const blocks = (d.blocks || []).filter((b) => (b.topics || []).length);
     if (!blocks.length) {
       body.innerHTML = grMessageHtml('Карта пока пуста', 'Темы этой роли ещё не добавлены в библиотеку.', false);
       return;
     }
+    if (grState.mapTopic) {
+      const owner = blocks.findIndex((b) => b.topics.some((t) => t.id === grState.mapTopic));
+      if (owner >= 0) grState.mapBlock = owner;
+    }
+    if (grState.mapBlock < 0 || grState.mapBlock >= blocks.length) grState.mapBlock = 0;
+    const block = blocks[grState.mapBlock];
+    const topic = block.topics.find((t) => t.id === grState.mapTopic) || block.topics[0];
+    grState.mapTopic = topic.id;
+    const blockIcon = GR_BLOCK_ICONS[grState.mapBlock % GR_BLOCK_ICONS.length];
+
     body.innerHTML = `
-      ${grStatsHtml(d.stats || {})}
-      <p class="gr-legend">Статус «Позже» — не запрет: тема откроется полностью, когда предпосылки дойдут до 70%.</p>
-      ${blocks.map((b, i) => `
-        <section class="gr-block">
-          <header class="gr-block-head">
-            <span class="gr-block-num">${i + 1}</span>
+      <p class="gr-notice gr-notice--warm">Статус «Позже» — не запрет: тема откроется полностью, когда предпосылки дойдут до 70%.</p>
+      <section class="gr-card gr-modules">
+        <div class="gr-card-row">
+          <h2 class="gr-card-title">Карта навыков</h2>
+          <span class="gr-card-hint">${grPlural(blocks.length, ['модуль', 'модуля', 'модулей'])}</span>
+        </div>
+        <ol class="gr-module-list">${blocks.map((b, i) => {
+          const later = b.topics.filter((t) => t.status === 'later').length;
+          return `<li><button type="button" class="gr-module${i === grState.mapBlock ? ' is-active' : ''}" data-gr-block="${i}" aria-pressed="${i === grState.mapBlock ? 'true' : 'false'}">
+            <span class="gr-module-ico gr-tone--${GR_BLOCK_TONES[i % GR_BLOCK_TONES.length]}">${grIcon(GR_BLOCK_ICONS[i % GR_BLOCK_ICONS.length])}<b>${i + 1}</b></span>
+            <strong>${esc(b.title)}</strong>
+            <small>${grPlural(b.topics.length, ['тема', 'темы', 'тем'])}${later ? ` · ${later} позже` : ''}</small>
+          </button></li>`;
+        }).join('')}</ol>
+      </section>
+      <div class="gr-map-layout">
+        <div class="gr-map-main">
+          <header class="gr-block-banner">
+            <span class="gr-block-banner-ico">${grIcon(blockIcon)}</span>
             <div>
-              <h2 class="gr-block-title">${esc(b.title)}</h2>
-              ${b.description ? `<p class="gr-block-desc">${esc(b.description)}</p>` : ''}
+              <h2 class="gr-block-title">${grState.mapBlock + 1}. ${esc(block.title)}</h2>
+              ${block.description ? `<p class="gr-block-desc">${esc(block.description)}</p>` : ''}
             </div>
           </header>
-          <div class="gr-topics">${b.topics.map(grTopicHtml).join('')}</div>
-        </section>`).join('')}`;
+          <div class="gr-topics">${block.topics.map((t) => grTopicCardHtml(t, t.id === topic.id)).join('')}</div>
+        </div>
+        <aside class="gr-topic-side" id="grTopicSide">${grTopicSideHtml(topic)}</aside>
+      </div>`;
+    const activeModule = body.querySelector('.gr-module.is-active')?.parentElement;
+    if (activeModule?.parentElement) {
+      activeModule.parentElement.scrollLeft = activeModule.offsetLeft - activeModule.parentElement.offsetLeft;
+    }
   }
 
-  function grPlanStepHtml(s) {
+  function grPlanStepHtml(s, i) {
+    const num = `<span class="gr-step-num${s.layer === 'soft' ? ' is-soft' : ''}">${i + 1}</span>`;
     if (s.kind === 'review') {
-      return `<li class="gr-step"><span class="gr-chip is-review">Повторение</span><span class="gr-step-title">${esc(s.title)}</span><span class="gr-step-min">${+s.minutes} мин</span>
+      return `<li class="gr-step">${num}<span class="gr-step-main"><span class="gr-chip is-review">Повторение</span><span class="gr-step-title">${esc(s.title)}</span></span><span class="gr-step-min">${+s.minutes} мин</span>
         <button type="button" class="ghost-button" data-gr-kanban="${esc(s.title)}">Добавить в Kanban</button></li>`;
     }
     return `<li class="gr-step">
-      <span class="gr-chip ${s.layer === 'soft' ? 'is-soft' : 'is-available'}">${s.layer === 'soft' ? 'Soft skill' : 'Тема'}</span>
-      <button type="button" class="gr-step-title gr-link" data-gr-open-topic="${s.topic_id}">${esc(s.title)}</button>
+      ${num}
+      <span class="gr-step-main">
+        <span class="gr-chip ${s.layer === 'soft' ? 'is-soft' : 'is-available'}">${s.layer === 'soft' ? 'Soft skill' : 'Тема'}</span>
+        <button type="button" class="gr-step-title gr-link" data-gr-open-topic="${s.topic_id}">${esc(s.title)}</button>
+      </span>
       <span class="gr-step-min">${+s.minutes} мин</span>
       <button type="button" class="ghost-button" data-gr-kanban="${esc(s.title)}">Добавить в Kanban</button>
     </li>`;
@@ -524,6 +653,13 @@
 
     const nextHtml = next ? `
       <section class="gr-card gr-card--next">
+        <svg class="gr-next-art" viewBox="0 0 150 150" aria-hidden="true">
+          <circle cx="112" cy="130" r="74" fill="#dcd2fb"/>
+          <circle cx="66" cy="62" r="56" fill="#fff"/>
+          <path d="M38 80l18-17 13 10 24-27" fill="none" stroke="#6a45e0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="95" cy="44" r="7" fill="#f0659d"/>
+          <path d="M60 18l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" fill="#f4b740"/>
+        </svg>
         <span class="gr-card-kicker">Следующий шаг · ${esc(next.block)}</span>
         <h2 class="gr-card-title">${esc(next.title)}</h2>
         ${next.next_concept ? `<p class="gr-card-text">Понятие: <strong>${esc(next.next_concept.name)}</strong></p>` : ''}
@@ -555,21 +691,22 @@
       <div class="gr-today">
         ${nextHtml}
         <section class="gr-card">
-          <h2 class="gr-card-title">Неделя</h2>
+          <div class="gr-card-row"><h2 class="gr-card-title">Неделя</h2><span class="gr-card-hint">${+week.minutes_done || 0} из ${budget} мин</span></div>
           <div class="gr-week-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${weekPct}"><div style="width:${weekPct}%"></div></div>
           <div class="gr-metric-chips">
-            <span class="gr-metric-chip">${+week.minutes_done || 0} из ${budget} мин</span>
-            <span class="gr-metric-chip">${grPlural(+week.attempts || 0, ['ответ', 'ответа', 'ответов'])}</span>
-            <span class="gr-metric-chip">${grPlural(+week.active_days || 0, ['активный день', 'активных дня', 'активных дней'])}</span>
+            <span class="gr-metric-chip gr-tone--lav"><strong>${+week.minutes_done || 0}</strong>из ${budget} мин</span>
+            <span class="gr-metric-chip gr-tone--green"><strong>${+week.attempts || 0}</strong>${grPluralWord(+week.attempts || 0, ['ответ', 'ответа', 'ответов'])}</span>
+            <span class="gr-metric-chip gr-tone--orange"><strong>${+week.active_days || 0}</strong>${grPluralWord(+week.active_days || 0, ['активный день', 'активных дня', 'активных дней'])}</span>
           </div>
           ${d.goal ? '' : '<p class="gr-card-hint">Бюджет по умолчанию — 3 часа в неделю.</p>'}
         </section>
-        <section class="gr-card">
+        <section class="gr-card gr-card--blue gr-card--iconed">
+          <span class="gr-card-ico">${grIcon('calendar')}</span>
           <h2 class="gr-card-title">Повторения на сегодня${reviews.length ? ` · ${reviews.length}` : ''}</h2>
           ${reviewsHtml}
         </section>
         <section class="gr-card gr-card--wide">
-          <h2 class="gr-card-title">План недели</h2>
+          <div class="gr-card-row"><h2 class="gr-card-title">План недели</h2>${plan && steps.length ? `<span class="gr-card-hint">${+plan.minutes_used} из ${+plan.minutes_budget} мин · повторения ${+plan.review_minutes} мин</span>` : ''}</div>
           ${planHtml}
         </section>
       </div>`;
@@ -583,7 +720,7 @@
   function grConsentHtml(consent) {
     const c = consent || {};
     return `<form class="gr-card gr-consent" data-gr-consent>
-      <h2 class="gr-card-title">Приватность</h2>
+      <h2 class="gr-card-title gr-card-title--ico"><span class="gr-card-ico gr-tone--green">${grIcon('shield')}</span>Приватность</h2>
       <p class="gr-card-text">Без согласия на обработку ответов «Развитие» их не сохраняет. Согласие на ИИ — это и трансграничная передача зарубежному провайдеру: без него квизы, план и повторения работают локально. Портфолио публикуется только с отдельной галочкой.</p>
       <label class="gr-check"><input type="checkbox" name="data_ok" ${c.data_ok ? 'checked' : ''}> Обрабатывать мои ответы в «Развитии»</label>
       <label class="gr-check"><input type="checkbox" name="ai_ok" ${c.ai_ok ? 'checked' : ''}> Можно отправлять ответы зарубежному ИИ (трансграничная передача)</label>
@@ -898,14 +1035,16 @@
         : 'Преподаватель видит только факт участия, пока вы не включите «видно преподавателю» в группе.';
       body.innerHTML = `
         ${grAiNote(consent.ai_available, diag.ai_note)}
-        ${grConsentHtml(c)}
-        <p class="gr-card-hint">${esc(privacy.note || teacherNote)}</p>
-        <p class="gr-card-hint">${esc(teacherNote)}</p>
-        <section class="gr-card">
+        <div class="gr-session-layout">
+          <div class="gr-session-main">
+        <section class="gr-card gr-card--session">
+          <span class="gr-session-badge"><strong>25</strong>минут</span>
+          <div class="gr-session-copy">
           <h2 class="gr-card-title">Сессия</h2>
           <p class="gr-card-text">25 минут: диагностика или одна тема. Ошибка в тесте возвращается завтра. Без согласия на ИИ квизы и план работают локально.</p>
           <div class="gr-card-actions">${diagBtn}
             <button type="button" class="ghost-button" data-gr-tab="today">К плану на сегодня</button>
+          </div>
           </div>
         </section>
         <section class="gr-card">
@@ -927,14 +1066,21 @@
           </form>
           <div class="gr-catalog-out"></div>
         </section>
-        ${grStudentGroupsHtml(groups)}
-        ${grPracticeCard(practice)}
-        ${grCoachForm(coach)}
+            ${grPracticeCard(practice)}
+            ${grCoachForm(coach)}
         <section class="gr-card">
           <h2 class="gr-card-title">Мои данные</h2>
           <p class="gr-card-text">Удаляются ответы, уровни, план, повторения и согласия по 152-ФЗ. Карта навыков роли остаётся.</p>
           <button type="button" class="ghost-button" data-gr-delete>${grState.deleteArmed ? 'Подтвердить удаление' : 'Удалить мои данные'}</button>
-        </section>`;
+        </section>
+          </div>
+          <aside class="gr-session-side">
+            ${grConsentHtml(c)}
+            <p class="gr-card-hint">${esc(privacy.note || teacherNote)}</p>
+            <p class="gr-card-hint">${esc(teacherNote)}</p>
+            ${grStudentGroupsHtml(groups)}
+          </aside>
+        </div>`;
     } catch (err) {
       if (reqId !== grState.requestId) return;
       body.innerHTML = grErrorHtml(err);
@@ -1109,6 +1255,7 @@
     grRenderShell();
     grState.tab = tab || grState.tab;
     grSyncTabs();
+    grLoadHero();
     const body = grBody();
     if (!body) return;
 
@@ -1175,16 +1322,13 @@
   }
 
   async function grOpenTopic(topicId) {
-    grState.openTopics.add(topicId);
+    grState.mapTopic = topicId;
     if (grState.tab !== 'map' || !grState.map) {
       await grLoadTab('map');
+    } else {
+      grRenderMap(grState.map);
     }
-    const el = $('grTopic' + topicId);
-    if (el) {
-      el.classList.add('is-open');
-      el.querySelector('[data-gr-toggle]')?.setAttribute('aria-expanded', 'true');
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    $('grTopicSide')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function grOnClick(e) {
@@ -1388,14 +1532,20 @@
       grSendReport(report);
       return;
     }
-    const toggle = e.target.closest('[data-gr-toggle]');
-    if (toggle) {
-      const id = +toggle.dataset.grToggle;
-      const card = $('grTopic' + id);
-      const open = !grState.openTopics.has(id);
-      if (open) grState.openTopics.add(id); else grState.openTopics.delete(id);
-      card?.classList.toggle('is-open', open);
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    const blockBtn = e.target.closest('[data-gr-block]');
+    if (blockBtn && grState.map) {
+      grState.mapBlock = +blockBtn.dataset.grBlock;
+      grState.mapTopic = 0;
+      grRenderMap(grState.map);
+      return;
+    }
+    const selectBtn = e.target.closest('[data-gr-select-topic]');
+    if (selectBtn && grState.map) {
+      grState.mapTopic = +selectBtn.dataset.grSelectTopic;
+      grRenderMap(grState.map);
+      if (window.matchMedia('(max-width: 900px)').matches) {
+        $('grTopicSide')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
   }
 

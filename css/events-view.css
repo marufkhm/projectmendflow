@@ -1,0 +1,65 @@
+/* Mendflow «События»: карта, календарь недели и подбор (js/app.js, js/events-map.js). */
+#eventsView .ev-board-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+@container (min-width: 860px) { #eventsView .ev-board-grid { grid-template-columns: minmax(0, 2.1fr) minmax(280px, 1fr); } }
+#eventsView .ev-board-main,
+#eventsView .ev-board-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+#eventsView .ev-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+#eventsView .ev-toolbar-search { flex: 1 1 220px; }
+#eventsView .pv-chips--plain { gap: 8px; flex-wrap: nowrap; }
+
+#eventsView .ev-map-section { margin: 0; padding: 14px; overflow: hidden; border: 0; border-radius: 24px; background: var(--surface); box-shadow: none; }
+#eventsView .ev-map-section::before { content: none; }
+#eventsView .ev-map-head { display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 6px 8px 14px; }
+#eventsView .ev-map-head h2 { margin: 0 0 4px; color: var(--ink); font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+#eventsView .ev-map-head p { margin: 0; color: var(--ink-soft); font-size: 13.5px; line-height: 1.4; }
+#eventsView .ev-map-canvas { position: relative; height: clamp(300px, 34vw, 420px); overflow: hidden; border: 0; border-radius: 18px; background: var(--pv-lav-soft); box-shadow: none; }
+#eventsView .ev-map-canvas #eventsExploreMap { position: absolute; inset: 0; height: 100%; background: var(--pv-lav-soft); }
+#eventsView .ev-map-empty { position: absolute; inset: 50% auto auto 50%; z-index: 500; display: block; height: auto; min-height: 0; width: max-content; max-width: min(84%, 360px); margin: 0; padding: 12px 20px; border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 500; line-height: 1.35; text-align: center; transform: translate(-50%, -50%); box-shadow: 0 6px 20px rgba(22, 19, 29, .12); pointer-events: none; }
+#eventsView .ev-map-controls { z-index: 500; }
+/* В светлой теме карта тоже светлая: базовый стиль затемняет плитки для «радара». */
+html:not([data-theme="dark"]) #eventsView .mf-dark-tiles { filter: none; }
+
+#eventsView .ev-section { display: flex; flex-direction: column; gap: 14px; margin: 0; min-width: 0; }
+#eventsView .ev-section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+#eventsView .ev-section-head::before, #eventsView .ev-section-head::after { content: none; }
+#eventsView .ev-section-head.is-hidden { display: none !important; }
+#eventsView .ev-section-count { color: var(--ink-soft); font-size: 13.5px; }
+#eventsView .ev-rec-banner { display: flex; align-items: center; gap: 18px; padding: 22px 24px; border-radius: 24px; background: var(--pv-orange); color: var(--pv-on-tone); }
+#eventsView .ev-rec-banner h2 { margin: 0 0 4px; color: inherit; font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+#eventsView .ev-rec-banner p { margin: 0; color: var(--pv-on-tone-soft); font-size: 14px; line-height: 1.4; }
+
+#eventsView .ev-week { padding: 18px; }
+#eventsView .ev-week-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+#eventsView .ev-week-head strong { color: var(--ink); font-size: 16px; font-weight: 600; }
+#eventsView .ev-week-nav { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--surface-muted, #f4f2f8); color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer; }
+#eventsView .ev-week-nav:hover { background: var(--hover); }
+#eventsView .ev-week-nav:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#eventsView .ev-week-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+#eventsView .ev-week-day { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 0; border-radius: 999px; color: var(--ink); }
+#eventsView .ev-week-day span { color: var(--ink-muted); font-size: 11.5px; }
+#eventsView .ev-week-day strong { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#eventsView .ev-week-day.is-today { background: var(--pv-lav); color: var(--pv-on-tone); }
+#eventsView .ev-week-day.is-today span { color: var(--pv-on-tone-soft); }
+#eventsView .ev-week-day.has-events::after { content: ""; width: 5px; height: 5px; margin-top: -2px; border-radius: 50%; background: var(--accent); }
+#eventsView .ev-week-note { margin: 12px 0 0; color: var(--ink-soft); font-size: 13px; text-align: center; }
+
+#eventsView .ev-pref { padding: 18px; }
+#eventsView .ev-pref h2 { margin: 0 0 4px; color: var(--ink); font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+#eventsView .ev-pref > p { margin: 0 0 14px; color: var(--ink-soft); font-size: 13px; line-height: 1.4; }
+#eventsView .ev-pref form { display: flex; flex-direction: column; gap: 12px; }
+#eventsView .ev-pref-interests { display: flex; flex-wrap: wrap; gap: 8px; }
+#eventsView .events-interest-row { display: contents; }
+#eventsView .event-interest-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 12px; border: 0; border-radius: 999px; background: var(--pv-lav); color: var(--pv-on-tone); font-size: 13px; font-weight: 500; }
+#eventsView .event-interest-chip:nth-child(3n + 1) { background: var(--pv-pink); }
+#eventsView .event-interest-chip:nth-child(3n) { background: var(--pv-green); }
+#eventsView .event-interest-chip button { min-width: 20px; min-height: 20px; padding: 0; border: 0; background: none; color: inherit; font-size: 14px; line-height: 1; cursor: pointer; }
+#eventsView .ev-pref-add { width: auto; min-height: 34px; padding: 4px 12px; border: 0; border-radius: 999px; background: var(--surface-muted, #f4f2f8); color: var(--ink); font: inherit; font-size: 13px; font-weight: 500; appearance: none; -webkit-appearance: none; cursor: pointer; }
+#eventsView .ev-pref-add option { background: var(--surface); color: var(--ink); }
+
+@media (max-width: 560px) {
+  #eventsView .pv-chips--plain { width: 100%; }
+  #eventsView .pv-chips--plain .pv-chip { flex: 1 1 0; justify-content: center; padding: 5px 8px; }
+  #eventsView .ev-rec-banner { align-items: flex-start; padding: 18px; gap: 12px; }
+  #eventsView .ev-week-nav { width: 44px; height: 44px; }
+}

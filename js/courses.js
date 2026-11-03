@@ -15,6 +15,7 @@
 
   const crsState = {
     tab: 'popular',
+    category: '',
     courses: [],
     current: null,
     lessonIdx: 0,
@@ -366,21 +367,19 @@
     return CRS_CAT_SLUG[cat] || 'other';
   }
 
-  function crsUpdateCatalogStats(courses) {
-    const list = courses || [];
-    const totalEl = $('crsStatTotal');
-    const studentsEl = $('crsStatStudents');
-    const ratingEl = $('crsStatRating');
-    if (totalEl) totalEl.textContent = String(list.length);
-    if (studentsEl) {
-      const sum = list.reduce((a, c) => a + (c.enrollments_count || 0), 0);
-      studentsEl.textContent = sum >= 1000 ? `${(sum / 1000).toFixed(1)}k` : String(sum);
-    }
-    if (ratingEl) {
-      const rated = list.filter(c => (c.rating_avg || 0) > 0);
-      const avg = rated.length ? rated.reduce((a, c) => a + c.rating_avg, 0) / rated.length : 0;
-      ratingEl.textContent = avg > 0 ? avg.toFixed(1) : '—';
-    }
+  function crsPluralCourses(n) {
+    const d = n % 10;
+    const dd = n % 100;
+    if (d === 1 && dd !== 11) return `${n} курс`;
+    if (d >= 2 && d <= 4 && (dd < 12 || dd > 14)) return `${n} курса`;
+    return `${n} курсов`;
+  }
+
+  function crsTogglePromo(show, total) {
+    $('crsPromo')?.classList.toggle('is-hidden', !show);
+    $('crsGrid')?.classList.toggle('is-hidden', !!show);
+    const count = $('crsPromoCount');
+    if (count) count.textContent = `${crsPluralCourses(total || 0)} в каталоге`;
   }
 
   function crsEmptyStateHtml({ iconId, variant, title, hint, btnId, btnLabel }) {
@@ -473,6 +472,7 @@
     const grid = $('crsGrid');
     const filterBar = document.querySelector('.crs-filter-bar');
     if (!grid) return;
+    crsTogglePromo(false);
 
     if (filterBar) {
       filterBar.classList.toggle('is-hidden', crsState.tab === 'drafts' || crsState.tab === 'my');
@@ -492,21 +492,20 @@
             : 'Создавайте и управляйте своими курсами после входа',
         });
         crsAttachGridIcons(grid);
-        crsUpdateCatalogStats([]);
         return;
       }
     }
 
-    const q = $('crsSearchInput')?.value?.trim() || '';
-    const tag = $('crsTagInput')?.value?.trim() || '';
-    const cat = $('crsCategoryInput')?.value || '';
-    const level = $('crsLevelInput')?.value || '';
-    const crsCacheKey = `courses_${crsState.tab}_${q}_${tag}_${cat}_${level}`;
+    const rawQuery = $('crsSearchInput')?.value?.trim() || '';
+    const isTag = rawQuery.startsWith('#');
+    const q = isTag ? '' : rawQuery;
+    const tag = isTag ? rawQuery.slice(1) : '';
+    const cat = crsState.category;
+    const crsCacheKey = `courses_${crsState.tab}_${q}_${tag}_${cat}`;
     if (window.MF_CACHE) {
       const cached = window.MF_CACHE.peek(crsCacheKey);
       if (cached && cached.length) {
         crsState.courses = cached;
-        crsUpdateCatalogStats(crsState.courses);
         grid.innerHTML = '';
         crsState.courses.forEach((c) => grid.appendChild(crsRenderCard(c)));
         crsAttachGridIcons(grid);
@@ -523,11 +522,9 @@
       if (q) params.set('q', q);
       if (tag) params.set('tag', tag);
       if (cat) params.set('category', cat);
-      if (level) params.set('level', level);
       const d = await api('/courses.php?' + params);
       crsState.courses = d.courses || [];
       if (window.MF_CACHE) window.MF_CACHE.set(crsCacheKey, [...crsState.courses]);
-      crsUpdateCatalogStats(crsState.courses);
       grid.innerHTML = '';
       if (!crsState.courses.length) {
         if (crsState.tab === 'drafts') {
@@ -553,23 +550,24 @@
           crsAttachGridIcons(grid);
           $('crsMyCreateBtn')?.addEventListener('click', () => crsOpenCreateModal());
         } else {
-          grid.innerHTML = crsEmptyStateHtml({
-            iconId: 'book',
-            variant: 'book',
-            title: 'Курсов пока нет',
-            hint: 'Станьте первым — создайте курс и поделитесь знаниями с сообществом',
-            btnId: 'crsEmptyCreateBtn',
-            btnLabel: '+ Создать курс',
-          });
-          crsAttachGridIcons(grid);
-          $('crsEmptyCreateBtn')?.addEventListener('click', () => crsOpenCreateModal());
+          const isCatalogTab = crsState.tab === 'popular' || crsState.tab === 'new';
+          if (isCatalogTab && !rawQuery && !cat) {
+            crsTogglePromo(true, 0);
+          } else {
+            grid.innerHTML = crsEmptyStateHtml({
+              iconId: 'book',
+              variant: 'book',
+              title: 'Ничего не нашлось',
+              hint: 'Попробуйте другую категорию, запрос или вкладку',
+            });
+            crsAttachGridIcons(grid);
+          }
         }
         return;
       }
       crsState.courses.forEach(c => grid.appendChild(crsRenderCard(c)));
       crsAttachGridIcons(grid);
     } catch (e) {
-      crsUpdateCatalogStats([]);
       grid.innerHTML = crsEmptyStateHtml({
         iconId: 'alarm',
         variant: 'error',
@@ -1617,9 +1615,18 @@
     });
 
     $('crsSearchInput')?.addEventListener('input', debounce(crsLoadList, 350));
-    $('crsTagInput')?.addEventListener('change', crsLoadList);
-    $('crsCategoryInput')?.addEventListener('change', crsLoadList);
-    $('crsLevelInput')?.addEventListener('change', crsLoadList);
+    document.querySelectorAll('[data-crs-cat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        crsState.category = btn.dataset.crsCat || '';
+        document.querySelectorAll('[data-crs-cat]').forEach(b => {
+          const on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        crsLoadList();
+      });
+    });
+    $('crsPromoCreateBtn')?.addEventListener('click', () => crsOpenCreateModal());
 
     $('crsCreateBtn')?.addEventListener('click', e => { e.preventDefault(); crsOpenCreateModal(); });
     $('crsCreateCloseBtn')?.addEventListener('click', () => crsCloseCreateModal());

@@ -2375,14 +2375,7 @@ function eventCoverStyle(event) {
 
 function evUpdateCatalogStats() {
   const all = eventState.events || [];
-  const rec = eventState.recommended || [];
-  const totalEl = $('evStatTotal');
-  const onlineEl = $('evStatOnline');
-  const recEl = $('evStatRec');
   const countEl = $('evListCount');
-  if (totalEl) totalEl.textContent = String(all.length);
-  if (onlineEl) onlineEl.textContent = String(all.filter(e => e.event_format === 'online').length);
-  if (recEl) recEl.textContent = String(rec.length);
   if (countEl) {
     const n = all.length;
     const word = n === 1 ? 'событие' : (n >= 2 && n <= 4 ? 'события' : 'событий');
@@ -2525,13 +2518,15 @@ function renderEvents() {
   const rec = $('recommendedEventsList');
   const list = $('eventsList');
   if (rec) {
-    rec.innerHTML = eventState.recommended.length
+    const hasRec = eventState.recommended.length > 0;
+    $('evRecHead')?.classList.toggle('is-hidden', !hasRec);
+    rec.classList.toggle('events-grid', hasRec);
+    rec.innerHTML = hasRec
       ? eventState.recommended.slice(0, 6).map(renderEventCard).join('')
-      : evEmptyStateHtml({
-          iconId: 'star',
-          title: 'Пока нет рекомендаций',
-          hint: 'Сохраните город и интересы — алгоритм подберёт события для вас',
-        });
+      : `<div class="ev-rec-banner">
+          <span class="pv-round pv-tone--white"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg></span>
+          <div><h2>Рекомендаций пока нет</h2><p>Укажите город и интересы — алгоритм начнёт подбирать события.</p></div>
+        </div>`;
     attachEventCardHandlers(rec);
     evAttachIcons(rec);
   }
@@ -2547,7 +2542,8 @@ function renderEvents() {
     evAttachIcons(list);
   }
   renderEventRail(eventState.recommended.length ? eventState.recommended : eventState.events);
-  const cityFilter = $('eventsCityInput')?.value.trim() || '';
+  evRenderWeek();
+  const cityFilter = '';
   const mapEvents = [];
   const seenIds = new Set();
   eventState.events.forEach((ev) => {
@@ -2564,12 +2560,59 @@ function renderEvents() {
   window.MF_EVENTS_MAP?.setExploreEvents(mapEvents, eventState.activeFormat, cityFilter);
 }
 
+var evWeekOffset = 0;
+
+function evPluralEvents(n) {
+  const d = n % 10;
+  const dd = n % 100;
+  if (d === 1 && dd !== 11) return `${n} событие`;
+  if (d >= 2 && d <= 4 && (dd < 12 || dd > 14)) return `${n} события`;
+  return `${n} событий`;
+}
+
+function evRenderWeek() {
+  const daysEl = $('evWeekDays');
+  if (!daysEl) return;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - ((today.getDay() + 6) % 7) + evWeekOffset * 7);
+  const dayKey = d => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+
+  const perDay = {};
+  const seen = new Set();
+  [...(eventState.events || []), ...(eventState.recommended || [])].forEach(ev => {
+    if (!ev?.id || seen.has(ev.id)) return;
+    seen.add(ev.id);
+    const start = new Date(String(ev.start_iso || ev.start_datetime || '').replace(' ', 'T'));
+    if (Number.isNaN(start.getTime())) return;
+    const key = dayKey(start);
+    perDay[key] = (perDay[key] || 0) + 1;
+  });
+
+  const names = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+  let weekTotal = 0;
+  daysEl.innerHTML = names.map((name, i) => {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    const n = perDay[dayKey(d)] || 0;
+    weekTotal += n;
+    const cls = [d.getTime() === today.getTime() ? 'is-today' : '', n ? 'has-events' : ''].filter(Boolean).join(' ');
+    return `<div class="ev-week-day ${cls}"${n ? ` title="${evPluralEvents(n)}"` : ''}><span>${name}</span><strong>${d.getDate()}</strong></div>`;
+  }).join('');
+
+  const thursday = new Date(monday);
+  thursday.setDate(monday.getDate() + 3);
+  const month = thursday.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' }).replace(' г.', '');
+  if ($('evWeekTitle')) $('evWeekTitle').textContent = month.charAt(0).toUpperCase() + month.slice(1);
+  const when = evWeekOffset === 0 ? 'На этой неделе' : 'На выбранной неделе';
+  if ($('evWeekNote')) $('evWeekNote').textContent = weekTotal ? `${when}: ${evPluralEvents(weekTotal)}` : `${when} событий нет`;
+}
+
 async function loadEvents() {
   const q = encodeURIComponent($('eventsSearchInput')?.value.trim() || '');
-  const city = encodeURIComponent($('eventsCityInput')?.value.trim() || '');
-  const category = encodeURIComponent($('eventsCategoryInput')?.value || '');
   const format = encodeURIComponent(eventState.activeFormat || '');
-  const cacheKey = `events_${q}_${city}_${category}_${format}`;
+  const cacheKey = `events_${q}_${format}`;
 
   // Show cached instantly
   if (window.MF_CACHE) {
@@ -2593,7 +2636,7 @@ async function loadEvents() {
 
   try {
     const [all, recommended] = await Promise.all([
-      api(`/events.php?q=${q}&city=${city}&category=${category}&format=${format}&limit=30`),
+      api(`/events.php?q=${q}&format=${format}&limit=30`),
       api('/events.php?recommended=1&limit=12'),
     ]);
     eventState.events = all.events || [];
@@ -2636,7 +2679,6 @@ async function loadEventPreferences() {
   try {
     const data = await api('/events.php?action=preferences');
     if ($('eventsUserCityInput')) $('eventsUserCityInput').value = data.city || '';
-    if ($('eventsCityInput') && data.city) $('eventsCityInput').value = data.city;
     eventState.preferenceInterests = data.interests || [];
     renderEventPreferences();
   } catch(e) {}
@@ -2644,7 +2686,6 @@ async function loadEventPreferences() {
 
 async function saveEventPreferences() {
   const city = $('eventsUserCityInput')?.value.trim() || '';
-  if ($('eventsCityInput')) $('eventsCityInput').value = city;
   await api('/events.php?action=preferences', {
     method:'POST',
     body: JSON.stringify({ action:'preferences', city, interests:eventState.preferenceInterests }),
@@ -2943,10 +2984,9 @@ function renderEventCoverPreview(url) {
 
 function attachEventsView() {
   // Search + filters
-  ['eventsSearchInput','eventsCityInput','eventsCategoryInput'].forEach(id => {
-    document.getElementById(id)?.addEventListener('input',  () => loadEvents());
-    document.getElementById(id)?.addEventListener('change', () => loadEvents());
-  });
+  document.getElementById('eventsSearchInput')?.addEventListener('input', () => loadEvents());
+  $('evWeekPrev')?.addEventListener('click', () => { evWeekOffset -= 1; evRenderWeek(); });
+  $('evWeekNext')?.addEventListener('click', () => { evWeekOffset += 1; evRenderWeek(); });
   // Format tabs
   $('eventsView')?.querySelectorAll('[data-event-format]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -3687,8 +3727,8 @@ function attachScrollAndPolling() {
         const q = searchInput.value.trim();
         if (q.startsWith('#') && q.length > 1) {
           showView('coursesView');
-          const tagEl = $('crsTagInput');
-          if (tagEl) tagEl.value = q.slice(1);
+          const crsSearch = $('crsSearchInput');
+          if (crsSearch) crsSearch.value = q;
           if (typeof crsLoadList === 'function') crsLoadList();
         }
       }

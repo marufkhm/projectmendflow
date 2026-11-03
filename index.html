@@ -64,15 +64,21 @@
   <link rel="stylesheet" href="/css/shell-sidebar.css?v=20261022-comfort-all-sections">
   <link rel="stylesheet" href="/css/shell-nav-only.css?v=20261022-auth-scroll">
   <link rel="stylesheet" href="/css/shell-auth-scroll.css?v=20261102-no-auth-sidebar">
-  <link rel="stylesheet" href="/css/shell-comfort-sections.css?v=20261022-auth-scroll">
+  <link rel="stylesheet" href="/css/shell-comfort-sections.css?v=20261104-social">
   <link rel="stylesheet" href="/css/prep.css?v=20261102-prep">
-  <link rel="stylesheet" href="/css/help.css?v=20261104-help">
+  <link rel="stylesheet" href="/css/help.css?v=20261104-social3">
+  <link rel="stylesheet" href="/css/ideas.css?v=20261104-ideas-board">
+  <link rel="stylesheet" href="/css/pastel.css?v=20261104-grid">
+  <link rel="stylesheet" href="/css/career.css?v=20261104-sections">
+  <link rel="stylesheet" href="/css/courses-view.css?v=20261104-sections">
+  <link rel="stylesheet" href="/css/projects-view.css?v=20261104-sections">
+  <link rel="stylesheet" href="/css/growth-view.css?v=20261104-sections">
   <link rel="stylesheet" href="/css/theme-fix.css?v=20261014-sidebar-mock">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script src="/js/mendflow-emojis.js?v=20260705-sparkles-ideas"></script>
   <script src="/js/onboarding.js?v=20260703"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="/js/events-map.js?v=20260930-osm"></script>
+  <script src="/js/events-map.js?v=20261104-sections"></script>
   <script src="/js/feed-ranking.js?v=20260929-token"></script>
   <script src="/js/mobile-ui.js?v=20260930-m1"></script>
   <script src="/js/pwa.js?v=20261104-help" defer></script>
@@ -1956,6 +1962,12 @@
 
         <section class="app-content">
           <main class="workspace app-view app-view-active" id="workspaceView">
+            <header class="pv-hero feed-hero">
+              <div class="pv-hero-copy">
+                <h1 class="pv-title">Что нового у своих</h1>
+                <p class="pv-sub">Посты, обсуждения и статьи людей из вашей сети.</p>
+              </div>
+            </header>
             <section class="workspace-grid workspace-grid-feed">
               <div class="feed-column workspace-main-feed">
                 <div class="feed-mode-bar" id="feedSectionBar">
@@ -2123,44 +2135,20 @@
           </main>
 
           <section class="panel section-view app-view career-view is-hidden" id="internshipsView">
-            <div class="career-catalog-wrap">
-              <header class="career-catalog-hero">
-                <div class="career-catalog-grid-bg" aria-hidden="true"></div>
-                <div class="career-catalog-orb career-catalog-orb--a" aria-hidden="true"></div>
-                <div class="career-catalog-orb career-catalog-orb--b" aria-hidden="true"></div>
-                <div class="career-catalog-orb career-catalog-orb--c" aria-hidden="true"></div>
-                <div class="career-catalog-hero-inner">
-                  <div class="career-catalog-hero-copy">
-                    <span class="career-catalog-kicker">Mendflow Career</span>
-                    <h1 class="career-catalog-title">Карьера</h1>
-                    <p class="career-catalog-sub">Вакансии от компаний Mendflow — среди людей, с которыми уже учишься и работаешь.</p>
-                  </div>
-                  <div class="career-header-actions">
-                    <button type="button" class="ghost-button career-hero-btn is-hidden" id="careerMyAppsBtn">Мои отклики</button>
-                    <button type="button" class="primary-button career-hero-btn career-catalog-create is-hidden" id="careerCreateVacancyBtn">
-                      <span class="career-catalog-create-glow" aria-hidden="true"></span>
-                      + Вакансия
-                    </button>
-                    <button type="button" class="ghost-button career-hero-btn is-hidden" id="careerCompanyAppsBtn">Отклики</button>
-                  </div>
+            <div class="pv-wrap career-board-wrap">
+              <header class="pv-hero">
+                <div class="pv-hero-copy">
+                  <h1 class="pv-title">Найдите работу среди своих</h1>
+                  <p class="pv-sub">Вакансии от компаний mendflow — рядом с людьми, с которыми вы уже учитесь и работаете.</p>
                 </div>
-                <div class="career-catalog-stats" id="careerCatalogStats" aria-label="Статистика карьеры">
-                  <div class="career-catalog-stat">
-                    <strong id="careerStatVacancies">—</strong>
-                    <span>вакансий</span>
-                  </div>
-                  <div class="career-catalog-stat">
-                    <strong id="careerStatCompanies">—</strong>
-                    <span>компаний</span>
-                  </div>
-                  <div class="career-catalog-stat">
-                    <strong id="careerStatMatch">—</strong>
-                    <span>подходит вам</span>
-                  </div>
+                <div class="career-header-actions">
+                  <button type="button" class="pv-btn career-hero-btn is-hidden" id="careerMyAppsBtn">Мои отклики <span class="pv-count" id="careerMyAppsCount">0</span></button>
+                  <button type="button" class="pv-cta career-hero-btn is-hidden" id="careerCreateVacancyBtn"><span aria-hidden="true">+</span> Вакансия</button>
+                  <button type="button" class="pv-btn career-hero-btn is-hidden" id="careerCompanyAppsBtn">Отклики</button>
                 </div>
               </header>
 
-              <div class="career-explore-panel">
+              <div class="career-explore-panel" id="careerExplore">
                 <div class="career-tabs tab-switch" id="careerTabs">
                   <button type="button" class="tab-button is-active" data-career-tab="feed">Вакансии</button>
                   <button type="button" class="tab-button is-hidden" data-career-tab="my_apps">Мои отклики</button>
@@ -2170,12 +2158,12 @@
 
                 <div class="career-panel" id="careerPanelFeed">
                   <div class="filter-bar filter-grid career-filters">
-                    <label class="career-filter-pill career-filter-pill--search">
-                      <span class="career-filter-pill-icon" data-mf-ico="search" data-mf-ico-size="16"></span>
-                      <input class="career-filter-input" id="internshipQuery" type="text" placeholder="Поиск по названию или компании…" autocomplete="off">
+                    <label class="pv-search career-filter-search">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+                      <input id="internshipQuery" type="text" placeholder="Должность или компания" autocomplete="off" aria-label="Поиск вакансий">
                     </label>
                     <label class="career-filter-pill career-filter-pill--select">
-                      <span class="career-filter-pill-icon" data-mf-ico="clock" data-mf-ico-size="16"></span>
+                      <span class="career-filter-pill-icon pv-tone--lav" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
                       <select class="career-filter-input career-filter-select" id="internshipScheduleFilter">
                         <option value="">График: любой</option>
                         <option value="full-time">Full-time</option>
@@ -2183,7 +2171,7 @@
                       </select>
                     </label>
                     <label class="career-filter-pill career-filter-pill--select">
-                      <span class="career-filter-pill-icon" data-mf-ico="grad" data-mf-ico-size="16"></span>
+                      <span class="career-filter-pill-icon pv-tone--pink" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5V16c1.5 1.3 3.3 2 5.5 2s4-.7 5.5-2v-4.5"/></svg></span>
                       <select class="career-filter-input career-filter-select" id="internshipEducationFilter">
                         <option value="">Образование: любое</option>
                         <option value="bachelor">Bachelor</option>
@@ -2191,7 +2179,7 @@
                       </select>
                     </label>
                     <label class="career-filter-pill career-filter-pill--select">
-                      <span class="career-filter-pill-icon" data-mf-ico="building" data-mf-ico-size="16"></span>
+                      <span class="career-filter-pill-icon pv-tone--green" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9.5L12 4l8 5.5V20z"/><path d="M9 20v-6h6v6M3 20h18"/></svg></span>
                       <select class="career-filter-input career-filter-select" id="internshipSpecialtyFilter">
                         <option value="">Специализация: любая</option>
                         <option value="frontend">Frontend</option>
@@ -2206,6 +2194,8 @@
                 </div>
               </div>
 
+              <div class="career-board">
+                <div class="career-board-main">
               <div class="career-panel career-panel-list" id="careerPanelFeedList">
                 <div class="career-vacancy-list" id="internshipGrid">
                   <div class="career-loading career-loading--hero">
@@ -2234,6 +2224,23 @@
                   <div id="careerPartnersList"></div>
                 </div>
               </div>
+                </div>
+                <aside class="career-board-side is-hidden" id="careerAside">
+                  <button type="button" class="career-side-card career-side-card--cv" id="careerCvCard">
+                    <span class="career-side-top">
+                      <span class="pv-round pv-tone--white"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5"/></svg></span>
+                      <span class="career-side-pct" id="careerCvPct">0%</span>
+                    </span>
+                    <strong id="careerCvTitle">Профиль CV</strong>
+                    <span class="career-side-bar"><span id="careerCvBar"></span></span>
+                    <span class="career-side-link">Дополнить профиль →</span>
+                  </button>
+                  <button type="button" class="career-side-card career-side-card--grow is-hidden" id="careerGrowCard" data-view-target="growthView">
+                    <strong>Пока ждёте — прокачайте навыки</strong>
+                    <span class="career-side-link" id="careerGrowText"></span>
+                  </button>
+                </aside>
+              </div>
             </div>
           </section>
 
@@ -2254,76 +2261,71 @@
 
           <!-- ══ COURSES VIEW ══════════════════════════════════════ -->
           <section class="panel section-view app-view courses-view is-hidden" id="coursesView">
-            <div class="crs-catalog-wrap">
-              <header class="crs-catalog-hero">
-                <div class="crs-catalog-grid-bg" aria-hidden="true"></div>
-                <div class="crs-catalog-orb crs-catalog-orb--a" aria-hidden="true"></div>
-                <div class="crs-catalog-orb crs-catalog-orb--b" aria-hidden="true"></div>
-                <div class="crs-catalog-orb crs-catalog-orb--c" aria-hidden="true"></div>
-                <div class="crs-catalog-hero-inner">
-                  <div class="crs-catalog-hero-copy">
-                    <span class="crs-catalog-kicker">Mendflow Academy</span>
-                    <h1 class="crs-catalog-title">Курсы</h1>
-                    <p class="crs-catalog-sub">Учитесь и делитесь знаниями — от дизайна и кода до AI и бизнеса.</p>
-                  </div>
-                  <button class="primary-button crs-catalog-create" id="crsCreateBtn" type="button">
-                    <span class="crs-catalog-create-glow" aria-hidden="true"></span>
-                    + Создать курс
-                  </button>
-                </div>
-                <div class="crs-catalog-stats" id="crsCatalogStats" aria-label="Статистика каталога">
-                  <div class="crs-catalog-stat">
-                    <strong id="crsStatTotal">—</strong>
-                    <span>в каталоге</span>
-                  </div>
-                  <div class="crs-catalog-stat">
-                    <strong id="crsStatStudents">—</strong>
-                    <span>студентов</span>
-                  </div>
-                  <div class="crs-catalog-stat">
-                    <strong id="crsStatRating">—</strong>
-                    <span>ср. рейтинг</span>
-                  </div>
-                </div>
+            <div class="pv-wrap crs-board">
+              <header class="pv-hero">
+                <h1 class="pv-title">Учитесь и делитесь знаниями</h1>
+                <button class="pv-cta" id="crsCreateBtn" type="button"><span aria-hidden="true">+</span> Создать курс</button>
               </header>
 
-              <div class="crs-explore-panel">
-                <div class="tab-switch crs-tabs">
-                  <button class="tab-button is-active" type="button" data-crs-tab="popular">Популярные</button>
-                  <button class="tab-button" type="button" data-crs-tab="new">Новые</button>
-                  <button class="tab-button" type="button" data-crs-tab="friends">От друзей</button>
-                  <button class="tab-button" type="button" data-crs-tab="my">Мои курсы</button>
-                  <button class="tab-button" type="button" data-crs-tab="drafts">Черновики</button>
-                </div>
-
-                <div class="filter-bar crs-filter-bar">
-                  <label class="crs-filter-pill crs-filter-pill--search">
-                    <span class="crs-filter-pill-icon" data-mf-ico="search" data-mf-ico-size="16"></span>
-                    <input class="crs-filter-input" id="crsSearchInput" type="search" placeholder="Поиск по названию…" autocomplete="off">
-                  </label>
-                  <label class="crs-filter-pill">
-                    <span class="crs-filter-pill-icon" data-mf-ico="memo" data-mf-ico-size="16"></span>
-                    <input class="crs-filter-input" id="crsTagInput" type="text" placeholder="#тег" autocomplete="off">
-                  </label>
-                  <label class="crs-filter-pill crs-filter-pill--select">
-                    <span class="crs-filter-pill-icon" data-mf-ico="book" data-mf-ico-size="16"></span>
-                    <select class="crs-filter-input crs-filter-select" id="crsCategoryInput">
-                      <option value="">Все категории</option>
-                      <option>Дизайн</option><option>Код</option><option>Бизнес</option>
-                      <option>Маркетинг</option><option>AI</option><option>Образование</option><option>Другое</option>
-                    </select>
-                  </label>
-                  <label class="crs-filter-pill crs-filter-pill--select">
-                    <span class="crs-filter-pill-icon" data-mf-ico="target" data-mf-ico-size="16"></span>
-                    <select class="crs-filter-input crs-filter-select" id="crsLevelInput">
-                      <option value="">Любой уровень</option>
-                      <option value="beginner">Начинающий</option>
-                      <option value="intermediate">Средний</option>
-                      <option value="advanced">Продвинутый</option>
-                    </select>
-                  </label>
-                </div>
+              <div class="pv-chips" role="group" aria-label="Категория курса">
+                <button type="button" class="pv-chip is-active" data-crs-cat="" aria-pressed="true">
+                  <span class="pv-chip-ico pv-tone--white"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span>Все
+                </button>
+                <button type="button" class="pv-chip" data-crs-cat="Дизайн" aria-pressed="false">
+                  <span class="pv-chip-ico pv-tone--pink"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16c1.5 0 2-1 1.5-2.2-.5-1.3.3-2.3 1.7-2.3H17a3 3 0 0 0 3-3c0-4.7-3.6-8.5-8-8.5z"/></svg></span>Дизайн
+                </button>
+                <button type="button" class="pv-chip" data-crs-cat="Код" aria-pressed="false">
+                  <span class="pv-chip-ico pv-tone--lav"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12"/></svg></span>Код
+                </button>
+                <button type="button" class="pv-chip" data-crs-cat="AI" aria-pressed="false">
+                  <span class="pv-chip-ico pv-tone--green"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l1.8 6.2L20 12l-6.2 1.8L12 20l-1.8-6.2L4 12l6.2-1.8z"/></svg></span>AI
+                </button>
+                <button type="button" class="pv-chip" data-crs-cat="Бизнес" aria-pressed="false">
+                  <span class="pv-chip-ico pv-tone--orange"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16l5-5 4 3 7-7M15 7h5v5"/></svg></span>Бизнес
+                </button>
               </div>
+
+              <div class="crs-nav-row">
+                <div class="pv-line-tabs">
+                  <button class="pv-line-tab is-active" type="button" data-crs-tab="popular">Популярные</button>
+                  <button class="pv-line-tab" type="button" data-crs-tab="new">Новые</button>
+                  <button class="pv-line-tab" type="button" data-crs-tab="friends">От друзей</button>
+                  <button class="pv-line-tab" type="button" data-crs-tab="my">Мои курсы</button>
+                  <button class="pv-line-tab" type="button" data-crs-tab="drafts">Черновики</button>
+                </div>
+                <label class="pv-search crs-filter-bar">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+                  <input id="crsSearchInput" type="search" placeholder="Название или #тег" autocomplete="off" aria-label="Поиск курсов">
+                </label>
+              </div>
+
+              <section class="crs-promo is-hidden" id="crsPromo">
+                <div class="crs-promo-banner">
+                  <div class="crs-promo-copy">
+                    <span class="crs-promo-count" id="crsPromoCount">0 курсов в каталоге</span>
+                    <h2>Станьте первым автором</h2>
+                    <p>Соберите курс из уроков и квизов. За первую публикацию — бейдж «Первый курс» в профиле.</p>
+                    <div class="crs-promo-actions">
+                      <button type="button" class="pv-btn pv-btn--dark" id="crsPromoCreateBtn">Создать курс</button>
+                      <button type="button" class="pv-btn" data-view-target="growthView">Учиться в «Развитии»</button>
+                    </div>
+                  </div>
+                  <svg class="crs-promo-art" viewBox="0 0 170 130" aria-hidden="true">
+                    <circle cx="36" cy="26" r="20" fill="#f6abe8"/><text x="36" y="34" text-anchor="middle" font-size="22" font-weight="700" fill="#16131d">?</text>
+                    <rect x="102" y="2" width="58" height="42" rx="10" fill="#fff"/><path d="M118 23l9 9 17-18" fill="none" stroke="#16131d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="14" y="56" width="122" height="20" rx="7" fill="#fff"/><rect x="66" y="56" width="8" height="20" fill="#f6abe8"/>
+                    <rect x="20" y="76" width="116" height="20" rx="7" fill="#fbc48d"/>
+                    <rect x="8" y="97" width="130" height="19" rx="7" fill="#16131d"/>
+                    <path d="M153 68l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5z" fill="#16131d"/>
+                  </svg>
+                </div>
+                <h3 class="pv-section-title">Из чего собрать курс</h3>
+                <div class="crs-parts">
+                  <div class="pv-card crs-part"><span class="pv-round pv-tone--lav"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v14c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-14c-4 0-6.5.5-8 2zM12 6.5v14"/></svg></span><div><strong>Уроки</strong><p>Текст и картинки</p></div></div>
+                  <div class="pv-card crs-part"><span class="pv-round pv-tone--orange"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="3"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><div><strong>Квизы</strong><p>Вопросы к урокам</p></div></div>
+                  <div class="pv-card crs-part"><span class="pv-round pv-tone--green"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 19.5h14"/></svg></span><div><strong>Публикация</strong><p>Предпросмотр и выход в каталог</p></div></div>
+                </div>
+              </section>
 
               <div class="mf-course-grid" id="crsGrid">
                 <div class="crs-loading crs-loading--hero">
@@ -2346,131 +2348,94 @@
 
           <!-- ══ EVENTS LIST VIEW ══════════════════════════════════ -->
           <section class="panel section-view app-view events-view is-hidden" id="eventsView">
-            <div class="ev-catalog-wrap">
-              <header class="ev-catalog-hero">
-                <div class="ev-catalog-grid-bg" aria-hidden="true"></div>
-                <div class="ev-catalog-orb ev-catalog-orb--a" aria-hidden="true"></div>
-                <div class="ev-catalog-orb ev-catalog-orb--b" aria-hidden="true"></div>
-                <div class="ev-catalog-orb ev-catalog-orb--c" aria-hidden="true"></div>
-                <div class="ev-catalog-hero-inner">
-                  <div class="ev-catalog-hero-copy">
-                    <span class="ev-catalog-kicker">Mendflow Events</span>
-                    <h1 class="ev-catalog-title">События</h1>
-                    <p class="ev-catalog-sub">Находите события, нетворкинг и образовательные встречи — онлайн и офлайн рядом с вами.</p>
-                  </div>
-                  <button class="primary-button ev-catalog-create" id="openEventCreateButton" type="button">
-                    <span class="ev-catalog-create-glow" aria-hidden="true"></span>
-                    + Создать мероприятие
-                  </button>
+            <div class="pv-wrap ev-board">
+              <header class="pv-hero">
+                <div class="pv-hero-copy">
+                  <h1 class="pv-title">Встречи рядом с вами</h1>
+                  <p class="pv-sub">Нетворкинг и образовательные события — онлайн и офлайн.</p>
                 </div>
-                <div class="ev-catalog-stats" id="evCatalogStats" aria-label="Статистика мероприятий">
-                  <div class="ev-catalog-stat">
-                    <strong id="evStatTotal">—</strong>
-                    <span>событий</span>
-                  </div>
-                  <div class="ev-catalog-stat">
-                    <strong id="evStatOnline">—</strong>
-                    <span>онлайн</span>
-                  </div>
-                  <div class="ev-catalog-stat">
-                    <strong id="evStatRec">—</strong>
-                    <span>рекомендуем</span>
-                  </div>
-                </div>
+                <button class="pv-cta" id="openEventCreateButton" type="button"><span aria-hidden="true">+</span> Создать мероприятие</button>
               </header>
 
-              <div class="ev-pref-panel panel">
-                <div class="ev-pref-copy">
-                  <span class="ev-pref-kicker">Smart match</span>
-                  <strong>Персонализация</strong>
-                  <p>Укажите город и интересы — Mendflow подберёт события специально для вас.</p>
-                </div>
-                <form class="ev-pref-form" id="eventsPreferencesForm">
-                  <label class="mf-events-city-pill ev-pref-city" for="eventsUserCityInput">
-                    <span class="mf-events-city-pill-icon" data-mf-ico="pin" data-mf-ico-size="18"></span>
-                    <input class="mf-events-city-input" id="eventsUserCityInput" type="text" placeholder="Ваш город" autocomplete="off">
-                  </label>
-                  <label class="ev-select-pill ev-select-pill--interest">
-                    <span class="ev-select-pill-icon" data-mf-ico="sparkles" data-mf-ico-size="16"></span>
-                    <select class="ev-filter-select ev-filter-select--interest" id="eventsInterestSelect">
-                      <option value="">+ Добавить интерес</option>
-                      <option>IT</option><option>AI</option><option>Стартапы</option>
-                      <option>Бизнес</option><option>Маркетинг</option><option>Финансы</option>
-                      <option>Дизайн</option><option>Спорт</option><option>Наука</option><option>Музыка</option>
-                    </select>
-                  </label>
-                  <button class="ev-pref-save" type="submit">Сохранить</button>
-                </form>
-                <div class="events-interest-row" id="eventsInterestRow"></div>
-              </div>
-
-              <div class="ev-explore-panel">
-                <div class="ev-filter-row">
-                  <label class="ev-search-pill">
-                    <span class="ev-search-pill-icon" data-mf-ico="search" data-mf-ico-size="18"></span>
-                    <input class="ev-search-input" id="eventsSearchInput" type="search" placeholder="Поиск по названию…" autocomplete="off">
-                  </label>
-                  <label class="mf-events-city-pill ev-filter-city" for="eventsCityInput">
-                    <span class="mf-events-city-pill-icon" data-mf-ico="pin" data-mf-ico-size="18"></span>
-                    <input class="mf-events-city-input" id="eventsCityInput" type="text" placeholder="Город" autocomplete="off">
-                  </label>
-                  <label class="ev-select-pill ev-select-pill--category">
-                    <span class="ev-select-pill-icon" data-mf-ico="target" data-mf-ico-size="16"></span>
-                    <select class="ev-filter-select ev-filter-select--category" id="eventsCategoryInput">
-                      <option value="">Все категории</option>
-                      <option>IT</option><option>AI</option><option>Бизнес</option>
-                      <option>Стартапы</option><option>Маркетинг</option><option>Финансы</option>
-                      <option>Дизайн</option><option>Образование</option><option>Другое</option>
-                    </select>
-                  </label>
-                </div>
-                <div class="ev-format-tabs events-format-tabs" role="tablist" aria-label="Формат мероприятия">
-                  <button class="ev-format-tab is-active" type="button" data-event-format="">Все</button>
-                  <button class="ev-format-tab" type="button" data-event-format="online"><span data-mf-ico="globe" data-mf-ico-size="15"></span> Онлайн</button>
-                  <button class="ev-format-tab" type="button" data-event-format="offline"><span data-mf-ico="pin" data-mf-ico-size="15"></span> Офлайн</button>
-                </div>
-              </div>
-
-              <section class="ev-map-section panel" id="eventsMapSection" aria-label="Карта мероприятий">
-                <div class="ev-map-head">
-                  <div>
-                    <p class="eyebrow">Event Radar</p>
-                    <h3>Найти рядом</h3>
-                    <p>Офлайн-мероприятия на интерактивной карте — кликните на маркер, чтобы открыть событие.</p>
-                  </div>
-                  <div class="ev-map-stats">
-                    <div class="ev-map-stat">
-                      <strong id="eventsMapCount">0</strong>
-                      <span>на карте</span>
+              <div class="ev-board-grid">
+                <div class="ev-board-main">
+                  <div class="ev-toolbar">
+                    <div class="pv-chips pv-chips--plain" role="tablist" aria-label="Формат мероприятия">
+                      <button class="pv-chip pv-chip--text is-active" type="button" data-event-format="">Все</button>
+                      <button class="pv-chip pv-chip--text" type="button" data-event-format="online">Онлайн</button>
+                      <button class="pv-chip pv-chip--text" type="button" data-event-format="offline">Офлайн</button>
                     </div>
+                    <label class="pv-search ev-toolbar-search">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+                      <input id="eventsSearchInput" type="search" placeholder="Название события" autocomplete="off" aria-label="Поиск событий">
+                    </label>
                   </div>
+
+                  <section class="pv-card ev-map-section" id="eventsMapSection" aria-label="Карта событий">
+                    <div class="ev-map-head">
+                      <div>
+                        <h2>Карта событий</h2>
+                        <p>Нажмите на метку, чтобы открыть событие</p>
+                      </div>
+                      <span class="pv-badge"><strong id="eventsMapCount">0</strong> на карте</span>
+                    </div>
+                    <div class="ev-map-canvas">
+                      <div id="eventsExploreMap"></div>
+                      <p class="ev-map-empty is-hidden" id="eventsMapEmpty"></p>
+                    </div>
+                  </section>
+
+                  <section class="ev-section ev-section--rec">
+                    <div class="ev-section-head" id="evRecHead">
+                      <h2 class="pv-section-title">Рекомендуем вам</h2>
+                    </div>
+                    <div class="events-grid" id="recommendedEventsList">
+                      <div class="ev-loading ev-loading--hero">
+                        <div class="ev-loading-pulse" aria-hidden="true"></div>
+                        <p>Загрузка рекомендаций…</p>
+                      </div>
+                    </div>
+                  </section>
                 </div>
-                <div class="ev-map-canvas">
-                  <div id="eventsExploreMap"></div>
-                  <p class="ev-map-empty is-hidden" id="eventsMapEmpty"></p>
-                </div>
-              </section>
+
+                <aside class="ev-board-side">
+                  <section class="pv-card ev-week" aria-label="Календарь событий">
+                    <div class="ev-week-head">
+                      <button type="button" class="ev-week-nav" id="evWeekPrev" aria-label="Предыдущая неделя">‹</button>
+                      <strong id="evWeekTitle"></strong>
+                      <button type="button" class="ev-week-nav" id="evWeekNext" aria-label="Следующая неделя">›</button>
+                    </div>
+                    <div class="ev-week-days" id="evWeekDays"></div>
+                    <p class="ev-week-note" id="evWeekNote"></p>
+                  </section>
+
+                  <section class="pv-card ev-pref">
+                    <h2>Подбор под вас</h2>
+                    <p>Подходящие события будут показываться первыми</p>
+                    <form id="eventsPreferencesForm">
+                      <label class="pv-search pv-search--muted">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+                        <input id="eventsUserCityInput" type="text" placeholder="Ваш город" autocomplete="off" aria-label="Ваш город">
+                      </label>
+                      <div class="ev-pref-interests">
+                        <div class="events-interest-row" id="eventsInterestRow"></div>
+                        <select class="ev-pref-add" id="eventsInterestSelect" aria-label="Добавить интерес">
+                          <option value="">+ Интерес</option>
+                          <option>IT</option><option>AI</option><option>Стартапы</option>
+                          <option>Бизнес</option><option>Маркетинг</option><option>Финансы</option>
+                          <option>Дизайн</option><option>Спорт</option><option>Наука</option><option>Музыка</option>
+                        </select>
+                      </div>
+                      <button class="pv-btn pv-btn--dark pv-btn--wide" type="submit">Сохранить</button>
+                    </form>
+                  </section>
+                </aside>
+              </div>
 
               <section class="ev-section">
                 <div class="ev-section-head">
                   <div class="ev-section-copy">
-                    <span class="ev-section-kicker">Для вас</span>
-                    <h2 class="ev-section-title"><span data-mf-ico="star" data-mf-ico-size="18"></span> Рекомендуемые</h2>
-                  </div>
-                </div>
-                <div class="events-grid" id="recommendedEventsList">
-                  <div class="ev-loading ev-loading--hero">
-                    <div class="ev-loading-pulse" aria-hidden="true"></div>
-                    <p>Загрузка рекомендаций…</p>
-                  </div>
-                </div>
-              </section>
-
-              <section class="ev-section">
-                <div class="ev-section-head">
-                  <div class="ev-section-copy">
-                    <span class="ev-section-kicker">Каталог</span>
-                    <h2 class="ev-section-title">Все мероприятия</h2>
+                    <h2 class="pv-section-title">Все мероприятия</h2>
                   </div>
                   <span class="ev-section-count" id="evListCount">—</span>
                 </div>
@@ -2486,55 +2451,33 @@
 
           <!-- ══ IDEAS & IMPROVEMENTS (PLATFORM) ═══════════════════ -->
           <section class="panel section-view app-view ideas-view is-hidden" id="ideasView">
-            <div class="fr-catalog-wrap">
-              <header class="fr-catalog-hero">
-                <div class="fr-catalog-grid-bg" aria-hidden="true"></div>
-                <div class="fr-catalog-orb fr-catalog-orb--a" aria-hidden="true"></div>
-                <div class="fr-catalog-orb fr-catalog-orb--b" aria-hidden="true"></div>
-                <div class="fr-catalog-orb fr-catalog-orb--c" aria-hidden="true"></div>
-                <div class="fr-catalog-hero-inner">
-                  <div class="fr-catalog-hero-copy">
-                    <span class="fr-catalog-kicker">Community Lab</span>
-                    <h1 class="fr-catalog-title">Идеи и улучшения</h1>
-                    <p class="fr-catalog-sub">Предлагайте улучшения Mendflow и голосуйте за идеи сообщества — лучшие попадают в roadmap.</p>
-                  </div>
-                  <button type="button" class="primary-button fr-catalog-create" id="frPlatformCreateBtn">
-                    <span class="fr-catalog-create-glow" aria-hidden="true"></span>
-                    + Предложить идею
-                  </button>
+            <div class="fr-board-wrap">
+              <header class="fr-board-hero">
+                <div class="fr-board-hero-copy">
+                  <h1 class="fr-board-title">Сделаем mendflow лучше вместе</h1>
+                  <p class="fr-board-sub">Предлагайте улучшения и голосуйте — лучшие идеи попадают в roadmap.</p>
                 </div>
-                <div class="fr-catalog-stats" id="frCatalogStats" aria-label="Статистика идей">
-                  <div class="fr-catalog-stat">
-                    <strong id="frStatTotal">—</strong>
-                    <span>идей</span>
-                  </div>
-                  <div class="fr-catalog-stat">
-                    <strong id="frStatVotes">—</strong>
-                    <span>голосов</span>
-                  </div>
-                  <div class="fr-catalog-stat">
-                    <strong id="frStatProgress">—</strong>
-                    <span>в работе</span>
-                  </div>
-                </div>
+                <button type="button" class="fr-board-cta" id="frPlatformCreateBtn">
+                  <span aria-hidden="true">+</span> Предложить идею
+                </button>
               </header>
 
-              <div class="fr-explore-panel">
-                <div class="fr-status-tabs" id="frStatusTabs" role="tablist" aria-label="Фильтр по статусу">
-                  <button type="button" class="fr-status-tab is-active" data-fr-filter="" role="tab">Все</button>
-                  <button type="button" class="fr-status-tab" data-fr-filter="proposed" role="tab">Предложено</button>
-                  <button type="button" class="fr-status-tab" data-fr-filter="reviewing" role="tab">На рассмотрении</button>
-                  <button type="button" class="fr-status-tab" data-fr-filter="in_progress" role="tab">В работе</button>
-                  <button type="button" class="fr-status-tab" data-fr-filter="done" role="tab">Готово</button>
-                </div>
-              </div>
-
-              <div class="fr-ideas-list" id="frPlatformList">
+              <div id="frPlatformList">
                 <div class="fr-loading fr-loading--hero">
                   <div class="fr-loading-pulse" aria-hidden="true"></div>
                   <p>Загрузка идей…</p>
                 </div>
               </div>
+
+              <aside class="fr-board-note">
+                <span class="fr-board-note-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 3.6 10.8c-.8.6-1.3 1.4-1.4 2.2H9.8c-.1-.8-.6-1.6-1.4-2.2A6 6 0 0 1 12 3z"/></svg>
+                </span>
+                <div>
+                  <h2>Как идея попадает в работу</h2>
+                  <p>Опишите проблему, а не готовое решение. Идеи с наибольшим числом голосов команда разбирает первыми.</p>
+                </div>
+              </aside>
             </div>
           </section>
 
@@ -3202,34 +3145,18 @@
            </div>
 
           <section class="panel section-view app-view network-view is-hidden" id="connectView">
-            <div class="net-catalog-wrap">
-              <header class="net-catalog-hero">
-                <div class="net-catalog-grid-bg" aria-hidden="true"></div>
-                <div class="net-catalog-orb net-catalog-orb--a" aria-hidden="true"></div>
-                <div class="net-catalog-orb net-catalog-orb--b" aria-hidden="true"></div>
-                <div class="net-catalog-orb net-catalog-orb--c" aria-hidden="true"></div>
-                <div class="net-catalog-hero-inner">
-                  <div class="net-catalog-hero-copy">
-                    <span class="net-catalog-kicker">Mendflow Network</span>
-                    <h1 class="net-catalog-title">Сеть</h1>
-                    <p class="net-catalog-sub">Исследуйте академическое сообщество и профессиональные связи — находите людей, вузы и компании.</p>
-                  </div>
-                </div>
-                <div class="net-catalog-stats" id="netCatalogStats" aria-label="Статистика сети">
-                  <div class="net-catalog-stat">
-                    <strong id="netStatPeople">—</strong>
-                    <span>людей</span>
-                  </div>
-                  <div class="net-catalog-stat">
-                    <strong id="netStatUnis">—</strong>
-                    <span>вузов</span>
-                  </div>
-                  <div class="net-catalog-stat">
-                    <strong id="netStatCompanies">—</strong>
-                    <span>компаний</span>
-                  </div>
+            <div class="pv-wrap net-board">
+              <header class="pv-hero">
+                <div class="pv-hero-copy">
+                  <h1 class="pv-title">Найдите своих людей</h1>
+                  <p class="pv-sub">Исследуйте академическое сообщество и профессиональные связи — находите людей, вузы и компании.</p>
                 </div>
               </header>
+              <div class="net-tiles" id="netCatalogStats" aria-label="Статистика сети">
+                <div class="net-tile pv-tone--lav"><strong id="netStatPeople">—</strong><span>людей</span></div>
+                <div class="net-tile pv-tone--pink"><strong id="netStatUnis">—</strong><span>вузов</span></div>
+                <div class="net-tile pv-tone--green"><strong id="netStatCompanies">—</strong><span>компаний</span></div>
+              </div>
 
               <div class="net-explore-panel">
                 <label class="net-search-pill">
@@ -3263,8 +3190,7 @@
               <section class="network-layout network-layout-reference">
                 <div class="net-results-bar">
                   <div class="net-results-bar-copy">
-                    <span class="net-results-kicker">Каталог</span>
-                    <h2 class="net-results-title">Участники сообщества</h2>
+                    <h2 class="pv-section-title">Участники сообщества</h2>
                   </div>
                   <span class="net-results-count" id="netResultsCount">—</span>
                 </div>
@@ -3287,7 +3213,7 @@
                 <button class="msg-new-chat-btn" id="chatNewBtn" type="button" title="Новый чат" aria-label="Новый чат" data-mf-ico="compose" data-mf-ico-size="22"></button>
               </div>
               <div class="msg-search-wrap">
-                <span class="msg-search-icon">🔍</span>
+                <span class="msg-search-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span>
                 <input class="msg-search-input" id="chatSearchInput" type="text" placeholder="Поиск по имени...">
               </div>
               <div class="msg-contact-list" id="chatContactsList">
@@ -3368,13 +3294,17 @@
           <section class="app-view pw-workspace is-hidden" id="projectsView">
 
             <!-- ═══ TABS: Мои проекты / Explore ═══ -->
+            <header class="pv-hero prj-hero">
+              <div class="pv-hero-copy">
+                <h1 class="pv-title">Соберите свой проект</h1>
+                <p class="pv-sub">Команда, задачи и результат — всё в одном месте и сразу в вашем профиле.</p>
+              </div>
+              <button class="pv-cta prj-new-btn" id="prjNewBtn" type="button"><span aria-hidden="true">+</span> Новый проект</button>
+            </header>
             <div class="prj-top-nav">
               <div class="prj-tabs">
                 <button class="prj-tab-btn is-active" data-prj-tab="my">Мои проекты</button>
                 <button class="prj-tab-btn" data-prj-tab="explore">Обзор</button>
-              </div>
-              <div class="prj-top-actions">
-              <button class="primary-button prj-new-btn" id="prjNewBtn" type="button">+ Новый проект</button>
               </div>
             </div>
 
@@ -3383,6 +3313,51 @@
               <div class="pw-project-grid" id="prjMyGrid">
                 <div class="prj-loading" id="prjMyLoading">Загрузка...</div>
               </div>
+              <section class="prj-tpl-section" aria-label="Шаблоны проектов">
+                <div class="prj-tpl-head">
+                  <h2 class="pv-section-title">Начните с шаблона</h2>
+                  <span class="prj-tpl-meta is-hidden" id="prjTplMeta">У вас пока нет проектов</span>
+                </div>
+                <div class="prj-tpl-grid">
+                  <button type="button" class="prj-tpl-card prj-tpl-card--lav" data-prj-start-template="startup">
+                    <span class="prj-tpl-top">
+                      <span class="prj-tpl-pill"><span class="prj-tpl-pill-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l5 5-9.5 9.5L5 20l1.5-5.5z"/><path d="M13 6l5 5"/></svg></span>Шаблон</span>
+                      <span class="prj-tpl-arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16l8-8M9.5 8H16v6.5"/></svg></span>
+                    </span>
+                    <strong>Стартап</strong>
+                    <span class="prj-tpl-desc">Задачи MVP, роли команды и wiki Product Vision.</span>
+                  </button>
+                  <button type="button" class="prj-tpl-card prj-tpl-card--orange" data-prj-start-template="coursework">
+                    <span class="prj-tpl-top">
+                      <span class="prj-tpl-pill"><span class="prj-tpl-pill-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v14c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-14c-4 0-6.5.5-8 2zM12 6.5v14"/></svg></span>Шаблон</span>
+                      <span class="prj-tpl-arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16l8-8M9.5 8H16v6.5"/></svg></span>
+                    </span>
+                    <strong>Курсовая</strong>
+                    <span class="prj-tpl-desc">Литобзор, методология и структура работы в wiki.</span>
+                  </button>
+                  <button type="button" class="prj-tpl-card prj-tpl-card--pink" data-prj-start-template="hackathon">
+                    <span class="prj-tpl-top">
+                      <span class="prj-tpl-pill"><span class="prj-tpl-pill-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></span>Шаблон</span>
+                      <span class="prj-tpl-arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16l8-8M9.5 8H16v6.5"/></svg></span>
+                    </span>
+                    <strong>Хакатон</strong>
+                    <span class="prj-tpl-desc">Быстрые задачи, роли и demo script.</span>
+                  </button>
+                  <button type="button" class="prj-tpl-card prj-tpl-card--blank" data-prj-start-template="">
+                    <span class="prj-tpl-top">
+                      <span class="prj-tpl-pill"><span class="prj-tpl-pill-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>С нуля</span>
+                      <span class="prj-tpl-arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16l8-8M9.5 8H16v6.5"/></svg></span>
+                    </span>
+                    <strong>Пустой проект</strong>
+                    <span class="prj-tpl-desc">Без этапов и ролей — настройте сами.</span>
+                  </button>
+                </div>
+              </section>
+              <aside class="pv-card prj-teaser">
+                <div class="prj-teaser-avatars is-hidden" id="prjTeaserAvatars" aria-hidden="true"></div>
+                <p>Хотите в чужую команду? Во вкладке «Обзор» — открытые проекты участников сети.</p>
+                <button type="button" class="pv-btn pv-btn--muted" id="prjTeaserBtn">Смотреть обзор</button>
+              </aside>
             </div>
 
             <!-- ═══ EXPLORE VIEW ═══ -->
@@ -7514,6 +7489,8 @@
 
   </style>
   <link rel="stylesheet" href="/mobile.css?v=20261013-phone" />
+  <link rel="stylesheet" href="/css/events-view.css?v=20261104-grid">
+  <link rel="stylesheet" href="/css/social-views.css?v=20261104-social4">
   <link rel="stylesheet" href="/css/right-rail-mock.css?v=20261022-comfort-all-sections" />
   <style id="mf-rail-mock-critical">
     /* Right rail mock — inline so updates ship with index.html (last in cascade) */
@@ -7984,10 +7961,10 @@
   <!-- Hidden avatar file input -->
   <input type="file" id="avatarFileInput" accept="image/*" hidden>
   <script src="/js/realtime.js?v=20261102-session-security"></script>
-  <script src="/js/courses.js?v=20261102-session-security"></script>
-  <script src="/js/growth.js?v=20261022-growth-budget"></script>
+  <script src="/js/courses.js?v=20261104-sections"></script>
+  <script src="/js/growth.js?v=20261104-sections"></script>
   <script src="/js/prep.js?v=20261102-prep" defer></script>
-  <script src="/js/help.js?v=20261104-help" defer></script>
+  <script src="/js/help.js?v=20261104-social" defer></script>
   <script src="/js/markdown-editor.js?v=20260701-media-proxy2"></script>
   <script src="/js/discussions.js?v=20260701-disc-hybrid"></script>
   <script src="/js/articles.js?v=20261102-session-security"></script>
@@ -8164,12 +8141,12 @@
     </div>
   </div>
 
-  <script src="/js/app.js?v=20261104-help"></script>
+  <script src="/js/app.js?v=20261104-sections"></script>
   <script src="/js/auth.js?v=20261102-session-security"></script>
-  <script src="/js/feed.js?v=20261104-help"></script>
+  <script src="/js/feed.js?v=20261104-sections"></script>
   <script src="/js/chat.js?v=20261102-session-security"></script>
-  <script src="/js/projects.js?v=20261022-budget-3s"></script>
-  <script src="/js/profile.js?v=20261102-session-security"></script>
+  <script src="/js/projects.js?v=20261104-sections"></script>
+  <script src="/js/profile.js?v=20261104-sections"></script>
   <script src="/js/boot.js?v=20261022-budget-3s"></script>
   <script src="/js/ux-engine.js?v=20261022-perf-nav"></script>
   <script src="/js/legal.js?v=20261006-split"></script>

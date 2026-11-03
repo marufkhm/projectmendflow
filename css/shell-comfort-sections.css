@@ -258,3 +258,24 @@
     font-size: 14px;
   }
 }
+
+/* Единая сетка страницы: панель поиска и контент делят одну колонку и занимают всю ширину. */
+#appShell { align-content: start; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.page-shell { box-sizing: border-box; }
+
+@media (min-width: 1024px) {
+  body.mf-desktop-shell-nav:not(.mf-auth-open) .page-shell { padding: 24px 24px 40px; }
+  body.mf-desktop-shell-nav #appShell { width: 100%; max-width: none; margin: 0; row-gap: 16px; }
+  body.mf-desktop-shell-nav .app-content { max-width: none; }
+  body.mf-desktop-shell-nav #appShell > .app-topbar.topbar-future { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 0; margin: 0; padding: 0 !important; }
+  body.mf-desktop-shell-nav .app-topbar .topbar-search-wrap { flex: 0 1 600px; min-width: 0; margin: 0; }
+  body.mf-desktop-shell-nav .app-topbar .topbar-status { flex: 0 0 auto; justify-content: flex-end; margin: 0 0 0 auto; padding: 0 !important; background: none; border: 0; box-shadow: none; }
+
+  /* Разделы занимают всю колонку: левый и правый край совпадают с панелью поиска. */
+  body.mf-desktop-shell-nav .app-content > #projectsView.pw-workspace.app-view-active { width: 100%; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+  body.mf-desktop-shell-nav .app-content > #clientProfileView { width: 100%; max-width: none; margin: 0; padding: 0 0 36px !important; }
+  body.mf-desktop-shell-nav .app-content > #chatsView.msg-view.app-view-active { width: 100%; max-width: none; margin: 0; }
+}
+
+html:not([data-theme="dark"]) body.mf-desktop-shell-nav .page-shell,
+html:not([data-theme="dark"]) body.mf-app-active .page-shell { background: #f2f1f7; }

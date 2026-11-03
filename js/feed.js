@@ -4895,28 +4895,124 @@ var FR_STATUS_CLASS = {
   done: 'fr-st-done',
   declined: 'fr-st-declined',
 };
-var frState = { scope: 'platform', ideas: [], createProjectId: null, statusFilter: '' };
+var frState = { scope: 'platform', ideas: [], createProjectId: null };
 
-function frUpdateCatalogStats(ideas) {
-  const list = ideas || [];
-  const totalEl = $('frStatTotal');
-  const votesEl = $('frStatVotes');
-  const progEl = $('frStatProgress');
-  if (totalEl) totalEl.textContent = String(list.length);
-  if (votesEl) {
-    const sum = list.reduce((a, i) => a + (i.votes || 0), 0);
-    votesEl.textContent = sum >= 1000 ? `${(sum / 1000).toFixed(1)}k` : String(sum);
-  }
-  if (progEl) {
-    const n = list.filter(i => i.status === 'in_progress' || i.status === 'reviewing').length;
-    progEl.textContent = String(n);
-  }
+var FR_BOARD_ICON_ATTRS = 'viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+var FR_BOARD_COLUMNS = [
+  {
+    status: 'proposed',
+    hint: 'Голосуйте за то, что нужно вам, или предложите своё.',
+    emptyHint: 'Будьте первым — опишите, что сделает mendflow лучше.',
+    icon: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 3.6 10.8c-.8.6-1.3 1.4-1.4 2.2H9.8c-.1-.8-.6-1.6-1.4-2.2A6 6 0 0 1 12 3z"/>',
+  },
+  {
+    status: 'reviewing',
+    hint: 'Команда обсуждает эти идеи.',
+    icon: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+  },
+  {
+    status: 'in_progress',
+    hint: 'Уже делаем.',
+    icon: '<path d="M14.7 6.3a4 4 0 0 0-5.2 5.2L3 18l3 3 6.5-6.5a4 4 0 0 0 5.2-5.2l-2.6 2.6-2.5-.5-.5-2.5z"/>',
+  },
+  {
+    status: 'done',
+    hint: 'Выпущено благодаря сообществу.',
+    icon: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  },
+];
+var FR_BOARD_DESC_LIMIT = 160;
+
+function frRenderBoardCard(idea) {
+  const card = document.createElement('article');
+  card.className = 'fr-board-card';
+  card.dataset.ideaId = idea.id;
+  const desc = idea.description || '';
+  const isLong = desc.length > FR_BOARD_DESC_LIMIT;
+  const modBtn = idea.can_moderate
+    ? `<button type="button" class="fr-board-card-link" data-fr-status>Статус</button>`
+    : '';
+  const delBtn = (idea.is_author || idea.can_moderate)
+    ? `<button type="button" class="fr-board-card-link" data-fr-del>Удалить</button>`
+    : '';
+  card.innerHTML = `
+    <h3 class="fr-board-card-title">${esc(idea.title)}</h3>
+    ${desc ? `<p class="fr-board-card-desc${isLong ? ' is-clamped' : ''}">${esc(desc)}</p>` : ''}
+    ${isLong ? `<button type="button" class="fr-board-card-link" data-fr-more aria-expanded="false">Показать полностью</button>` : ''}
+    ${idea.status === 'declined' && idea.decline_reason ? `<p class="fr-decline-reason">${esc(idea.decline_reason)}</p>` : ''}
+    <p class="fr-board-card-meta">${esc(idea.author || 'Автор')} · ${esc(idea.time_ago || '')}</p>
+    <div class="fr-board-card-foot">
+      <button type="button" class="fr-board-vote ${idea.i_voted ? 'is-voted' : ''}" data-fr-vote aria-pressed="${idea.i_voted ? 'true' : 'false'}" aria-label="Голосовать за идею, голосов: ${idea.votes || 0}">
+        <span aria-hidden="true">▲</span> ${idea.votes || 0}
+      </button>
+      ${modBtn || delBtn ? `<span class="fr-board-card-actions">${modBtn}${delBtn}</span>` : ''}
+    </div>`;
+  card.querySelector('[data-fr-vote]').addEventListener('click', () => frToggleVote(idea.id));
+  card.querySelector('[data-fr-status]')?.addEventListener('click', () => frOpenStatusModal(idea));
+  card.querySelector('[data-fr-del]')?.addEventListener('click', () => frDeleteIdea(idea.id));
+  card.querySelector('[data-fr-more]')?.addEventListener('click', e => {
+    const clamped = card.querySelector('.fr-board-card-desc').classList.toggle('is-clamped');
+    e.currentTarget.textContent = clamped ? 'Показать полностью' : 'Свернуть';
+    e.currentTarget.setAttribute('aria-expanded', clamped ? 'false' : 'true');
+  });
+  return card;
 }
 
-function frFilterIdeas(ideas) {
-  const f = frState.statusFilter;
-  if (!f || frState.scope !== 'platform') return ideas;
-  return ideas.filter(i => i.status === f);
+function frOpenPlatformCreate() {
+  frState.scope = 'platform';
+  frState.createProjectId = null;
+  frOpenCreateModal();
+}
+
+function frRenderBoard(listEl, ideas) {
+  const declinedWasOpen = !!listEl.querySelector('.fr-board-declined')?.open;
+  // После голосования порядок пересчитывается здесь; sort стабилен, при равенстве остаётся порядок API.
+  const byStatus = status => ideas
+    .filter(i => i.status === status)
+    .sort((a, b) => (b.votes || 0) - (a.votes || 0));
+
+  const board = document.createElement('div');
+  board.className = 'fr-board';
+  FR_BOARD_COLUMNS.forEach(col => {
+    const items = byStatus(col.status);
+    const column = document.createElement('section');
+    column.className = `fr-board-col fr-board-col--${col.status}`;
+    column.innerHTML = `
+      <header class="fr-board-col-head">
+        <span class="fr-board-pill">
+          <span class="fr-board-pill-icon" aria-hidden="true"><svg ${FR_BOARD_ICON_ATTRS}>${col.icon}</svg></span>
+          <h2>${esc(FR_STATUS_LABELS[col.status])}</h2>
+        </span>
+        <span class="fr-board-count" aria-label="Идей: ${items.length}">${items.length}</span>
+      </header>
+      <p class="fr-board-col-hint">${esc((!items.length && col.emptyHint) || col.hint)}</p>
+      <div class="fr-board-col-body${items.length ? '' : ' is-empty'}"></div>`;
+    const body = column.querySelector('.fr-board-col-body');
+    items.forEach(idea => body.appendChild(frRenderBoardCard(idea)));
+    if (col.status === 'proposed') {
+      const add = document.createElement('button');
+      add.type = 'button';
+      add.className = 'fr-board-add';
+      add.innerHTML = '<span aria-hidden="true">+</span> Новая идея';
+      add.addEventListener('click', frOpenPlatformCreate);
+      column.appendChild(add);
+    }
+    board.appendChild(column);
+  });
+
+  listEl.innerHTML = '';
+  listEl.appendChild(board);
+
+  const declined = byStatus('declined');
+  if (declined.length) {
+    const details = document.createElement('details');
+    details.className = 'fr-board-declined';
+    details.open = declinedWasOpen;
+    details.innerHTML = `<summary>${esc(FR_STATUS_LABELS.declined)} · ${declined.length}</summary><div class="fr-board-declined-list"></div>`;
+    const declinedList = details.querySelector('.fr-board-declined-list');
+    declined.forEach(idea => declinedList.appendChild(frRenderBoardCard(idea)));
+    listEl.appendChild(details);
+  }
 }
 
 function frEmptyStateHtml({ iconId, variant, title, hint, btnId, btnLabel }) {
@@ -4987,21 +5083,21 @@ function frRenderIdeaCard(idea) {
 
 function frRenderList(listEl, ideas, opts = {}) {
   if (!listEl) return;
+  if (opts.scope === 'platform') {
+    frRenderBoard(listEl, ideas);
+    return;
+  }
   listEl.innerHTML = '';
-  const filtered = frFilterIdeas(ideas);
-  if (!filtered.length) {
-    const isFiltered = frState.scope === 'platform' && frState.statusFilter;
+  if (!ideas.length) {
     listEl.innerHTML = frEmptyStateHtml({
       iconId: 'sparkles',
-      variant: isFiltered ? 'filter' : 'sparkles',
-      title: isFiltered ? 'Нет идей с таким статусом' : 'Пока нет идей',
-      hint: isFiltered
-        ? 'Попробуйте другой фильтр или предложите новую идею'
-        : 'Будьте первым — опишите улучшение, которое сделает Mendflow лучше',
-      btnId: !isFiltered && opts.showCreate ? 'frEmptyCreateBtn' : '',
+      variant: 'sparkles',
+      title: 'Пока нет идей',
+      hint: 'Будьте первым — опишите улучшение, которое сделает Mendflow лучше',
+      btnId: opts.showCreate ? 'frEmptyCreateBtn' : '',
       btnLabel: '+ Предложить идею',
     });
-    if (!isFiltered && opts.showCreate) {
+    if (opts.showCreate) {
       $('frEmptyCreateBtn')?.addEventListener('click', () => {
         frState.scope = opts.scope || 'platform';
         frState.createProjectId = opts.projectId || null;
@@ -5011,7 +5107,7 @@ function frRenderList(listEl, ideas, opts = {}) {
     frAttachIcons(listEl);
     return;
   }
-  filtered.forEach(idea => listEl.appendChild(frRenderIdeaCard(idea)));
+  ideas.forEach(idea => listEl.appendChild(frRenderIdeaCard(idea)));
 }
 
 async function frLoadPlatformIdeas() {
@@ -5023,7 +5119,6 @@ async function frLoadPlatformIdeas() {
     const cached = window.MF_CACHE.peek(frCacheKey);
     if (cached && cached.length) {
       frState.ideas = cached;
-      frUpdateCatalogStats(frState.ideas);
       frRenderList(list, frState.ideas, { showCreate: true, scope: 'platform' });
     } else if (list) {
       list.innerHTML = frLoadingHtml();
@@ -5035,11 +5130,9 @@ async function frLoadPlatformIdeas() {
     const d = await api('/feature_requests.php?platform=1');
     frState.ideas = d.ideas || [];
     if (window.MF_CACHE) window.MF_CACHE.set(frCacheKey, [...frState.ideas]);
-    frUpdateCatalogStats(frState.ideas);
     frRenderList(list, frState.ideas, { showCreate: true, scope: 'platform' });
   } catch (e) {
     if (frState.ideas?.length) return;
-    frUpdateCatalogStats([]);
     if (list) {
       list.innerHTML = frEmptyStateHtml({
         iconId: 'alarm',
@@ -5200,26 +5293,11 @@ async function frDeleteIdea(ideaId) {
 }
 
 function attachFeatureIdeasEvents() {
-  $('frPlatformCreateBtn')?.addEventListener('click', () => {
-    frState.scope = 'platform';
-    frState.createProjectId = null;
-    frOpenCreateModal();
-  });
+  $('frPlatformCreateBtn')?.addEventListener('click', frOpenPlatformCreate);
   $('frProjectCreateBtn')?.addEventListener('click', () => {
     frState.scope = 'project';
     frState.createProjectId = prjState.currentProject?.id || null;
     frOpenCreateModal();
-  });
-  document.querySelectorAll('[data-fr-filter]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      frState.statusFilter = btn.dataset.frFilter || '';
-      document.querySelectorAll('[data-fr-filter]').forEach(b => {
-        b.classList.toggle('is-active', b === btn);
-      });
-      if (frState.scope === 'platform') {
-        frRenderList($('frPlatformList'), frState.ideas, { showCreate: true, scope: 'platform' });
-      }
-    });
   });
   $('frCreateCloseBtn')?.addEventListener('click', () => prjHideModal('frCreateBackdrop'));
   $('frCreateCancelBtn')?.addEventListener('click', () => prjHideModal('frCreateBackdrop'));
@@ -5257,31 +5335,20 @@ function careerFormatLabel(v) {
   return { office: 'Office', remote: 'Remote', hybrid: 'Hybrid' }[v] || v || '';
 }
 
-function careerUpdateCatalogStats(vacancies) {
-  const list = vacancies || [];
-  const vacEl = $('careerStatVacancies');
-  const coEl = $('careerStatCompanies');
-  const matchEl = $('careerStatMatch');
-  if (vacEl) vacEl.textContent = String(list.length);
-  if (coEl) {
-    const n = new Set(list.map(v => v.company_name).filter(Boolean)).size;
-    coEl.textContent = String(n);
-  }
-  if (matchEl) {
-    const n = list.filter(v => v.relevance > 0 || v.i_applied).length;
-    matchEl.textContent = String(n);
-  }
-}
+var CAREER_EMPTY_ICONS = {
+  building: '<path d="M4 20V9.5L12 4l8 5.5V20z"/><path d="M9 20v-6h6v6M3 20h18"/>',
+  compose: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  people: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5c1.9.8 3 2.8 3 5.5"/>',
+  rocket: '<path d="M12 3c3.5 2 5 5.5 5 9l-2 4H9l-2-4c0-3.5 1.5-7 5-9z"/><circle cx="12" cy="10" r="1.8"/><path d="M9.5 19.5L12 22l2.5-2.5"/>',
+  alarm: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5M12 16v.5"/>',
+};
 
 function careerEmptyStateHtml({ iconId, variant, title, hint, btnId, btnLabel, btnClass }) {
-  const mod = variant || iconId || 'building';
+  const icon = CAREER_EMPTY_ICONS[iconId] || CAREER_EMPTY_ICONS.building;
   return `
-    <div class="career-empty-state">
-      <div class="career-empty-state-icon career-empty-state-icon--${esc(mod)}" aria-hidden="true">
-        <div class="career-empty-state-icon-ring"></div>
-        <div class="career-empty-state-icon-orb career-empty-state-icon-orb--a"></div>
-        <div class="career-empty-state-icon-orb career-empty-state-icon-orb--b"></div>
-        <span class="career-empty-state-icon-glyph" data-mf-ico="${esc(iconId || 'building')}" data-mf-ico-size="44"></span>
+    <div class="career-empty-state career-empty-state--${esc(variant || iconId || 'building')}">
+      <div class="career-empty-state-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>
       </div>
       <h3>${title}</h3>
       <p>${hint}</p>
@@ -5313,8 +5380,47 @@ function careerUpdateRoleUI() {
   if (isStudent && careerState.tab === 'company') careerState.tab = 'feed';
 }
 
+function careerFiltersActive() {
+  return ['internshipQuery', 'internshipScheduleFilter', 'internshipEducationFilter', 'internshipSpecialtyFilter']
+    .some(id => ($(id)?.value || '').trim());
+}
+
+function careerResetFilters() {
+  ['internshipQuery', 'internshipScheduleFilter', 'internshipEducationFilter', 'internshipSpecialtyFilter']
+    .forEach(id => { if ($(id)) $(id).value = ''; });
+  careerLoadFeed();
+}
+
+function careerSyncAside(tab) {
+  const isStudent = !isCompanyAccount() && !isUniversityAccount();
+  const show = isStudent && tab === 'feed';
+  $('careerAside')?.classList.toggle('is-hidden', !show);
+  // Студенту вкладки нужны только вне ленты: туда он попадает кнопкой «Мои отклики».
+  $('careerTabs')?.classList.toggle('is-hidden', isStudent && tab === 'feed');
+  if (!show) return;
+  const pct = mfProfileCvPercent(loadProfile(currentUser?.id));
+  if ($('careerCvPct')) $('careerCvPct').textContent = `${pct}%`;
+  if ($('careerCvBar')) $('careerCvBar').style.width = `${pct}%`;
+  if ($('careerCvTitle')) $('careerCvTitle').textContent = `Профиль CV заполнен на ${pct}%`;
+  if (window.MF_S3_DEMO_ONLY) return;
+  api('/growth.php?action=map').then(d => {
+    const n = +d?.stats?.available || 0;
+    $('careerGrowCard')?.classList.toggle('is-hidden', !n);
+    if ($('careerGrowText') && n) $('careerGrowText').textContent = `Доступно тем пути ${d.role?.name || ''}: ${n} →`;
+  }).catch(() => $('careerGrowCard')?.classList.add('is-hidden'));
+}
+
+function careerLoadAppsCount() {
+  if (isCompanyAccount() || isUniversityAccount() || !currentToken) return;
+  api('/jobs.php?action=my_applications').then(d => {
+    if ($('careerMyAppsCount')) $('careerMyAppsCount').textContent = String((d.applications || []).length);
+  }).catch(() => {});
+}
+
 function careerSwitchTab(tab) {
   careerState.tab = tab;
+  careerSyncAside(tab);
+  careerLoadAppsCount();
   document.querySelectorAll('[data-career-tab]').forEach(btn => {
     btn.classList.toggle('is-active', btn.dataset.careerTab === tab);
   });
@@ -5445,14 +5551,36 @@ function careerRenderList(el, items, opts) {
   if (!el) return;
   el.innerHTML = '';
   if (!items.length) {
+    if (!opts?.companyMode) {
+      const filtered = careerFiltersActive();
+      el.innerHTML = `
+        <div class="career-empty-card">
+          <svg class="career-empty-art" viewBox="0 0 150 140" aria-hidden="true">
+            <circle cx="70" cy="74" r="62" fill="#d2c6fb"/><circle cx="128" cy="24" r="14" fill="#fbc48d"/>
+            <path d="M6 22l2.5 6.5L15 31l-6.5 2.5L6 40l-2.5-6.5L-3 31l6.5-2.5z" fill="#16131d" transform="translate(4 -2)"/>
+            <rect x="52" y="30" width="36" height="24" rx="8" fill="none" stroke="#16131d" stroke-width="7"/>
+            <rect x="26" y="46" width="88" height="62" rx="11" fill="#16131d"/><rect x="26" y="70" width="88" height="7" fill="#f6abe8"/>
+          </svg>
+          <div class="career-empty-copy">
+            <h3>${filtered ? 'Ничего не нашлось' : 'Вакансий пока нет'}</h3>
+            <p>${filtered
+              ? 'Под эти фильтры вакансий нет. Сбросьте их или попробуйте другой запрос.'
+              : 'Новые роли появятся здесь. Заполните профиль CV, чтобы откликнуться сразу, как только подходящая вакансия появится.'}</p>
+            <div class="career-empty-actions">
+              <button type="button" class="pv-btn pv-btn--dark" data-view-target="clientProfileView">Заполнить профиль</button>
+              ${filtered ? '<button type="button" class="pv-btn pv-btn--muted" id="careerResetFiltersBtn">Сбросить фильтры</button>' : ''}
+            </div>
+          </div>
+        </div>`;
+      $('careerResetFiltersBtn')?.addEventListener('click', careerResetFilters);
+      return;
+    }
     el.innerHTML = careerEmptyStateHtml({
-      iconId: opts?.companyMode ? 'compose' : 'building',
-      variant: opts?.companyMode ? 'company' : 'vacancy',
-      title: opts?.companyMode ? 'Нет ваших вакансий' : 'Пока нет вакансий',
-      hint: opts?.companyMode
-        ? 'Создайте первую вакансию — кандидаты из Mendflow увидят её в каталоге'
-        : 'Попробуйте изменить фильтры или зайдите позже — новые роли появляются регулярно',
-      btnId: opts?.companyMode ? 'careerEmptyCreateBtn' : '',
+      iconId: 'compose',
+      variant: 'company',
+      title: 'Нет ваших вакансий',
+      hint: 'Создайте первую вакансию — кандидаты из Mendflow увидят её в каталоге',
+      btnId: 'careerEmptyCreateBtn',
       btnLabel: '+ Вакансия',
     });
     if (opts?.companyMode) {
@@ -5471,10 +5599,8 @@ async function careerLoadFeed() {
   try {
     const d = await api(`/jobs.php?${careerFilterParams()}`);
     careerState.vacancies = d.vacancies || [];
-    careerUpdateCatalogStats(careerState.vacancies);
     careerRenderList(list, careerState.vacancies);
   } catch (e) {
-    careerUpdateCatalogStats([]);
     if (list) {
       list.innerHTML = careerEmptyStateHtml({
         iconId: 'alarm',
@@ -6006,6 +6132,7 @@ function attachCareerEvents() {
     btn.addEventListener('click', () => careerSwitchTab(btn.dataset.careerTab));
   });
   $('careerCreateVacancyBtn')?.addEventListener('click', () => careerOpenCreateModal());
+  $('careerCvCard')?.addEventListener('click', () => showView('clientProfileView'));
   $('careerMyAppsBtn')?.addEventListener('click', () => careerSwitchTab('my_apps'));
   $('careerCompanyAppsBtn')?.addEventListener('click', () => {
     careerSwitchTab('company');
@@ -6098,6 +6225,13 @@ function attachProjectsView() {
     e.preventDefault();
     prjOpenCreateProjectModal();
   });
+  document.querySelectorAll('[data-prj-start-template]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      prjOpenCreateProjectModal();
+      if (resolveAuthToken()) prjSelectTemplate(btn.dataset.prjStartTemplate);
+    });
+  });
+  $('prjTeaserBtn')?.addEventListener('click', () => document.querySelector('[data-prj-tab="explore"]')?.click());
   $('prjModalCloseBtn')?.addEventListener('click', () => prjHideModal('prjCreateBackdrop'));
   $('prjCreateCancelBtn')?.addEventListener('click',() => prjHideModal('prjCreateBackdrop'));
   $('prjCreateBackdrop')?.addEventListener('click', e => {

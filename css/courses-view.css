@@ -1,0 +1,41 @@
+/* Mendflow «Курсы»: шапка, категории, вкладки и заглушка пустого каталога (js/courses.js). */
+#coursesView .crs-nav-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+#coursesView .pv-line-tabs { display: flex; gap: 22px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+#coursesView .pv-line-tab { flex: 0 0 auto; min-height: 44px; padding: 8px 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--ink-soft); font-size: 14.5px; font-weight: 500; cursor: pointer; }
+#coursesView .pv-line-tab:hover { color: var(--ink); }
+#coursesView .pv-line-tab.is-active { border-bottom-color: var(--ink); color: var(--ink); }
+#coursesView .pv-line-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#coursesView .crs-filter-bar { flex: 0 1 280px; margin: 0; }
+
+#coursesView .crs-promo { display: flex; flex-direction: column; gap: 20px; }
+#coursesView .crs-promo-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding: 32px; border-radius: 28px; background: var(--pv-lav); color: var(--pv-on-tone); }
+#coursesView .crs-promo-copy { flex: 1 1 300px; min-width: 0; }
+#coursesView .crs-promo-count { display: inline-block; padding: 6px 12px; border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 500; }
+#coursesView .crs-promo-copy h2 { margin: 16px 0 12px; color: inherit; font-size: clamp(24px, 3.2cqw, 32px); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
+#coursesView .crs-promo-copy p { max-width: 26rem; margin: 0 0 20px; color: var(--pv-on-tone-soft); font-size: 15px; line-height: 1.5; }
+#coursesView .crs-promo-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+#coursesView .crs-promo-art { flex: 0 0 auto; width: 170px; height: 130px; }
+[data-theme="dark"] #coursesView .crs-promo-art text { fill: #16131d; }
+
+#coursesView .crs-parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@container (min-width: 720px) { #coursesView .crs-parts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+#coursesView .crs-part { display: flex; align-items: center; gap: 14px; padding: 16px; }
+#coursesView .crs-part strong { display: block; margin-bottom: 2px; color: var(--ink); font-size: 15.5px; font-weight: 600; }
+#coursesView .crs-part p { margin: 0; color: var(--ink-soft); font-size: 13.5px; line-height: 1.4; }
+
+#coursesView .crs-empty-state { display: flex; flex-direction: column; align-items: center; grid-column: 1 / -1; padding: 44px 24px; border: 1.5px dashed var(--pv-dash); border-radius: 24px; background: var(--surface); box-shadow: none; text-align: center; }
+#coursesView .crs-empty-state-icon { position: relative; display: flex; align-items: center; justify-content: center; width: 68px; height: 68px; margin: 0 0 16px; border-radius: 50%; background: var(--pv-lav); }
+#coursesView .crs-empty-state-icon-ring,
+#coursesView .crs-empty-state-icon-orb { display: none; }
+#coursesView .crs-empty-state-icon-glyph img,
+#coursesView .crs-empty-state-icon-glyph .mf-ico { width: 28px; height: 28px; }
+#coursesView .crs-empty-state h3 { margin: 0 0 8px; color: var(--ink); font-size: 20px; font-weight: 600; }
+#coursesView .crs-empty-state p { max-width: 24rem; margin: 0; color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
+#coursesView .crs-empty-state button { margin-top: 18px; }
+
+@media (max-width: 560px) {
+  #coursesView .crs-filter-bar { flex: 1 1 100%; }
+  #coursesView .crs-promo-banner { padding: 22px; }
+  #coursesView .crs-promo-art { display: none; }
+  #coursesView .crs-promo-actions .pv-btn { flex: 1 1 100%; }
+}

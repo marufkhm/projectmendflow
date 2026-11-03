@@ -1,0 +1,52 @@
+/* Mendflow «Проекты»: шапка, шаблоны и переход в обзор (js/projects.js, js/feed.js). */
+#projectsView { container-type: inline-size; }
+#projectsView .prj-hero { margin-bottom: 20px; }
+#projectsView:has(#prjDetail:not(.is-hidden)) .prj-hero { display: none; }
+#projectsView .prj-top-nav { display: flex; margin: 0 0 20px; padding: 0; border: 0; background: none; box-shadow: none; }
+#projectsView .prj-tabs { display: flex; gap: 8px; margin: 0; padding: 0; border: 0; background: none; }
+#projectsView .prj-tab-btn { min-height: 48px; padding: 10px 22px; border: 0; border-radius: 999px; background: var(--surface); box-shadow: none; color: var(--ink); font-size: 14.5px; font-weight: 600; cursor: pointer; }
+#projectsView .prj-tab-btn:hover { background: var(--hover); }
+#projectsView .prj-tab-btn.is-active { background: var(--ink); color: var(--surface); }
+#projectsView .prj-tab-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+#projectsView #prjMyPanel { display: flex; flex-direction: column; gap: 20px; }
+#projectsView #prjMyPanel.is-hidden { display: none; }
+#projectsView .prj-tpl-section { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+#projectsView .prj-tpl-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+#projectsView .prj-tpl-meta { color: var(--ink-soft); font-size: 13.5px; }
+#projectsView .prj-tpl-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@container (min-width: 500px) { #projectsView .prj-tpl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (min-width: 860px) { #projectsView .prj-tpl-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+#projectsView .prj-tpl-card { display: flex; flex-direction: column; align-items: stretch; gap: 14px; min-width: 0; min-height: 240px; padding: 18px; border: 0; border-radius: 24px; color: var(--pv-on-tone); text-align: left; cursor: pointer; transition: transform .15s ease; }
+#projectsView .prj-tpl-card:hover { transform: translateY(-2px); }
+#projectsView .prj-tpl-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#projectsView .prj-tpl-card--lav { background: var(--pv-lav); }
+#projectsView .prj-tpl-card--orange { background: var(--pv-orange); }
+#projectsView .prj-tpl-card--pink { background: var(--pv-pink); }
+#projectsView .prj-tpl-card--blank { border: 2px dashed var(--pv-dash); background: var(--surface); color: var(--ink); }
+#projectsView .prj-tpl-card strong { font-size: 22px; font-weight: 500; letter-spacing: -.01em; line-height: 1.2; }
+#projectsView .prj-tpl-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#projectsView .prj-tpl-pill { display: inline-flex; align-items: center; gap: 8px; padding: 4px 14px 4px 4px; border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 13.5px; font-weight: 500; }
+#projectsView .prj-tpl-pill-ico { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--surface-muted, #f4f2f8); }
+#projectsView .prj-tpl-card--blank .prj-tpl-pill { padding-left: 0; background: none; }
+#projectsView .prj-tpl-arrow { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: #16131d; color: #fff; }
+#projectsView .prj-tpl-desc { margin-top: auto; color: var(--pv-on-tone-soft); font-size: 14px; line-height: 1.45; }
+#projectsView .prj-tpl-card--blank .prj-tpl-desc { color: var(--ink-soft); }
+
+#projectsView .prj-teaser { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; padding: 20px 24px; }
+#projectsView .prj-teaser p { flex: 1 1 260px; margin: 0; color: var(--ink); font-size: 15px; line-height: 1.45; }
+#projectsView .prj-teaser-avatars { display: flex; flex: 0 0 auto; }
+#projectsView .prj-teaser-avatars span { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border: 2px solid var(--surface); border-radius: 50%; font-size: 13px; font-weight: 600; }
+#projectsView .prj-teaser-avatars span + span { margin-left: -8px; }
+
+@media (max-width: 560px) {
+  #projectsView .prj-tpl-card { min-height: 190px; }
+  #projectsView .prj-teaser .pv-btn { width: 100%; }
+  #projectsView .prj-tab-btn { flex: 1 1 0; }
+  #projectsView .prj-tabs { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #projectsView .prj-tpl-card { transition: none; }
+  #projectsView .prj-tpl-card:hover { transform: none; }
+}

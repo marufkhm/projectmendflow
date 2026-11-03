@@ -36,8 +36,8 @@
     if (!root || st.mounted) return root;
     st.mounted = true;
     root.innerHTML =
-      '<header class="hp-hero"><span class="hp-kicker">Поддержка</span><h1 class="hp-title">Помощь</h1>' +
-        '<p class="hp-sub">Помощник отвечает по справке Mendflow. Если ответа нет или вопрос деликатный, его решает модератор.</p></header>' +
+      '<header class="pv-hero"><div class="pv-hero-copy"><h1 class="pv-title">Чем вам помочь?</h1>' +
+        '<p class="pv-sub">Помощник отвечает по справке Mendflow. Если ответа нет или вопрос деликатный, его решает модератор.</p></div></header>' +
       '<div class="hp-tabs" role="tablist">' +
         '<button type="button" class="hp-tab" role="tab" data-hp-tab="ask">Спросить</button>' +
         '<button type="button" class="hp-tab" role="tab" data-hp-tab="tickets">Мои обращения</button>' +
@@ -75,19 +75,29 @@
     return '<div class="hp-msg"><div class="hp-msg-who">Помощник</div><div class="hp-msg-body">' + esc(item.text) + '</div>' + articles + action + '</div>';
   }
 
+  function askChatHtml() {
+    return (st.chat.length ? st.chat.map(chatItemHtml).join('') : '<p class="hp-empty">Например: «Как сменить пароль?» или «Как пожаловаться на пост?»</p>') +
+      (st.busy ? '<div class="hp-msg"><div class="hp-msg-body hp-typing">Ищу ответ…</div></div>' : '');
+  }
+
   function renderAsk() {
-    $('hpBody').innerHTML =
-      '<div class="hp-chat" id="hpChat">' +
-        (st.chat.length ? st.chat.map(chatItemHtml).join('') : '<p class="hp-empty">Например: «Как сменить пароль?» или «Как пожаловаться на пост?»</p>') +
-        (st.busy ? '<div class="hp-msg"><div class="hp-msg-body hp-typing">Ищу ответ…</div></div>' : '') +
-      '</div>' +
-      '<form class="hp-form" id="hpAskForm">' +
-        '<textarea class="hp-input" id="hpAskInput" rows="2" maxlength="1000" placeholder="Ваш вопрос" aria-label="Ваш вопрос"></textarea>' +
-        '<button type="submit" class="primary-button hp-send"' + (st.busy ? ' disabled' : '') + '>Спросить</button>' +
-      '</form>' +
-      '<p class="hp-note">Вопрос может обрабатывать внешний ИИ-сервис. Не указывайте пароли, коды из писем и личные данные.</p>';
+    // Форма не пересоздаётся при каждом ответе: поле ввода остаётся на месте и не теряет фокус.
+    if (!$('hpAskForm')) {
+      $('hpBody').innerHTML =
+        '<div class="hp-chat-card">' +
+          '<div class="hp-chat" id="hpChat"></div>' +
+          '<form class="hp-form" id="hpAskForm">' +
+            '<textarea class="hp-input" id="hpAskInput" rows="2" maxlength="1000" placeholder="Ваш вопрос" aria-label="Ваш вопрос"></textarea>' +
+            '<button type="submit" class="primary-button hp-send">Спросить</button>' +
+          '</form>' +
+          '<p class="hp-note">Вопрос может обрабатывать внешний ИИ-сервис. Не указывайте пароли, коды из писем и личные данные.</p>' +
+        '</div>';
+    }
     var chat = $('hpChat');
-    if (chat) chat.scrollTop = chat.scrollHeight;
+    chat.innerHTML = askChatHtml();
+    chat.scrollTop = chat.scrollHeight;
+    var send = document.querySelector('#hpAskForm .hp-send');
+    if (send) send.disabled = !!st.busy;
   }
 
   async function ask(text) {
@@ -166,7 +176,10 @@
     e.preventDefault();
     if (e.target.id === 'hpAskForm') {
       var text = ($('hpAskInput').value || '').trim();
-      if (text && !st.busy) ask(text);
+      if (text && !st.busy) {
+        $('hpAskInput').value = '';
+        ask(text);
+      }
     } else if (e.target.id === 'hpReplyForm') {
       var msg = ($('hpReplyInput').value || '').trim();
       if (!msg) return;

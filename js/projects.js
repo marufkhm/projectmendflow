@@ -257,10 +257,32 @@ function prjAppendNewProjectCard(grid) {
   grid.appendChild(newCard);
 }
 
+async function prjLoadTeaser() {
+  const box = $('prjTeaserAvatars');
+  if (!box) return;
+  try {
+    const d = await api('/projects.php?action=explore&sort=newest');
+    const owners = new Map();
+    (d.projects || []).forEach(p => {
+      const name = `${p.first_name || ''} ${p.last_name || ''}`.trim();
+      if (name && !owners.has(p.owner_id)) owners.set(p.owner_id, name);
+    });
+    const tones = ['lav', 'pink', 'green'];
+    box.innerHTML = [...owners.values()].slice(0, 3).map((name, i) => {
+      const initials = name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      return `<span class="pv-tone--${tones[i]}">${esc(initials)}</span>`;
+    }).join('');
+    box.classList.toggle('is-hidden', !owners.size);
+  } catch (e) {
+    box.classList.add('is-hidden');
+  }
+}
+
 /* ── Load my projects ───────────────────────────────────── */
 async function prjLoadMy() {
   const grid = $('prjMyGrid');
   if (!grid) return;
+  grid.classList.remove('is-hidden');
 
   if (!resolveAuthToken()) {
     grid.innerHTML = '<div class="prj-empty">Войдите в аккаунт, чтобы видеть и создавать проекты</div>';
@@ -286,14 +308,11 @@ async function prjLoadMy() {
     prjState.myProjects = d.projects || [];
     if (window.MF_CACHE) window.MF_CACHE.set('projects_my', prjState.myProjects, 60000);
     grid.innerHTML = '';
-    if (!prjState.myProjects.length) {
-      const empty = document.createElement('div');
-      empty.className = 'prj-empty';
-      empty.innerHTML = '<p style="margin:0 0 6px;font-weight:700">У вас пока нет проектов</p><p style="margin:0;font-size:13px;color:var(--text-muted,#9ca3af)">Создайте первый — можно выбрать шаблон стартапа, курсовой или хакатона</p>';
-      grid.appendChild(empty);
-    } else {
-      prjState.myProjects.forEach(p => grid.appendChild(prjRenderMyCard(p)));
-    }
+    $('prjMyGrid')?.classList.toggle('is-hidden', !prjState.myProjects.length);
+    $('prjTplMeta')?.classList.toggle('is-hidden', prjState.myProjects.length > 0);
+    prjLoadTeaser();
+    if (!prjState.myProjects.length) return;
+    prjState.myProjects.forEach(p => grid.appendChild(prjRenderMyCard(p)));
     prjAppendNewProjectCard(grid);
   } catch (e) {
     grid.innerHTML = '';

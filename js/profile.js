@@ -222,6 +222,15 @@ async function loadProfileBadges(userId, { compactId, panelId, cardId, earnedOnl
   }
 }
 
+function mfProfileCvPercent(p) {
+  let cv = 25;
+  if (p?.organization) cv += 15;
+  if (p?.specialty) cv += 15;
+  if (p?.interest1) cv += 15;
+  if (p?.country) cv += 10;
+  return Math.min(100, cv);
+}
+
 function applyProfileToUI(p) {
   if(!p) return;
   const name=[(p.firstName||p.first_name),(p.lastName||p.last_name)].filter(Boolean).join(' ');
@@ -267,7 +276,7 @@ function applyProfileToUI(p) {
   if(p.is_verified) $('clientVerifiedBadge')?.classList.remove('is-hidden');
 
   // CV progress
-  let cv=25; if(p.organization)cv+=15; if(p.specialty)cv+=15; if(p.interest1)cv+=15; if(p.country)cv+=10; cv=Math.min(100,cv);
+  const cv=mfProfileCvPercent(p);
   if($('profileCvCompletion'))    $('profileCvCompletion').textContent=cv+'%';
   if($('profileCvCompletionBar')) $('profileCvCompletionBar').style.width=cv+'%';
   if($('profileCvSummary')) {
