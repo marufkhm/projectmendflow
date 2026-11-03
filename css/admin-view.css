@@ -1,0 +1,62 @@
+/* Mendflow «Модерация»: общий пастельный стиль панели (js/app.js, js/help.js). */
+#adminReportsView.panel { padding: 0 !important; border: 0; border-radius: 0 !important; background: transparent; box-shadow: none; }
+#adminReportsView .adm-root { container-type: inline-size; display: flex; flex-direction: column; gap: 18px; width: 100%; max-width: none; margin: 0; padding: 0; }
+#adminReportsView .adm-back-bar { margin: 0; }
+#adminReportsView .upf-back-btn { color: var(--ink); }
+#adminReportsView .adm-main-tabs { display: flex; gap: 8px; margin: 0; padding: 0; overflow-x: auto; border: 0; background: none; box-shadow: none; scrollbar-width: none; }
+#adminReportsView .adm-main-tab { flex: 0 0 auto; min-height: 48px; padding: 10px 22px; border: 0; border-radius: 999px; background: var(--surface); box-shadow: none; color: var(--ink); font-size: 14.5px; font-weight: 600; }
+#adminReportsView .adm-main-tab:hover { background: var(--hover); }
+#adminReportsView .adm-main-tab.is-active { background: var(--ink); box-shadow: none; color: var(--surface); }
+#adminReportsView .adm-main-tab:focus-visible,
+#adminReportsView .adm-tab:focus-visible,
+#adminReportsView .adm-action-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+#adminReportsView .adm-panel-wrap { display: flex; flex-direction: column; gap: 14px; margin: 0; }
+#adminReportsView .adm-panel-wrap.is-hidden { display: none; }
+#adminReportsView .adm-tabs { display: flex; gap: 20px; margin: 0; padding: 0; overflow-x: auto; border: 0; background: none; scrollbar-width: none; }
+#adminReportsView .adm-tab { flex: 0 0 auto; min-height: 44px; padding: 8px 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--ink-soft); font-size: 14.5px; font-weight: 500; }
+#adminReportsView .adm-tab:hover { color: var(--ink); }
+#adminReportsView .adm-tab.is-active { border-bottom-color: var(--ink); background: none; color: var(--ink); }
+
+#adminReportsView .adm-stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 12px; }
+#adminReportsView .adm-stat-card { min-width: 0; padding: 18px 20px; border: 0; border-radius: 20px; background: var(--pv-lav); box-shadow: none; color: var(--pv-on-tone); }
+#adminReportsView .adm-stat-card:nth-child(4n + 2) { background: var(--pv-pink); }
+#adminReportsView .adm-stat-card:nth-child(4n + 3) { background: var(--pv-green); }
+#adminReportsView .adm-stat-card:nth-child(4n) { background: var(--pv-orange); }
+#adminReportsView .adm-stat-val { background: none; color: inherit; font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; -webkit-text-fill-color: currentColor; }
+#adminReportsView .adm-stat-lbl { color: var(--pv-on-tone-soft); font-size: 13.5px; }
+
+#adminReportsView .adm-search-bar { display: flex; gap: 10px; margin: 0; }
+#adminReportsView .adm-search-input { flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--surface); box-shadow: none; color: var(--ink); }
+#adminReportsView .adm-search-input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+#adminReportsView .adm-search-bar .primary-button { min-height: 48px; padding: 10px 24px; border: 0; border-radius: 999px; background: var(--ink); box-shadow: none; color: var(--surface); }
+
+#adminReportsView .adm-list-wrap { padding: 8px; border: 0; border-radius: 24px; background: var(--surface); box-shadow: none; }
+#adminReportsView .adm-list { display: flex; flex-direction: column; gap: 6px; }
+#adminReportsView .adm-row { min-width: 0; margin: 0; padding: 14px 16px; border: 0; border-radius: 18px; background: var(--surface-muted, #f4f2f8); box-shadow: none; }
+#adminReportsView .adm-row-line,
+#adminReportsView .adm-row-comment,
+#adminReportsView .adm-row-preview { overflow-wrap: anywhere; }
+#adminReportsView .adm-row-comment,
+#adminReportsView .adm-row-preview { border: 0; border-radius: 14px; background: var(--surface); color: var(--ink); }
+#adminReportsView .adm-status { border: 0; color: var(--pv-on-tone); }
+#adminReportsView .adm-status--new { background: var(--pv-pink); }
+#adminReportsView .adm-status--reviewed { background: var(--pv-orange); }
+#adminReportsView .adm-status--resolved { background: var(--pv-green); }
+#adminReportsView .adm-row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#adminReportsView .adm-action-btn { min-height: 40px; padding: 8px 16px; border: 0; border-radius: 999px; background: var(--surface); box-shadow: none; color: var(--ink); font-weight: 600; }
+#adminReportsView .adm-action-btn:hover { background: var(--hover); }
+#adminReportsView .adm-action-btn--danger { background: #fde4e4; color: #b42318; }
+[data-theme="dark"] #adminReportsView .adm-action-btn--danger { background: #4a1f1f; color: #fda4a4; }
+#adminReportsView .adm-link-btn { color: var(--ink); font-weight: 600; text-decoration: underline; }
+#adminReportsView .adm-empty { padding: 44px 24px; border: 1.5px dashed var(--pv-dash); border-radius: 18px; color: var(--ink-soft); text-align: center; }
+#adminReportsView .hp-input { border: 0; border-radius: 18px; background: var(--surface); color: var(--ink); }
+#adminReportsView .hp-form { align-items: stretch; }
+#adminReportsView .hp-form .primary-button { border: 0; border-radius: 18px; background: var(--ink); box-shadow: none; color: var(--surface); }
+#adminReportsView .hp-msg { border: 0; border-radius: 18px; background: var(--surface); }
+#adminReportsView .hp-msg--mine { background: var(--pv-lav); color: var(--pv-on-tone); }
+
+@media (max-width: 560px) {
+  #adminReportsView .adm-search-bar { flex-direction: column; }
+  #adminReportsView .adm-action-btn { min-height: 44px; }
+}
