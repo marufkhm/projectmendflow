@@ -1885,6 +1885,7 @@ async function mfCheckPlatformAdmin() {
 function mfUpdateAdminNav(show, count) {
   $('adminMenuItem')?.classList.toggle('is-hidden', !show);
   $('mobileAdminMenuItem')?.classList.toggle('is-hidden', !show);
+  $('shellAdminNavItem')?.classList.toggle('is-hidden', !show);
   $('profileAdminLinkCard')?.classList.toggle('is-hidden', !show);
   const badge = $('adminReportsBadge');
   if (badge) {
