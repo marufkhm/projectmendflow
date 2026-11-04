@@ -29,6 +29,7 @@ mysql -u mendflow -p mendflow < sql/90_check.sql
 | `33_growth_sprint4.sql` | Спринт 4: согласие на данные и отдельно на ИИ, состав мини-теста |
 | `34_growth_sprint5.sql` | Спринт 5: обезличенные реплики наставника. Полнотекст каталога добавляет `growthEnsureSprint5Search()` |
 | `38_support.sql` | Помощник поддержки: обращения для панели модерации |
+| `39_friend_recommendations.sql` | Рекомендации друзей: заходы на профили и учёт показов |
 | `90_check.sql` | Диагностика (`./db-check.sh`) |
 | `91_reset_email_verification.sql` | Только тест: сброс `email_verified_at` |
 
