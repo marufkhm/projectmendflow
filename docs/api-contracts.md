@@ -168,3 +168,24 @@
 
 CLI без БД/LLM: `php api/growth_pilot_day.php [learners] [grades] [models]`.
 Документы: `docs/growth-152-checklist.md`, `docs/growth-pilot-plan.md`, `docs/growth-model-review.md`.
+
+## Модерация
+
+### GET `admin.php?action=overview&days=7|30|91` — данные экрана «Обзор» (модератор и пароль панели)
+
+Другое значение `days` заменяется на 30. Только агрегаты. Значение `null` означает, что таблицы нет, это не ноль.
+
+```json
+{
+  "period": { "days": 30, "bucket_days": 1, "from": "2026-10-06", "effective_from": "2026-11-02", "today": "2026-11-04", "platform_start": "2026-11-02", "delta_available": false },
+  "test_environment": true,
+  "buckets": [{ "from": "2026-11-02", "to": "2026-11-02" }],
+  "kpi": { "registrations": { "value": 7, "prev": null } },
+  "series": { "registrations": [6], "active_users": [4], "activity": {}, "reports_by_status": {}, "tickets": [0], "mod_actions": [0], "ai_calls": {} },
+  "breakdowns": { "report_reasons": [], "report_targets": [], "mod_actions": [], "sections": [] },
+  "funnel": [{ "key": "registered", "value": 7 }],
+  "ai_tokens": 0,
+  "queue": [{ "key": "reports_new", "count": 1, "oldest_at": "2026-11-03T21:44:37Z" }],
+  "totals": {}
+}
+```

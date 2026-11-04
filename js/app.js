@@ -2087,37 +2087,14 @@ async function adminLoadReports() {
   }
 }
 
-async function adminLoadStats() {
-  const grid = $('adminStatsGrid');
-  if (!grid) return;
+function adminLoadStats() {
+  const root = $('adminOverview');
+  if (!root) return;
   if (!mfPlatformAdmin) {
-    grid.innerHTML = adminDeniedHtml();
+    root.innerHTML = adminDeniedHtml();
     return;
   }
-  grid.innerHTML = '<p class="adm-empty">Загрузка…</p>';
-  try {
-    const d = await moderatorApi('/admin.php?action=stats');
-    const s = d.stats || {};
-    const cards = [
-      ['Пользователей', s.users_total],
-      ['Забанено', s.users_banned],
-      ['Жалоб (новые)', s.reports_new],
-      ['Жалоб (в работе)', s.reports_reviewed],
-      ['Жалоб (решённые)', s.reports_resolved],
-      ['Обращений (новые)', s.support_new],
-      ['Обращений (в работе)', s.support_reviewed],
-      ['ИИ поддержки: вызовов за 30 дней', s.support_ai_calls_30d],
-      ['ИИ поддержки: токенов за 30 дней', s.support_ai_tokens_30d],
-      ['Блокировок', s.blocks_total],
-      ['Постов', s.posts_total],
-      ['Действий за 24ч', s.logs_24h],
-    ];
-    grid.innerHTML = cards.map(([label, val]) =>
-      `<div class="adm-stat-card"><div class="adm-stat-val">${esc(String(val ?? '—'))}</div><div class="adm-stat-lbl">${esc(label)}</div></div>`
-    ).join('');
-  } catch (err) {
-    grid.innerHTML = adminDeniedHtml(err.message || 'Не удалось загрузить статистику');
-  }
+  window.adminOverviewLoad?.();
 }
 
 function adminRenderUserRow(u) {
