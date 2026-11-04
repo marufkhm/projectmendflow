@@ -47,6 +47,9 @@ const FR_REC_COHORT_LIMIT = 300;
 const FR_REC_RERANK_POOL = 300;
 const FR_REC_INBOUND_VISIT_MIN = 2;
 const FR_REC_INBOUND_BASE_MIN = 3.0;
+// Порог отсекает слабые совпадения: один город (5) или один лайк (5,2) ещё не повод знакомиться.
+const FR_REC_MIN_SCORE = 6.0;
+const FR_REC_COLD_START_LIMIT = 6;
 
 function frRecTableExists(PDO $pdo, string $table): bool
 {
@@ -542,7 +545,7 @@ function frRecCollectSignals(PDO $pdo, int $userId, array $friendIds): array
     return $signals;
 }
 
-/** Холодный старт: сигналов мало, добираем недавно активными людьми. */
+/** Холодный старт: подходящих кандидатов нет, показываем немного недавно активных людей. */
 function frRecAddColdStart(PDO $pdo, int $userId, array &$signals, int $limit): void
 {
     $cols = frRecUserColumns($pdo);
@@ -560,15 +563,20 @@ function frRecRank(PDO $pdo, int $userId, int $limit): array
     $friendIds = frGetFriendIds($pdo, $userId);
     $signals = array_diff_key(frRecCollectSignals($pdo, $userId, $friendIds), $exclude);
 
-    if (count($signals) < $limit) {
-        frRecAddColdStart($pdo, $userId, $signals, $limit);
-        $signals = array_diff_key($signals, $exclude);
-    }
-
     $base = [];
     foreach ($signals as $uid => $values) {
         $score = frRecBaseScore($values);
-        if ($score > 0) $base[(int)$uid] = $score;
+        if ($score >= FR_REC_MIN_SCORE) $base[(int)$uid] = $score;
+    }
+
+    // Лучше короткий список, чем случайные люди: добираем, только если подходящих нет совсем.
+    $isColdStart = !$base;
+    if ($isColdStart) {
+        $cold = [];
+        frRecAddColdStart($pdo, $userId, $cold, $limit);
+        foreach (array_diff_key($cold, $exclude) as $uid => $values) {
+            $base[(int)$uid] = frRecBaseScore($values);
+        }
     }
     arsort($base);
     $pool = array_slice($base, 0, FR_REC_RERANK_POOL, true);
@@ -587,7 +595,7 @@ function frRecRank(PDO $pdo, int $userId, int $limit): array
     uksort($ranked, function ($a, $b) use ($ranked) {
         return [$ranked[$b]['score'], $a] <=> [$ranked[$a]['score'], $b];
     });
-    return $ranked;
+    return $isColdStart ? array_slice($ranked, 0, FR_REC_COLD_START_LIMIT, true) : $ranked;
 }
 
 function frGetRecommendations(PDO $pdo, int $userId, int $limit = 12): array
