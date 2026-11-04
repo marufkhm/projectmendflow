@@ -9,10 +9,8 @@
 |---|---|
 | `consent_data` | Согласие на обработку ответов (`data_ok`) — без него ответы не пишутся |
 | `consent_ai_crossborder` | Отдельное `ai_ok` = трансграничная передача зарубежному ИИ; без него квизы/план/повторения локально |
-| `teacher_visible` | Флаг «видно преподавателю» в группе (`consent_visible` / `group_consent`) |
 | `portfolio_publish` | Отдельное `portfolio_ok` + `portfolio_at` в `pd_consents` |
 | `delete_my_data` | Кнопка «Удалить мои данные» → POST `delete_my_data` |
-| `access_log` | Журнал доступа преподавателя к карточке студента |
 | `anonymize_prompt` | Имя, почта и id не уходят в промпт |
 
 ## Ещё открыто (вне кода)

@@ -54,7 +54,7 @@ check('перегруз уходит в очередь или без ИИ', !$ov
 check('диапазон пилота 30–50', growthPilotLearnersInRange(30) && growthPilotLearnersInRange(50) && !growthPilotLearnersInRange(10));
 
 echo "Приватность и 152-ФЗ\n";
-$priv = growthPrivacySettings(true, false, true, false);
+$priv = growthPrivacySettings(true, false, true);
 check('без ai_ok квизы всё равно описаны', str_contains($priv['note'], 'локально') && $priv['ai_ok'] === false);
 check('портфолио только с согласием и текстом', growthMayPublishPortfolio(true, 'MVP') && !growthMayPublishPortfolio(false, 'MVP') && !growthMayPublishPortfolio(true, '  '));
 $list = growthFz152Checklist();

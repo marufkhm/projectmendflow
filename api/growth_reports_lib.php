@@ -1,6 +1,6 @@
 <?php
 /**
- * growth_reports_lib.php — «Сообщить об ошибке» и флаг преподавателя.
+ * growth_reports_lib.php — «Сообщить об ошибке» и флаг сотрудника.
  * Три жалобы разных учеников, 5% ответивших или один флаг скрывают материал.
  */
 
@@ -63,7 +63,7 @@ function growthSubmitReport(PDO $pdo, int $userId, array $input, bool $staff): a
     }
     if ($kind === 'flag') {
         if (!$staff) {
-            throw new InvalidArgumentException('Флаг доступен преподавателю или администратору');
+            throw new InvalidArgumentException('Флаг доступен сотруднику университета или администратору');
         }
     } elseif ($kind !== 'report' && $kind !== 'appeal') {
         throw new InvalidArgumentException('Неизвестный тип обращения');
@@ -119,7 +119,7 @@ function growthSubmitReport(PDO $pdo, int $userId, array $input, bool $staff): a
         $entityId,
         'recheck',
         $hide
-            ? 'Материал скрыт: порог жалоб или флаг преподавателя'
+            ? 'Материал скрыт: порог жалоб или флаг сотрудника'
             : 'Жалоба поставлена в перепроверку G3–G5',
     ]);
 

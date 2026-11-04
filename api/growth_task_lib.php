@@ -11,7 +11,7 @@
 
 require_once __DIR__ . '/growth_grade_lib.php';
 require_once __DIR__ . '/llm_lib.php';
-require_once __DIR__ . '/growth_groups_lib.php';
+require_once __DIR__ . '/growth_engine.php';
 
 function growthHintsLimit(): int
 {
@@ -102,9 +102,9 @@ function growthItemRubric(array $item): array
  * @throws LlmNotConfiguredException
  * @throws LlmQuotaException
  */
-function growthLearnerGroqChat(PDO $pdo, int $userId, array $messages, string $purpose, float $temperature = 0.7): string
+function growthLearnerGroqChat(PDO $pdo, int $userId, array $messages, string $purpose, float $temperature = 0.7, bool $fallbackFirst = false): string
 {
-    if (!in_array($purpose, ['grade', 'coach', 'debrief'], true)) {
+    if (!in_array($purpose, ['grade', 'coach', 'debrief', 'autopilot'], true)) {
         throw new InvalidArgumentException('Назначение вызова');
     }
     growthAssertAiGrowthBudget($pdo, $userId);
@@ -112,7 +112,7 @@ function growthLearnerGroqChat(PDO $pdo, int $userId, array $messages, string $p
         throw new LlmNotConfiguredException('Нет ключа Groq');
     }
     $last = null;
-    foreach ([false, true] as $useFallback) {
+    foreach ($fallbackFirst ? [true, false] : [false, true] as $useFallback) {
         if ($useFallback && llmProviderModel('groq', true) === llmProviderModel('groq', false)) {
             continue;
         }
@@ -275,10 +275,10 @@ function growthSubmitTask(PDO $pdo, int $userId, array $in, array $secrets, stri
                 $source,
             ]);
             $attemptId = (int)$pdo->lastInsertId();
-            if (function_exists('growthTeacherEnqueueAttempt')) {
-                growthTeacherEnqueueAttempt($pdo, $attemptId, $userId, false, (float)($route['agreement'] ?? 0));
+            if (($route['mode'] ?? '') === 'queue') {
+                growthAutopilotEnqueue($pdo, $attemptId, 'low_agreement', 'low_agreement');
             } else {
-                $pdo->prepare("INSERT INTO pd_review_queue (attempt_id, status) VALUES (?, 'open')")->execute([$attemptId]);
+                growthAutopilotEnqueue($pdo, $attemptId, 'open', 'ai_unavailable');
             }
             if ($own) {
                 $pdo->commit();

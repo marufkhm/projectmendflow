@@ -33,7 +33,6 @@
     { key: 'today', label: 'Сегодня' },
     { key: 'session', label: 'Сессия' },
     { key: 'map', label: 'Карта навыков' },
-    { key: 'teacher', label: 'Кабинет' },
     { key: 'quality', label: 'Качество' },
   ];
   const GR_CONF = [
@@ -88,7 +87,6 @@
     topicId: 0,
     claimId: 0,
     deleteArmed: false,
-    teacherGroupId: 0,
   };
 
   function grPct(p) {
@@ -120,7 +118,7 @@
   }
 
   function grTabLocked(key) {
-    if (key !== 'teacher' && key !== 'quality') return false;
+    if (key !== 'quality') return false;
     const user = window.currentUser || (typeof currentUser !== 'undefined' ? currentUser : null);
     return !user || (!user.is_admin && (user.role || 'student') === 'student');
   }
@@ -194,24 +192,6 @@
     root.addEventListener('change', (e) => {
       const block = e.target.closest('[data-gr-finale-block]');
       if (block) grFinaleOptions(block.value);
-      const consent = e.target.closest('[data-gr-group-consent]');
-      if (consent) {
-        grPost({
-          action: 'group_consent',
-          group_id: +consent.dataset.grGroupConsent,
-          consent_visible: !!consent.checked,
-        }).catch(() => { consent.checked = !consent.checked; });
-      }
-      const push = e.target.closest('[data-gr-group-push]');
-      if (push) {
-        const box = push.closest('li')?.querySelector('[data-gr-group-consent]');
-        grPost({
-          action: 'group_consent',
-          group_id: +push.dataset.grGroupPush,
-          consent_visible: box ? !!box.checked : true,
-          push_ok: !!push.checked,
-        }).catch(() => { push.checked = !push.checked; });
-      }
     });
   }
 
@@ -351,154 +331,6 @@
           : `<button type="button" class="primary-button gr-side-start" data-gr-session-topic="${t.id}">Начать сессию</button>`}
         ${grTopicBodyHtml(t)}
       </div>`;
-  }
-
-  function grTeacherGroupsHtml(groups) {
-    if (!(groups || []).length) {
-      return '<p class="gr-card-text">Групп пока нет. Создайте первую и раздайте код.</p>';
-    }
-    return `<ul class="gr-list">${groups.map((g) => `<li>
-      <strong>${esc(g.title)}</strong> · код <code>${esc(g.invite_code)}</code> · ${+g.members || 0}
-      <div class="gr-card-actions">
-        <button type="button" class="ghost-button" data-gr-teacher-group="${+g.id}">Прогресс</button>
-        <button type="button" class="ghost-button" data-gr-teacher-queue="${+g.id}">Очередь</button>
-        <button type="button" class="ghost-button" data-gr-teacher-assign="${+g.id}">Назначить</button>
-        <button type="button" class="ghost-button" data-gr-teacher-csv="${+g.id}">CSV</button>
-      </div>
-    </li>`).join('')}</ul>`;
-  }
-
-  async function grRenderTeacherHome() {
-    const body = grBody();
-    if (!body) return;
-    body.innerHTML = grLoadingHtml('Открываем кабинет…');
-    try {
-      const d = await window.api('/growth_teacher.php?action=groups');
-      grState.teacherGroups = d.groups || [];
-      body.innerHTML = `<section class="gr-card">
-        <h2 class="gr-card-title">Кабинет преподавателя</h2>
-        <p class="gr-card-text">Без согласия студента виден только факт участия. Оценка в очереди даёт полный шаг, флаги скрывают задание в группе.</p>
-        <form data-gr-teacher-create class="gr-field">
-          <label class="gr-field">Новая группа<input name="title" maxlength="200" placeholder="Например, ПМ-21"></label>
-          <button type="submit" class="primary-button">Создать</button>
-        </form>
-        ${grTeacherGroupsHtml(d.groups)}
-      </section>`;
-    } catch (err) {
-      body.innerHTML = grErrorHtml(err);
-    }
-  }
-
-  async function grRenderTeacherGroup(groupId) {
-    const body = grBody();
-    if (!body) return;
-    grState.teacherGroupId = groupId;
-    body.innerHTML = grLoadingHtml('Собираем прогресс группы…');
-    try {
-      const d = await window.api('/growth_teacher.php?action=group&group_id=' + groupId);
-      const m = d.metrics || {};
-      const rows = (d.members || []).map((s) => `<li>
-        <button type="button" class="gr-link" data-gr-teacher-student="${+s.user_id}" data-group="${groupId}">${esc(s.name || ('Студент ' + s.user_id))}</button>
-        ${s.progress_visible
-          ? `<span class="gr-card-hint">просрочено ${+s.overdue || 0} · застряло ${(s.stuck || []).length}</span>`
-          : '<span class="gr-card-hint">только участие</span>'}
-      </li>`).join('');
-      body.innerHTML = `<section class="gr-card">
-        <h2 class="gr-card-title">Прогресс группы</h2>
-        <p class="gr-card-text">Участников ${+m.members || 0}, открыли прогресс ${+m.visible || 0}, скрыли ${+m.hidden || 0}. Застрявшие темы: ${+m.stuck_topics || 0}. Просроченные повторения: ${+m.overdue_reviews || 0}.${m.calibration != null ? ' Калибровка уверенности: ' + Math.round(m.calibration * 100) + '%.' : ''}</p>
-        <ul class="gr-list">${rows || '<li>Пока никого нет</li>'}</ul>
-        <div class="gr-card-actions">
-          <button type="button" class="ghost-button" data-gr-teacher-queue="${groupId}">Очередь работ</button>
-          <button type="button" class="ghost-button" data-gr-tab="teacher">К группам</button>
-        </div>
-      </section>`;
-    } catch (err) {
-      body.innerHTML = grErrorHtml(err);
-    }
-  }
-
-  async function grRenderTeacherStudent(groupId, studentId) {
-    const body = grBody();
-    if (!body) return;
-    body.innerHTML = grLoadingHtml('Открываем карточку…');
-    try {
-      const d = await window.api('/growth_teacher.php?action=student&group_id=' + groupId + '&student_id=' + studentId);
-      const levels = Object.entries(d.levels || {}).map(([k, v]) => `<li>${esc(k)} · ${Math.round((+v || 0) * 100)}%</li>`).join('');
-      body.innerHTML = `<section class="gr-card">
-        <h2 class="gr-card-title">${esc(d.name || ('Студент ' + studentId))}</h2>
-        <p class="gr-card-text">${d.progress_visible ? 'Просмотр записан в журнал доступа.' : esc(d.note || 'Прогресс закрыт.')}</p>
-        ${d.progress_visible ? `<ul class="gr-list">${levels || '<li>Уровней пока нет</li>'}</ul>
-          <p class="gr-card-text">Просроченные повторения: ${+d.overdue || 0}</p>
-          <p class="gr-card-text">Застрявшие: ${esc((d.stuck || []).join(', ') || 'нет')}</p>` : ''}
-        <button type="button" class="ghost-button" data-gr-teacher-group="${groupId}">К группе</button>
-      </section>`;
-    } catch (err) {
-      body.innerHTML = grErrorHtml(err);
-    }
-  }
-
-  async function grRenderTeacherQueue(groupId) {
-    const body = grBody();
-    if (!body) return;
-    grState.teacherGroupId = groupId;
-    body.innerHTML = grLoadingHtml('Открываем очередь…');
-    try {
-      const d = await window.api('/growth_teacher.php?action=queue&group_id=' + groupId);
-      const rows = (d.items || []).map((it) => `<li class="gr-review">
-        <span class="gr-review-skill">${esc(it.name)} · ${esc(it.kind || '')}</span>
-        <span class="gr-review-prompt">${esc(it.prompt)}</span>
-        <form data-gr-teacher-grade data-queue="${+it.queue_id}" data-group="${groupId}" data-item="${+it.item_id}">
-          <label class="gr-field">Оценка 0–1<input name="score" type="number" min="0" max="1" step="0.1" value="1"></label>
-          <div class="gr-card-actions">
-            <button type="submit" class="primary-button">Засчитать</button>
-            <button type="button" class="ghost-button" data-gr-teacher-flag="${+it.item_id}" data-group="${groupId}">Флаг</button>
-            <button type="button" class="ghost-button" data-gr-teacher-revise="${+it.item_id}" data-group="${groupId}" data-prompt="${esc(it.prompt)}">Править</button>
-          </div>
-        </form>
-      </li>`).join('');
-      body.innerHTML = `<section class="gr-card">
-        <h2 class="gr-card-title">Очередь работ</h2>
-        <p class="gr-card-text">Сюда попадают низкое согласие модели и апелляции студентов группы.</p>
-        <ul class="gr-list">${rows || '<li>Очередь пуста</li>'}</ul>
-        <button type="button" class="ghost-button" data-gr-teacher-group="${groupId}">К группе</button>
-      </section>`;
-    } catch (err) {
-      body.innerHTML = grErrorHtml(err);
-    }
-  }
-
-  function grRenderTeacherAssign(groupId) {
-    const body = grBody();
-    if (!body) return;
-    body.innerHTML = `<form class="gr-card" data-gr-teacher-assign-form data-group="${groupId}">
-      <h2 class="gr-card-title">Назначение</h2>
-      <p class="gr-card-text">Попадёт в план недели студентов группы. Напоминание уйдёт тем, кто не отключил push.</p>
-      <label class="gr-field">Заголовок<input name="title" maxlength="200" required></label>
-      <label class="gr-field">ID темы<input name="topic_id" type="number" min="1"></label>
-      <label class="gr-field">Или код блока<input name="block_code" maxlength="120" placeholder="pm.b07_metrics"></label>
-      <label class="gr-field">Срок<input name="due_at" type="date"></label>
-      <div class="gr-card-actions">
-        <button type="submit" class="primary-button">Назначить</button>
-        <button type="button" class="ghost-button" data-gr-tab="teacher">Отмена</button>
-      </div>
-    </form>`;
-  }
-
-  function grStudentGroupsHtml(groups) {
-    const rows = (groups || []).map((g) => `<li>
-      <strong>${esc(g.title)}</strong>
-      <label class="gr-check"><input type="checkbox" data-gr-group-consent="${+g.id}" ${g.consent_visible ? 'checked' : ''}> Видно преподавателю</label>
-      <label class="gr-check"><input type="checkbox" data-gr-group-push="${+g.id}" ${g.push_ok ? 'checked' : ''}> Напоминания о повторениях</label>
-    </li>`).join('');
-    return `<section class="gr-card gr-card--blue">
-      <h2 class="gr-card-title gr-card-title--ico"><span class="gr-card-ico">${grIcon('people')}</span>Группа преподавателя</h2>
-      <p class="gr-card-text">Без согласия преподаватель видит только, что вы в группе.</p>
-      <form data-gr-join-group>
-        <label class="gr-field">Код приглашения<input name="code" maxlength="16" placeholder="ABCD2345"></label>
-        <button type="submit" class="ghost-button">Вступить</button>
-      </form>
-      <ul class="gr-list">${rows || '<li>Вы ещё не в группе</li>'}</ul>
-    </section>`;
   }
 
   function grRenderQuality(d) {
@@ -643,6 +475,14 @@
     </li>`;
   }
 
+  function grAutopilotHtml(events) {
+    if (!events || !events.length) return '';
+    return `<section class="gr-card">
+      <h2 class="gr-card-title">Что проверила система</h2>
+      <ul class="gr-list">${events.map((ev) => `<li>${esc(ev.message)}</li>`).join('')}</ul>
+    </section>`;
+  }
+
   function grRenderToday(d, plan) {
     const body = grBody();
     if (!body) return;
@@ -689,6 +529,7 @@
     body.innerHTML = `
       ${d.ai_available ? '' : '<p class="gr-notice">ИИ сейчас недоступен — карта, план и повторения работают без него.</p>'}
       <div class="gr-today">
+        ${grAutopilotHtml(d.autopilot)}
         ${nextHtml}
         <section class="gr-card">
           <div class="gr-card-row"><h2 class="gr-card-title">Неделя</h2><span class="gr-card-hint">${+week.minutes_done || 0} из ${budget} мин</span></div>
@@ -1007,16 +848,14 @@
     body.innerHTML = grLoadingHtml('Открываем сессию…');
     const reqId = grState.requestId;
     try {
-      const [consent, privacyRes, diag, week, coach, practice, groupsRes] = await Promise.all([
+      const [consent, privacyRes, diag, week, coach, practice] = await Promise.all([
         window.api('/growth.php?action=consent'),
         window.api('/growth.php?action=privacy').catch(() => null),
         window.api('/growth.php?action=diagnostic'),
         window.api('/growth.php?action=week_summary'),
         window.api('/growth.php?action=coach'),
         window.api('/growth.php?action=practice').catch(() => null),
-        window.api('/growth.php?action=my_groups').catch(() => ({ groups: [] })),
       ]);
-      const groups = (groupsRes && groupsRes.groups) || [];
       grState.practice = practice;
       if (reqId !== grState.requestId) return;
       const privacy = (privacyRes && (privacyRes.privacy || privacyRes)) || {};
@@ -1030,9 +869,7 @@
       const diagBtn = diag.done
         ? `<p class="gr-card-text">${esc(diag.message || 'Диагностика уже пройдена.')}</p>`
         : `<button type="button" class="primary-button" data-gr-go="diagnostic">${asked ? `Продолжить диагностику (${asked} из ${length})` : `Диагностика (${length} вопросов)`}</button>`;
-      const teacherNote = privacy.teacher_visible
-        ? 'В хотя бы одной группе преподаватель видит ваши ответы (флаг «видно преподавателю»).'
-        : 'Преподаватель видит только факт участия, пока вы не включите «видно преподавателю» в группе.';
+      const autopilotNote = 'Работы и жалобы проверяются автоматически. Каждое решение появляется на вкладке «Сегодня».';
       body.innerHTML = `
         ${grAiNote(consent.ai_available, diag.ai_note)}
         <div class="gr-session-layout">
@@ -1076,9 +913,7 @@
           </div>
           <aside class="gr-session-side">
             ${grConsentHtml(c)}
-            <p class="gr-card-hint">${esc(privacy.note || teacherNote)}</p>
-            <p class="gr-card-hint">${esc(teacherNote)}</p>
-            ${grStudentGroupsHtml(groups)}
+            <p class="gr-card-hint">${esc(privacy.note || '')} ${esc(autopilotNote)}</p>
           </aside>
         </div>`;
     } catch (err) {
@@ -1267,8 +1102,7 @@
     const loading = grState.tab === 'map'
       ? 'Загружаем карту навыков…'
       : (grState.tab === 'quality' ? 'Загружаем ворота качества…'
-        : (grState.tab === 'teacher' ? 'Открываем кабинет…'
-          : (grState.tab === 'session' ? 'Открываем сессию…' : 'Собираем план на сегодня…')));
+        : (grState.tab === 'session' ? 'Открываем сессию…' : 'Собираем план на сегодня…'));
     body.innerHTML = grLoadingHtml(loading);
     try {
       if (grState.tab === 'session') {
@@ -1285,9 +1119,6 @@
         grState.map = d;
         window.MF_CACHE?.set('growth_map', d);
         grRenderMap(d);
-      } else if (grState.tab === 'teacher') {
-        if (reqId !== grState.requestId) return;
-        await grRenderTeacherHome();
       } else if (grState.tab === 'quality') {
         const d = await window.api('/growth_admin.php?action=quality');
         if (reqId !== grState.requestId) return;
@@ -1309,10 +1140,10 @@
       }
     } catch (err) {
       if (reqId !== grState.requestId) return;
-      if ((grState.tab === 'quality' || grState.tab === 'teacher') && err && (err.status === 403 || err.status === 401)) {
+      if (grState.tab === 'quality' && err && (err.status === 403 || err.status === 401)) {
         body.innerHTML = grMessageHtml(
-          err.status === 401 ? 'Войдите в аккаунт' : 'Раздел только для преподавателя',
-          err.status === 403 ? 'Кабинет и ворота качества открыты ролям university, teacher и администратору.' : 'Карта и жалобы сохраняются в вашем профиле.',
+          err.status === 401 ? 'Войдите в аккаунт' : 'Раздел только для сотрудников',
+          err.status === 403 ? 'Ворота качества открыты сотрудникам университета и администраторам.' : 'Карта и жалобы сохраняются в вашем профиле.',
           false
         );
         return;
@@ -1394,8 +1225,10 @@
         entity: 'grade',
         entity_id: +disagree.dataset.grDisagree,
         reason: 'disagree_grade',
-      }).then(() => {
-        disagree.insertAdjacentHTML('afterend', '<p class="gr-flash">Несогласие отправлено. Оценку посмотрит человек.</p>');
+      }).then((res) => {
+        const text = (res && res.autopilot && res.autopilot.message)
+          || (res && res.already ? 'Несогласие уже отправлено.' : 'Несогласие принято. Проверим автоматически, решение появится на вкладке «Сегодня».');
+        disagree.insertAdjacentHTML('afterend', `<p class="gr-flash">${esc(text)}</p>`);
       }).catch((err) => {
         disagree.insertAdjacentHTML('afterend', `<p class="gr-flash">${esc((err && err.message) || 'Не отправилось')}</p>`);
       });
@@ -1445,80 +1278,6 @@
     const kanban = e.target.closest('[data-gr-kanban]');
     if (kanban) {
       grAddKanban(kanban.dataset.grKanban || '', kanban);
-      return;
-    }
-    const teacherGroup = e.target.closest('[data-gr-teacher-group]');
-    if (teacherGroup) {
-      grRenderTeacherGroup(+teacherGroup.dataset.grTeacherGroup);
-      return;
-    }
-    const teacherQueue = e.target.closest('[data-gr-teacher-queue]');
-    if (teacherQueue) {
-      grRenderTeacherQueue(+teacherQueue.dataset.grTeacherQueue);
-      return;
-    }
-    const teacherAssign = e.target.closest('[data-gr-teacher-assign]');
-    if (teacherAssign) {
-      grRenderTeacherAssign(+teacherAssign.dataset.grTeacherAssign);
-      return;
-    }
-    const teacherStudent = e.target.closest('[data-gr-teacher-student]');
-    if (teacherStudent) {
-      grRenderTeacherStudent(+teacherStudent.dataset.group, +teacherStudent.dataset.grTeacherStudent);
-      return;
-    }
-    const teacherRevise = e.target.closest('[data-gr-teacher-revise]');
-    if (teacherRevise) {
-      const next = window.prompt('Новый текст задания', teacherRevise.dataset.prompt || '');
-      if (next == null || !String(next).trim()) return;
-      window.api('/growth_teacher.php', {
-        method: 'POST',
-        body: JSON.stringify({
-          action: 'revise',
-          group_id: +teacherRevise.dataset.group,
-          item_id: +teacherRevise.dataset.grTeacherRevise,
-          prompt: String(next).trim(),
-        }),
-      }).then((data) => {
-        teacherRevise.insertAdjacentHTML('afterend', `<p class="gr-flash">Новая версия #${+data.new_id || ''} на испытательном сроке.</p>`);
-      }).catch((err) => {
-        teacherRevise.insertAdjacentHTML('afterend', `<p class="gr-flash">${esc((err && err.message) || 'Не удалось')}</p>`);
-      });
-      return;
-    }
-    const teacherCsv = e.target.closest('[data-gr-teacher-csv]');
-    if (teacherCsv) {
-      window.api('/growth_teacher.php?action=csv&group_id=' + +teacherCsv.dataset.grTeacherCsv)
-        .then((data) => {
-          const text = data && data.csv != null ? data.csv : '';
-          const blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'growth-group-' + teacherCsv.dataset.grTeacherCsv + '.csv';
-          a.click();
-          URL.revokeObjectURL(url);
-        })
-        .catch((err) => {
-          teacherCsv.insertAdjacentHTML('afterend', `<p class="gr-flash">${esc((err && err.message) || 'CSV недоступен')}</p>`);
-        });
-      return;
-    }
-    const teacherFlag = e.target.closest('[data-gr-teacher-flag]');
-    if (teacherFlag) {
-      window.api('/growth_teacher.php', {
-        method: 'POST',
-        body: JSON.stringify({
-          action: 'flag',
-          group_id: +teacherFlag.dataset.group,
-          item_id: +teacherFlag.dataset.grTeacherFlag,
-          reason: 'fact_error',
-        }),
-      }).then((data) => {
-        teacherFlag.insertAdjacentHTML('afterend', `<p class="gr-flash">${data.retire ? 'Задание снято после двух флагов.' : 'Скрыто в группе и ушло на перепроверку.'}</p>`);
-      }).catch((err) => {
-        teacherFlag.insertAdjacentHTML('afterend', `<p class="gr-flash">${esc((err && err.message) || 'Не удалось')}</p>`);
-      });
       return;
     }
     const openBtn = e.target.closest('[data-gr-open-topic]');
@@ -1631,73 +1390,6 @@
         return;
       }
       await grSendAnswer(answer);
-      return;
-    }
-    const join = e.target.closest('[data-gr-join-group]');
-    if (join) {
-      e.preventDefault();
-      try {
-        await grPost({ action: 'join_group', code: join.querySelector('[name="code"]')?.value || '' });
-        await grRenderSessionHome();
-      } catch (err) {
-        join.insertAdjacentHTML('beforeend', `<p class="gr-flash">${esc(err.message || 'Не вступили')}</p>`);
-      }
-      return;
-    }
-    const createGroup = e.target.closest('[data-gr-teacher-create]');
-    if (createGroup) {
-      e.preventDefault();
-      try {
-        await window.api('/growth_teacher.php', {
-          method: 'POST',
-          body: JSON.stringify({ action: 'create_group', title: createGroup.querySelector('[name="title"]')?.value || '' }),
-        });
-        await grRenderTeacherHome();
-      } catch (err) {
-        createGroup.insertAdjacentHTML('beforeend', `<p class="gr-flash">${esc(err.message || 'Не создалось')}</p>`);
-      }
-      return;
-    }
-    const grade = e.target.closest('[data-gr-teacher-grade]');
-    if (grade) {
-      e.preventDefault();
-      try {
-        await window.api('/growth_teacher.php', {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'grade',
-            group_id: +grade.dataset.group,
-            queue_id: +grade.dataset.queue,
-            score: +(grade.querySelector('[name="score"]')?.value || 0),
-          }),
-        });
-        await grRenderTeacherQueue(+grade.dataset.group);
-      } catch (err) {
-        grade.insertAdjacentHTML('beforeend', `<p class="gr-flash">${esc(err.message || 'Не засчиталось')}</p>`);
-      }
-      return;
-    }
-    const assignForm = e.target.closest('[data-gr-teacher-assign-form]');
-    if (assignForm) {
-      e.preventDefault();
-      const topicRaw = assignForm.querySelector('[name="topic_id"]')?.value || '';
-      const block = assignForm.querySelector('[name="block_code"]')?.value || '';
-      try {
-        await window.api('/growth_teacher.php', {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'assign',
-            group_id: +assignForm.dataset.group,
-            title: assignForm.querySelector('[name="title"]')?.value || '',
-            topic_id: topicRaw ? +topicRaw : undefined,
-            block_code: block || undefined,
-            due_at: assignForm.querySelector('[name="due_at"]')?.value || undefined,
-          }),
-        });
-        assignForm.insertAdjacentHTML('beforeend', '<p class="gr-flash">Назначение в планах студентов.</p>');
-      } catch (err) {
-        assignForm.insertAdjacentHTML('beforeend', `<p class="gr-flash">${esc(err.message || 'Не назначилось')}</p>`);
-      }
       return;
     }
     const finale = e.target.closest('[data-gr-finale]');

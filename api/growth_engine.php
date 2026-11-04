@@ -343,14 +343,14 @@ function growthPickItem(float $theta, array $items, float $target = GROWTH_ADVAN
 /**
  * После провала мини-теста.
  * 1-й — повтор слабых понятий; 2-й — смена подачи или предпосылка;
- * 3-й — «застрял» и пауза; 10 попыток на понятие — к человеку.
+ * 3-й — «застрял» и пауза; 10 попыток на понятие — длинная пауза и повторения от автопилота.
  *
  * @return array{next_action:string,status:string,postpone_days:int}
  */
 function growthAfterTestFail(int $nTry, bool $weakPrereq, int $conceptAttempts = 0): array
 {
     if ($conceptAttempts >= 10) {
-        return ['next_action' => 'human', 'status' => 'stuck', 'postpone_days' => 0];
+        return ['next_action' => 'remediate', 'status' => 'stuck', 'postpone_days' => 3];
     }
     if ($nTry >= 3) {
         return ['next_action' => 'postpone', 'status' => 'stuck', 'postpone_days' => 2];

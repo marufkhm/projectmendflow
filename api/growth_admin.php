@@ -1,6 +1,6 @@
 <?php
 /**
- * growth_admin.php — панель качества (просмотр) и флаг преподавателя.
+ * growth_admin.php — панель качества (просмотр) и флаг сотрудника.
  *
  * GET  ?action=quality | metrics | sample | pilot | checklist
  * POST {action:flag|pilot, ...}

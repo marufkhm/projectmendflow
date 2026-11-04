@@ -135,15 +135,14 @@ function growthPilotLearnersInRange(int $n): bool
 /**
  * Настройки приватности для экрана.
  *
- * @return array{data_ok:bool,ai_ok:bool,portfolio_ok:bool,teacher_visible:bool,note:string}
+ * @return array{data_ok:bool,ai_ok:bool,portfolio_ok:bool,note:string}
  */
-function growthPrivacySettings(bool $dataOk, bool $aiOk, bool $portfolioOk, bool $teacherVisible): array
+function growthPrivacySettings(bool $dataOk, bool $aiOk, bool $portfolioOk): array
 {
     return [
         'data_ok' => $dataOk,
         'ai_ok' => $aiOk,
         'portfolio_ok' => $portfolioOk,
-        'teacher_visible' => $teacherVisible,
         'note' => 'ai_ok — согласие на трансграничную передачу ответов зарубежному провайдеру. '
             . 'Без него квизы, план и повторения работают локально.',
     ];
@@ -164,10 +163,8 @@ function growthFz152Checklist(): array
     return [
         ['id' => 'consent_data', 'title' => 'Согласие на обработку ответов в «Развитии»', 'status' => 'done', 'owner' => 'product'],
         ['id' => 'consent_ai_crossborder', 'title' => 'Отдельное согласие на трансграничную передачу зарубежному ИИ', 'status' => 'done', 'owner' => 'product'],
-        ['id' => 'teacher_visible', 'title' => 'Настройка «видно преподавателю» в группе', 'status' => 'done', 'owner' => 'product'],
         ['id' => 'portfolio_publish', 'title' => 'Настройка «публиковать в портфолио»', 'status' => 'done', 'owner' => 'product'],
         ['id' => 'delete_my_data', 'title' => 'Удаление данных развития по кнопке', 'status' => 'done', 'owner' => 'product'],
-        ['id' => 'access_log', 'title' => 'Журнал доступа преподавателя к карточке студента', 'status' => 'done', 'owner' => 'product'],
         ['id' => 'anonymize_prompt', 'title' => 'Обезличивание имени, почты и id перед промптом', 'status' => 'done', 'owner' => 'product'],
         ['id' => 'lawyer_crossborder', 'title' => 'Юрист подтвердил трансграничную передачу ответов', 'status' => 'blocked', 'owner' => 'lawyer'],
         ['id' => 'backup_rollback', 'title' => 'Резервная копия и откат миграции проверены на стенде', 'status' => 'open', 'owner' => 'ops'],
@@ -230,7 +227,6 @@ function growthAcceptanceScenarios(): array
         ['id' => 'quiz_plan_review', 'title' => 'Квиз, план недели и повторение', 'needs_llm' => false],
         ['id' => 'case_auto', 'title' => 'Кейс с автопроверкой «какой метод»', 'needs_llm' => false],
         ['id' => 'sim_template', 'title' => 'Симулятор с шаблонным разбором', 'needs_llm' => false],
-        ['id' => 'teacher_consent', 'title' => 'Группа: без согласия виден только факт участия', 'needs_llm' => false],
         ['id' => 'delete_data', 'title' => 'Удаление данных развития', 'needs_llm' => false],
         ['id' => 'open_queue', 'title' => 'Открытый ответ при выключенном ИИ уходит в очередь', 'needs_llm' => false],
         ['id' => 'grade_live', 'title' => 'Оценка открытого ответа при включённом Groq', 'needs_llm' => true],

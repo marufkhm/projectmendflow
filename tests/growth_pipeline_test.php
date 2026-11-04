@@ -94,7 +94,7 @@ check('флаг скрывает сразу', growthReportShouldHide('flag', 0, 
 check('одна жалоба не скрывает', !growthReportShouldHide('report', 1, 100));
 check('три жалобы скрывают', growthReportShouldHide('report', 3, 10));
 check('5% ответивших скрывают', growthReportShouldHide('report', 1, 20));
-check('преподаватель может ставить флаг', growthRoleCanFlag('university'));
+check('сотрудник университета может ставить флаг', growthRoleCanFlag('university'));
 check('админ может ставить флаг', growthRoleCanFlag('admin') && growthRoleCanFlag(null, true));
 check('ученик не ставит флаг', !growthRoleCanFlag('student'));
 $mix = growthLimitProbationShare([
@@ -462,7 +462,7 @@ if (getenv('GROWTH_SMOKE_DB') === '1') {
     ], true);
     $st = $pdo->prepare('SELECT status FROM pd_items WHERE id=?');
     $st->execute([$itemId]);
-    check('флаг преподавателя скрывает задание', $flag['hidden'] && $st->fetchColumn() === 'hidden');
+    check('флаг сотрудника скрывает задание', $flag['hidden'] && $st->fetchColumn() === 'hidden');
     $threw = false;
     try {
         growthSubmitReport($pdo, (int)$uids[0]['id'], [

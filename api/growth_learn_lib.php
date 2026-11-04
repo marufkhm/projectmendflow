@@ -267,6 +267,15 @@ function growthAssembleTest(array $items, int $want = 6): array
     return array_slice($picked, 0, max(1, $want));
 }
 
+function growthAutopilotEnqueue(PDO $pdo, int $attemptId, string $kind, string $reason): void
+{
+    $pdo->prepare(
+        "INSERT INTO pd_review_queue (attempt_id, status, kind, reason)
+         VALUES (?, 'open', ?, ?)
+         ON DUPLICATE KEY UPDATE kind = VALUES(kind), reason = VALUES(reason), status = 'open'"
+    )->execute([$attemptId, $kind, $reason]);
+}
+
 /** Таблицы, из которых delete_my_data убирает строки пользователя. */
 function growthUserDataTables(): array
 {
@@ -288,8 +297,7 @@ function growthUserDataTables(): array
         'pd_sim_runs',
         'pd_coach_threads',
         'pd_block_finales',
-        'pd_group_members',
-        'pd_teacher_access_log',
+        'pd_autopilot_events',
     ];
 }
 
@@ -424,32 +432,14 @@ function growthRequireDataConsent(PDO $pdo, int $userId): void
     }
 }
 
-/** Настройки приватности: согласия + флаг «видно преподавателю» по группам. */
+/** Настройки приватности: согласия ученика. */
 function growthPrivacyBundle(PDO $pdo, int $userId): array
 {
     $consent = growthConsentGet($pdo, $userId);
-    $teacherVisible = false;
-    if (function_exists('growthTeacherMyGroups')) {
-        foreach (growthTeacherMyGroups($pdo, $userId) as $group) {
-            if (!empty($group['consent_visible'])) {
-                $teacherVisible = true;
-                break;
-            }
-        }
-    } else {
-        try {
-            $st = $pdo->prepare('SELECT COUNT(*) FROM pd_group_members WHERE user_id = ? AND consent_visible = 1');
-            $st->execute([$userId]);
-            $teacherVisible = (int)$st->fetchColumn() > 0;
-        } catch (PDOException $e) {
-            $teacherVisible = false;
-        }
-    }
     return growthPrivacySettings(
         (bool)$consent['data_ok'],
         (bool)$consent['ai_ok'],
-        (bool)$consent['portfolio_ok'],
-        $teacherVisible
+        (bool)$consent['portfolio_ok']
     ) + ['consent' => $consent];
 }
 
@@ -609,11 +599,7 @@ function growthLearnAnswer(PDO $pdo, int $userId, array $in, string $now = 'now'
                 json_encode($stored, JSON_UNESCAPED_UNICODE), $confidence,
             ]);
             $attemptId = (int)$pdo->lastInsertId();
-            if (function_exists('growthTeacherEnqueueAttempt')) {
-                growthTeacherEnqueueAttempt($pdo, $attemptId, $userId, false, 0.0);
-            } else {
-                $pdo->prepare('INSERT INTO pd_review_queue (attempt_id, status) VALUES (?, \'open\')')->execute([$attemptId]);
-            }
+            growthAutopilotEnqueue($pdo, $attemptId, 'open', 'ai_unavailable');
             if ($own) {
                 $pdo->commit();
             }
@@ -772,7 +758,8 @@ function growthFinishIfReady(PDO $pdo, int $userId, int $testId): array
         $ps,
         (float)$test['threshold_used'],
         (int)$test['n_try'],
-        $weak
+        $weak,
+        growthTopicAttemptCount($pdo, $userId, $topicId)
     );
     $pdo->prepare(
         'UPDATE pd_topic_tests SET score = ?, passed = ?, next_action = ? WHERE id = ?'
@@ -798,6 +785,23 @@ function growthFinishIfReady(PDO $pdo, int $userId, int $testId): array
         $topicId,
     ]);
     return [$closed + ['score' => round(growthMeanScore($scores), 3)], null];
+}
+
+/** Самое большое число попыток по одному понятию темы. */
+function growthTopicAttemptCount(PDO $pdo, int $userId, int $topicId): int
+{
+    $st = $pdo->prepare(
+        "SELECT COUNT(*) AS n
+         FROM pd_attempts a
+         JOIN pd_items i ON i.id = a.item_id
+         JOIN pd_concepts c ON c.id = i.concept_id
+         WHERE a.user_id = ? AND c.topic_id = ?
+         GROUP BY c.id
+         ORDER BY n DESC
+         LIMIT 1"
+    );
+    $st->execute([$userId, $topicId]);
+    return (int)$st->fetchColumn();
 }
 
 function growthTopicConceptPs(PDO $pdo, int $userId, int $topicId): array
@@ -859,10 +863,6 @@ function growthBeginTest(PDO $pdo, int $userId, int $topicId): array
         throw new InvalidArgumentException('Тема не найдена');
     }
     $items = growthAssembleTest(growthTopicItems($pdo, $topicId), 6);
-    if (function_exists('growthTeacherHiddenItemIds')) {
-        $hidden = array_flip(growthTeacherHiddenItemIds($pdo, $userId));
-        $items = array_values(array_filter($items, static fn($item) => !isset($hidden[(int)$item['id']])));
-    }
     if (!$items) {
         throw new InvalidArgumentException('В теме пока нет вопросов с автопроверкой');
     }

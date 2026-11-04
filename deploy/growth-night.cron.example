@@ -4,3 +4,5 @@
 # 40 2 * * * cd /var/www/html/mendflow && php api/growth_content.php blocks7-10 --fixture
 # 50 2 * * * cd /var/www/html/mendflow && php api/growth_content.php blocks11-13 --fixture
 # 15 3 * * * cd /var/www/html/mendflow && php api/growth_nightly.php >> /var/log/mendflow-growth-night.log 2>&1
+# Автопилот: очередь работ, застрявшие темы и жалобы, раз в 15 минут
+# */15 * * * * cd /var/www/html/mendflow && php api/growth_autopilot.php >> /var/log/mendflow-growth-autopilot.log 2>&1

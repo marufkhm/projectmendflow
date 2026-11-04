@@ -51,7 +51,7 @@ function growthStoredSourceText(string $usageMode, ?string $body): ?string
 }
 
 /**
- * Скрыть задание: флаг преподавателя сразу; 3 разных ученика;
+ * Скрыть задание: флаг сотрудника сразу; 3 разных ученика;
  * либо жалобы от 5% ответивших (при ненулевом числе ответов).
  */
 function growthReportShouldHide(string $kind, int $distinctLearners, int $nAnswers): bool

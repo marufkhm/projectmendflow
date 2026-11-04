@@ -132,7 +132,7 @@
 
 ### GET `growth.php?action=privacy` (auth)
 
-Сводка согласий и флага «видно преподавателю»:
+Сводка согласий:
 
 ```json
 {
@@ -140,7 +140,6 @@
     "data_ok": true,
     "ai_ok": false,
     "portfolio_ok": false,
-    "teacher_visible": false,
     "note": "ai_ok — согласие на трансграничную передачу…",
     "consent": { "data_ok": 1, "ai_ok": 0, "portfolio_ok": 0 }
   }

@@ -177,7 +177,7 @@ check('второй провал и слабая предпосылка — сн
 check('второй провал без дыры в предпосылках — другая подача', growthAfterTestFail(2, false)['next_action'] === 'relesson');
 $third = growthAfterTestFail(3, false);
 check('третий провал — пауза и статус «застрял»', $third['next_action'] === 'postpone' && $third['status'] === 'stuck' && $third['postpone_days'] === 2);
-check('10 попыток на понятие — к человеку', growthAfterTestFail(1, false, 10)['next_action'] === 'human');
+check('10 попыток на понятие — длинная пауза', growthAfterTestFail(1, false, 10)['next_action'] === 'remediate');
 check('новичку разбор сразу', growthFeedbackMode('novice', 'low') === 'immediate');
 check('связная тема — разбор сразу даже с базой', growthFeedbackMode('base', 'high') === 'immediate');
 check('подготовленному на лёгкой теме — после теста', growthFeedbackMode('base', 'low') === 'end');
