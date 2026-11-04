@@ -90,7 +90,6 @@ var friendsListLoaded = false;
 var cachedIncoming = [];
 var cachedOutgoing = [];
 var friendRecommendations = [];
-var friendRecLogic = [];
 var friendRecLoading = false;
 var friendRecLoaded = false;
 var publicProfileReturnView = 'workspaceView';
@@ -2087,37 +2086,14 @@ async function adminLoadReports() {
   }
 }
 
-async function adminLoadStats() {
-  const grid = $('adminStatsGrid');
-  if (!grid) return;
+function adminLoadStats() {
+  const root = $('adminOverview');
+  if (!root) return;
   if (!mfPlatformAdmin) {
-    grid.innerHTML = adminDeniedHtml();
+    root.innerHTML = adminDeniedHtml();
     return;
   }
-  grid.innerHTML = '<p class="adm-empty">Загрузка…</p>';
-  try {
-    const d = await moderatorApi('/admin.php?action=stats');
-    const s = d.stats || {};
-    const cards = [
-      ['Пользователей', s.users_total],
-      ['Забанено', s.users_banned],
-      ['Жалоб (новые)', s.reports_new],
-      ['Жалоб (в работе)', s.reports_reviewed],
-      ['Жалоб (решённые)', s.reports_resolved],
-      ['Обращений (новые)', s.support_new],
-      ['Обращений (в работе)', s.support_reviewed],
-      ['ИИ поддержки: вызовов за 30 дней', s.support_ai_calls_30d],
-      ['ИИ поддержки: токенов за 30 дней', s.support_ai_tokens_30d],
-      ['Блокировок', s.blocks_total],
-      ['Постов', s.posts_total],
-      ['Действий за 24ч', s.logs_24h],
-    ];
-    grid.innerHTML = cards.map(([label, val]) =>
-      `<div class="adm-stat-card"><div class="adm-stat-val">${esc(String(val ?? '—'))}</div><div class="adm-stat-lbl">${esc(label)}</div></div>`
-    ).join('');
-  } catch (err) {
-    grid.innerHTML = adminDeniedHtml(err.message || 'Не удалось загрузить статистику');
-  }
+  window.adminOverviewLoad?.();
 }
 
 function adminRenderUserRow(u) {
@@ -3275,14 +3251,12 @@ function recToNetworkItem(r) {
     type: 'people',
     title: name,
     subtitle: badgeLine || r.organization || r.city || '',
-    meta: r.primary_reason || '',
     avatar: r.avatar,
     is_verified: r.is_verified,
     organization: r.organization,
     city: r.city,
     badges: r.badges?.earned || r.badges || [],
     tags: (r.badges?.earned || r.badges || []).map(b => b.title),
-    description: (r.reasons || []).map(x => x.label).join(' · '),
     action: 'Открыть профиль',
   };
 }
@@ -3381,11 +3355,9 @@ async function loadFriendRecommendations(force = false) {
   try {
     const data = await api('/friends.php?type=recommendations&limit=12');
     friendRecommendations = data.recommendations || [];
-    friendRecLogic = data.logic || [];
     friendRecLoaded = true;
   } catch (e) {
     friendRecommendations = [];
-    friendRecLogic = [];
   } finally {
     friendRecLoading = false;
     renderFriendSuggestions();
@@ -3421,14 +3393,7 @@ function bindFriendRecActions(scope) {
 
 function renderConnectRecommendations() {
   const list = $('connectRecommendationsList');
-  const logicEl = $('connectRecLogic');
   if (!list) return;
-
-  if (logicEl && friendRecLogic.length) {
-    logicEl.innerHTML = friendRecLogic.slice(0, 4).map(l =>
-      `<span class="fr-rec-logic-chip" title="вес ${l.weight}">${esc(l.label)}</span>`
-    ).join('');
-  }
 
   if (friendRecLoading) {
     list.innerHTML = netLoadingHtml(true);
@@ -3446,16 +3411,12 @@ function renderConnectRecommendations() {
   }
 
   const grads = ['linear-gradient(135deg,#7c3aed,#a78bfa)','linear-gradient(135deg,#6366f1,#818cf8)','linear-gradient(135deg,#0ea5e9,#38bdf8)','linear-gradient(135deg,#10b981,#34d399)'];
-  const maxScore = Math.max(...friendRecommendations.map(r => r.score), 1);
   list.innerHTML = friendRecommendations.map((r, i) => {
     const name = esc(`${r.first_name || ''} ${r.last_name || ''}`.trim() || 'Участник');
     const initial = esc((r.first_name || '?').charAt(0).toUpperCase());
     const av = r.avatar
       ? `<div class="fr-rec-av has-photo" data-rec-open="${r.id}"><img src="${esc(r.avatar)}" alt=""></div>`
       : `<div class="fr-rec-av" data-rec-open="${r.id}" style="background:${grads[i % grads.length]}">${initial}</div>`;
-    const reasons = (r.reasons || []).map(reason =>
-      `<span class="fr-rec-reason" data-t="${esc(reason.type)}">${esc(reason.label)}</span>`
-    ).join('');
     const isFriend = cachedFriends.some(f => String(f.id) === String(r.id));
     const hasOutgoing = cachedOutgoing.some(x => String(x.to_id || x.receiver_id) === String(r.id));
     const addBtn = isFriend
@@ -3471,9 +3432,7 @@ function renderConnectRecommendations() {
             <div class="fr-rec-name" data-rec-open="${r.id}">${name}${r.is_verified ? ' ✓' : ''}</div>
             <div class="fr-rec-sub">${esc(mfBadgeSubtitle(r.badges) || r.organization || r.city || '')}</div>
           </div>
-          <span class="fr-rec-score">${Math.round((r.score / maxScore) * 100)}%</span>
         </div>
-        <div class="fr-rec-reasons">${reasons || `<span class="fr-rec-reason" data-t="second_circle">Возможно, знакомы</span>`}</div>
         <div class="fr-rec-actions">
           ${addBtn}
           <button type="button" class="fr-rec-open" data-rec-open="${r.id}">Профиль</button>

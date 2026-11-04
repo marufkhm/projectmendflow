@@ -878,23 +878,7 @@ function renderFriendSuggestions() {
     return;
   }
 
-  let suggestions = friendRecommendations.slice(0, 4);
-  if (!suggestions.length && networkItems.length) {
-    const friendIds = new Set(cachedFriends.map(f => String(f.id)));
-    suggestions = networkItems
-      .filter(i => i.type === 'people' && i.db_id && !friendIds.has(String(i.db_id)) && String(i.db_id) !== String(currentUser?.id))
-      .slice(0, 4)
-      .map(i => ({
-        id: i.db_id,
-        first_name: (i.title || '').split(' ')[0] || '',
-        last_name: (i.title || '').split(' ').slice(1).join(' ') || '',
-        avatar: i.avatar,
-        organization: i.subtitle,
-        badges: i.badges || [],
-        primary_reason: i.meta || (i.badges?.[0]?.title) || 'Из сообщества',
-        reasons: [{ type: 'second_circle', label: i.meta || 'Из сообщества' }],
-      }));
-  }
+  const suggestions = friendRecommendations.slice(0, 4);
 
   if (!suggestions.length) {
     container.innerHTML = feedRailEmptyHtml({
@@ -909,7 +893,7 @@ function renderFriendSuggestions() {
   const avatarMods = ['', ' friend-rail-avatar--b', ' friend-rail-avatar--c', ' friend-rail-avatar--d'];
   container.innerHTML = suggestions.map((s, i) => {
     const name = esc(`${s.first_name || ''} ${s.last_name || ''}`.trim() || 'Участник');
-    const reason = esc(s.primary_reason || (s.reasons && s.reasons[0]?.label) || '');
+    const sub = esc(s.organization || s.city || '');
     const initial = esc((s.first_name || s.title || '?').charAt(0).toUpperCase());
     const av = s.avatar
       ? `<div class="friend-rail-avatar has-photo${avatarMods[i % avatarMods.length]}" data-suggest-open="${s.id}"><img src="${esc(s.avatar)}" alt=""></div>`
@@ -920,7 +904,7 @@ function renderFriendSuggestions() {
       ${av}
       <div class="friend-rail-body">
         <div class="friend-rail-name" data-suggest-open="${s.id}">${name}</div>
-        <div class="friend-rail-reason">${reason}</div>
+        ${sub ? `<div class="friend-rail-reason">${sub}</div>` : ''}
       </div>
       <button class="friend-rail-add" type="button" title="Добавить в друзья" aria-label="Добавить в друзья" data-suggest-add="${s.id}">+</button>
     </div>`;

@@ -74,6 +74,11 @@ try {
             adminJson(['stats' => mfAdminStats($pdo)]);
         }
 
+        if ($action === 'overview') {
+            require_once __DIR__ . '/admin_overview_lib.php';
+            adminJson(mfAdminOverview($pdo, (int)($_GET['days'] ?? 30)));
+        }
+
         if ($action === 'users') {
             $q      = trim($_GET['q'] ?? '');
             $limit  = min(100, max(1, (int)($_GET['limit'] ?? 50)));

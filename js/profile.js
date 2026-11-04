@@ -3580,7 +3580,7 @@ async function openUserProfile(item) {
   if (db_id) {
     // ── Профиль (обложка, данные, bio) ──────────────────────
     try {
-      const pd = await api(`/profile.php?user_id=${db_id}`);
+      const pd = await api(`/profile.php?user_id=${db_id}&view=1`);
       const u = pd.user;
       if (!u) return;
 
