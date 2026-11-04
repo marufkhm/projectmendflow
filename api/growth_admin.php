@@ -159,7 +159,7 @@ try {
     }
     gaJson(['ok' => true] + $result);
 } catch (PDOException $e) {
-    gaJson(['error' => 'DB: ' . $e->getMessage()], 500);
+    gaJson(['error' => mfServerError($e)], 500);
 } catch (Throwable $e) {
-    gaJson(['error' => $e->getMessage()], 500);
+    gaJson(['error' => mfServerError($e)], 500);
 }

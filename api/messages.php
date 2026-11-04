@@ -58,11 +58,11 @@ if ($method === 'GET' && isset($_GET['conversations'])) {
             SELECT id FROM messages
             WHERE (from_id = u.id AND to_id = :me2)
                OR (from_id = :me3 AND to_id = u.id)
-            ORDER BY created_at DESC
+            ORDER BY id DESC
             LIMIT 1
         )
         WHERE u.id != :me4{$blockSql}
-        ORDER BY m.created_at DESC
+        ORDER BY m.id DESC
         LIMIT 50
     ");
     $stmt->execute([
@@ -128,11 +128,12 @@ if ($method === 'GET' && isset($_GET['with'])) {
         WHERE ((m.from_id = ? AND m.to_id = ?)
             OR (m.from_id = ? AND m.to_id = ?))
         $beforeSql
-        ORDER BY m.created_at ASC
+        ORDER BY m.id DESC
         LIMIT ?
     ");
     $stmt->execute($params);
-    $messages = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    // Берём самые новые сообщения, а показываем от старых к новым
+    $messages = array_reverse($stmt->fetchAll(PDO::FETCH_ASSOC));
 
     foreach ($messages as &$msg) {
         $msg['id']      = (int)$msg['id'];

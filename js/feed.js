@@ -943,7 +943,11 @@ function renderFriendSuggestions() {
         await api('/friends.php', {method:'POST', body:JSON.stringify({action:'send', to_id:+btn.dataset.suggestAdd})});
         btn.textContent = '✓';
         btn.classList.add('is-sent');
-      } catch(e) { btn.textContent = '!'; btn.disabled = false; }
+      } catch(e) {
+        btn.textContent = '+';
+        btn.disabled = false;
+        mfToast?.(e.message || 'Не удалось отправить заявку', 'error');
+      }
     });
   });
 }

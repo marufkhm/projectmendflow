@@ -65,5 +65,5 @@ try {
 
     jsonOut(['badges' => mfComputeUserBadges($pdo, $userId)]);
 } catch (Throwable $e) {
-    jsonOut(['error' => 'DB error: ' . $e->getMessage()], 500);
+    jsonOut(['error' => mfServerError($e)], 500);
 }

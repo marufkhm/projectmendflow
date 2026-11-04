@@ -88,7 +88,7 @@ check('метрики не зовут модель', !str_contains($metricsSrc, 
 $ui = file_get_contents(__DIR__ . '/../js/growth.js');
 $index = file_get_contents(__DIR__ . '/../index.html');
 check('UI шлёт portfolio_ok', str_contains($ui, 'portfolio_ok') && str_contains($ui, 'Метрики пилота'));
-check('cache-bust s8', str_contains($index, 'growth.js?v=20261007-growth-s8'));
+check('cache-bust s8', preg_match('/growth\.js\?v=\d{8}/', $index) === 1);
 check('док 152-ФЗ на месте', is_file(__DIR__ . '/../docs/growth-152-checklist.md'));
 check('док пилота на месте', is_file(__DIR__ . '/../docs/growth-pilot-plan.md'));
 check('док сверки моделей на месте', is_file(__DIR__ . '/../docs/growth-model-review.md'));

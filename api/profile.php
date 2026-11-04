@@ -189,7 +189,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
             $pdo->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([$hash, $myId]);
             jsonOut(['success' => true, 'message' => 'Пароль обновлён']);
         } catch (Exception $e) {
-            jsonOut(['error' => 'DB error: ' . $e->getMessage()], 500);
+            jsonOut(['error' => mfServerError($e)], 500);
         }
     }
 
@@ -251,7 +251,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
             jsonOut(['success' => true, 'message' => 'Аккаунт удалён']);
         } catch (Exception $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
-            jsonOut(['error' => 'DB error: ' . $e->getMessage()], 500);
+            jsonOut(['error' => mfServerError($e)], 500);
         }
     }
 
@@ -265,7 +265,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
             $pdo->prepare('UPDATE users SET notify_inbox_email = ? WHERE id = ?')
                 ->execute([$enabled ? 1 : 0, $myId]);
         } catch (Exception $e) {
-            jsonOut(['error' => 'DB error: ' . $e->getMessage()], 500);
+            jsonOut(['error' => mfServerError($e)], 500);
         }
         jsonOut([
             'success' => true,
@@ -304,7 +304,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
                     jsonOut(['error' => 'university_id не найден'], 422);
                 }
             } catch (Exception $e) {
-                jsonOut(['error' => 'DB error: ' . $e->getMessage()], 500);
+                jsonOut(['error' => mfServerError($e)], 500);
             }
         }
     }
@@ -466,7 +466,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
             'interest3'       => $user['interest3']   ?? null,
         ]]);
     } catch (Exception $e) {
-        jsonOut(['error' => 'DB error: ' . $e->getMessage()], 500);
+        jsonOut(['error' => mfServerError($e)], 500);
     }
 }
 
@@ -571,7 +571,7 @@ if ($part === 'subscriptions') {
             ],
         ]);
     } catch (Exception $e) {
-        jsonOut(['error' => 'DB error: ' . $e->getMessage()], 500);
+        jsonOut(['error' => mfServerError($e)], 500);
     }
 }
 
@@ -753,6 +753,6 @@ try {
     ]);
 
 } catch (Exception $e) {
-    jsonOut(['error' => 'DB error: ' . $e->getMessage()], 500);
+    jsonOut(['error' => mfServerError($e)], 500);
 }
 ?>

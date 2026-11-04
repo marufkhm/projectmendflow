@@ -271,5 +271,5 @@ try {
     friendsJson(['error' => 'Invalid request'], 400);
 
 } catch (Throwable $e) {
-    friendsJson(['error' => 'Server error: ' . $e->getMessage()], 500);
+    friendsJson(['error' => mfServerError($e)], 500);
 }

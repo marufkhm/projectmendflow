@@ -33,6 +33,12 @@ unset($_mf_env);
 /**
  * Читает переменную окружения. Если не найдена — возвращает $default.
  */
+/** Пишет внутреннюю ошибку в журнал сервера и возвращает безопасный текст для пользователя. */
+function mfServerError(Throwable $e): string {
+    error_log('[mendflow] ' . get_class($e) . ': ' . $e->getMessage() . ' in ' . basename($e->getFile()) . ':' . $e->getLine());
+    return 'Не удалось выполнить запрос. Попробуйте ещё раз.';
+}
+
 function env(string $key, $default = null) {
     $v = $_ENV[$key] ?? getenv($key);
     return ($v !== false && $v !== null && $v !== '') ? $v : $default;

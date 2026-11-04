@@ -957,3 +957,39 @@
     border-radius: 999px;
   }
 }
+
+/* Фильтры разделов на телефоне: одна строка с прокруткой вместо огромного овала со столбиком кнопок */
+@media (max-width: 768px) {
+  #internshipsView .tab-switch,
+  #coursesView .tab-switch,
+  #ideasView .fr-status-tabs {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    max-width: calc(100vw - 40px);
+    min-width: 0;
+    contain: inline-size; /* строка не должна растягивать родителя */
+    min-height: 0;
+    height: auto;
+    padding: 4px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    border-radius: 999px;
+  }
+  #internshipsView .tab-switch::-webkit-scrollbar,
+  #coursesView .tab-switch::-webkit-scrollbar,
+  #ideasView .fr-status-tabs::-webkit-scrollbar { display: none; }
+  #internshipsView .tab-switch > *,
+  #coursesView .tab-switch > *,
+  #ideasView .fr-status-tabs > * {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: none;
+    white-space: nowrap;
+  }
+}

@@ -620,7 +620,7 @@ try {
 } catch (GrowthConsentException $e) {
     grJson(['error' => $e->getMessage(), 'needs_consent' => true], 403);
 } catch (PDOException $e) {
-    grJson(['error' => 'DB: ' . $e->getMessage()], 500);
+    grJson(['error' => mfServerError($e)], 500);
 } catch (Throwable $e) {
-    grJson(['error' => $e->getMessage()], 500);
+    grJson(['error' => mfServerError($e)], 500);
 }

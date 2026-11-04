@@ -122,7 +122,9 @@ try {
     }
     gtJson($out, !empty($out['id']) && $action === 'create_group' ? 201 : 200);
 } catch (PDOException $e) {
-    gtJson(['error' => 'DB: ' . $e->getMessage()], 500);
+    gtJson(['error' => mfServerError($e)], 500);
+} catch (InvalidArgumentException $e) {
+    gtJson(['error' => $e->getMessage()], 404);
 } catch (Throwable $e) {
-    gtJson(['error' => $e->getMessage()], 500);
+    gtJson(['error' => 'Не удалось обработать запрос'], 500);
 }

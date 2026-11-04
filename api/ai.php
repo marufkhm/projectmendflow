@@ -37,9 +37,12 @@ try {
 } catch (LlmQuotaException $e) {
     http_response_code(429);
     echo json_encode(['error' => $e->getMessage()]);
+} catch (LlmNotConfiguredException $e) {
+    http_response_code(503);
+    echo json_encode(['error' => $e->getMessage()]);
 } catch (Throwable $e) {
     http_response_code(500);
-    echo json_encode(['error' => 'Ошибка AI: ' . $e->getMessage()]);
+    echo json_encode(['error' => mfServerError($e)]);
 }
 
 function aiLlmChat(array $messages, float $temperature = 0.4, int $maxTokens = 1200, ?int $userId = null): string {
