@@ -225,6 +225,31 @@ user($pdo, 900);
 user($pdo, 901);
 check('без сигналов предлагаем активных людей', rec_ids($pdo, 900) === [901]);
 
+echo "Список не добирается случайными людьми\n";
+reset_db($pdo);
+foreach (range(1000, 1016) as $i) user($pdo, $i);
+$pdo->exec("INSERT INTO profile_views VALUES (1000, 1001, 3, NOW())");
+$ids = rec_ids($pdo, 1000);
+check('показан только человек с сигналом', $ids === [1001], json_encode($ids));
+
+reset_db($pdo);
+foreach (range(1020, 1036) as $i) user($pdo, $i);
+$ids = rec_ids($pdo, 1020);
+check('без сигналов показываем не больше шести активных', count($ids) === FR_REC_COLD_START_LIMIT, json_encode($ids));
+
+reset_db($pdo);
+foreach (range(1040, 1046) as $i) user($pdo, $i, ['city' => 'Тестоград']);
+$ids = rec_ids($pdo, 1040);
+check('одного города недостаточно: включается холодный старт с лимитом', count($ids) <= FR_REC_COLD_START_LIMIT, json_encode($ids));
+$s = frRecCollectSignals($pdo, 1040, []);
+check('город ниже порога', frRecBaseScore($s[1041]) < FR_REC_MIN_SCORE);
+
+check('специальность проходит порог', frRecBaseScore(['same_specialty' => 1.0]) >= FR_REC_MIN_SCORE);
+check('вуз проходит порог', frRecBaseScore(['same_university' => 1.0]) >= FR_REC_MIN_SCORE);
+check('один заход на профиль проходит порог', frRecBaseScore(['profile_visit' => 1.0]) >= FR_REC_MIN_SCORE);
+check('один лайк не проходит порог', frRecBaseScore(['engagement_out' => 1.0]) < FR_REC_MIN_SCORE);
+check('город и интерес вместе проходят порог', frRecBaseScore(['same_city' => 1.0, 'shared_interests' => 1.0]) >= FR_REC_MIN_SCORE);
+
 echo "Удаление аккаунта\n";
 reset_db($pdo);
 user($pdo, 950);

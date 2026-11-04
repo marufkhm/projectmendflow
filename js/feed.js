@@ -878,21 +878,7 @@ function renderFriendSuggestions() {
     return;
   }
 
-  let suggestions = friendRecommendations.slice(0, 4);
-  if (!suggestions.length && networkItems.length) {
-    const friendIds = new Set(cachedFriends.map(f => String(f.id)));
-    suggestions = networkItems
-      .filter(i => i.type === 'people' && i.db_id && !friendIds.has(String(i.db_id)) && String(i.db_id) !== String(currentUser?.id))
-      .slice(0, 4)
-      .map(i => ({
-        id: i.db_id,
-        first_name: (i.title || '').split(' ')[0] || '',
-        last_name: (i.title || '').split(' ').slice(1).join(' ') || '',
-        avatar: i.avatar,
-        organization: i.subtitle,
-        badges: i.badges || [],
-      }));
-  }
+  const suggestions = friendRecommendations.slice(0, 4);
 
   if (!suggestions.length) {
     container.innerHTML = feedRailEmptyHtml({
