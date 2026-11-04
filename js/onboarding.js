@@ -196,7 +196,7 @@
       list.innerHTML = people.map((p) => {
         const active = state.friends.has(p.id);
         const name = [p.first_name, p.last_name].filter(Boolean).join(' ') || 'Участник';
-        const sub = p.organization || p.city || p.primary_reason || '';
+        const sub = p.organization || p.city || '';
         const ini = name.charAt(0).toUpperCase();
         const av = p.avatar
           ? `<img src="${esc(p.avatar)}" alt="">`

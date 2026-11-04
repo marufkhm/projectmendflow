@@ -29,6 +29,7 @@ function jsonOut($data, $code = 200) {
 
 require_once 'db.php';
 require_once __DIR__ . '/badges_lib.php';
+require_once __DIR__ . '/profile_views_lib.php';
 
 /* ── Optional auth ── */
 function getAuthUser($pdo) {
@@ -246,6 +247,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
             $pdo->beginTransaction();
             $pdo->prepare('UPDATE users SET ' . implode(', ', $sets) . ' WHERE id = ?')->execute($params);
             $pdo->prepare('DELETE FROM sessions WHERE user_id = ?')->execute([$myId]);
+            mfDeleteRecommendationTraces($pdo, $myId);
             $pdo->commit();
 
             jsonOut(['success' => true, 'message' => 'Аккаунт удалён']);
@@ -622,6 +624,11 @@ try {
 
     if ($myId && $myId !== $targetId && mfEitherBlocked($pdo, $myId, $targetId)) {
         jsonOut(['error' => 'Profile unavailable', 'blocked' => true], 403);
+    }
+
+    // view=1 шлёт только открытие профиля человеком, служебные запросы заходом не считаются.
+    if ($myId && !empty($_GET['view'])) {
+        mfRecordProfileView($pdo, $myId, $targetId);
     }
 
     /* ── 2. Posts count ── */
