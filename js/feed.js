@@ -924,7 +924,7 @@ function renderFriendSuggestions() {
     btn.addEventListener('click', async () => {
       btn.disabled = true; btn.textContent = '…';
       try {
-        await api('/friends.php', {method:'POST', body:JSON.stringify({action:'send', to_id:+btn.dataset.suggestAdd})});
+        await api('/friends.php', {method:'POST', body:JSON.stringify({action:'send', to_id:+btn.dataset.suggestAdd, source:'recommendation'})});
         btn.textContent = '✓';
         btn.classList.add('is-sent');
       } catch(e) { btn.textContent = '!'; btn.disabled = false; }

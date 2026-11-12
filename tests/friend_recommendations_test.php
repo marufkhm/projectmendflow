@@ -44,7 +44,7 @@ function reset_db(PDO $pdo): void
 {
     $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
     foreach (['post_signal_events', 'post_dm_shares', 'profile_views', 'friend_rec_impressions', 'messages', 'likes',
-        'comments', 'reposts', 'posts', 'friendships', 'friend_requests', 'project_members', 'user_interests', 'users'] as $t) {
+        'comments', 'reposts', 'posts', 'friendships', 'friend_requests', 'friend_rec_dismissals', 'project_members', 'user_interests', 'users'] as $t) {
         if (frRecTableExists($pdo, $t)) $pdo->exec("TRUNCATE TABLE {$t}");
     }
     $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
@@ -249,6 +249,53 @@ check('вуз проходит порог', frRecBaseScore(['same_university' =>
 check('один заход на профиль проходит порог', frRecBaseScore(['profile_visit' => 1.0]) >= FR_REC_MIN_SCORE);
 check('один лайк не проходит порог', frRecBaseScore(['engagement_out' => 1.0]) < FR_REC_MIN_SCORE);
 check('город и интерес вместе проходят порог', frRecBaseScore(['same_city' => 1.0, 'shared_interests' => 1.0]) >= FR_REC_MIN_SCORE);
+
+echo "S6-M1: отказ от учёта активности\n";
+reset_db($pdo);
+ensureRecSettingsSchema($pdo);
+foreach ([1100, 1101, 1102] as $i) user($pdo, $i, ['university_id' => 7]);
+$pdo->exec("INSERT INTO profile_views VALUES (1100, 1101, 5, NOW())");
+$s = frRecCollectSignals($pdo, 1100, []);
+check('до отказа заход учитывается', isset($s[1101]['profile_visit']));
+mfSetRecActivityOptOut($pdo, 1100, true);
+$s = frRecCollectSignals($pdo, 1100, []);
+check('после отказа свои заходы не учитываются', !isset($s[1101]['profile_visit']));
+check('после отказа вуз по-прежнему учитывается', isset($s[1101]['same_university']));
+mfRecordProfileView($pdo, 1100, 1102);
+check('новые заходы отказавшегося не записываются', (int)$pdo->query('SELECT COUNT(*) FROM profile_views WHERE viewer_id = 1100 AND viewed_id = 1102')->fetchColumn() === 0);
+mfSetRecActivityOptOut($pdo, 1100, false);
+mfSetRecActivityOptOut($pdo, 1101, true);
+$pdo->exec("INSERT INTO profile_views VALUES (1101, 1100, 5, NOW())");
+$s = frRecCollectSignals($pdo, 1100, []);
+check('действия отказавшегося кандидата не учитываются', !isset($s[1101]['profile_visit_in']));
+mfSetRecActivityOptOut($pdo, 1101, false);
+
+echo "S6-M2: «Не интересно»\n";
+reset_db($pdo);
+ensureRecSettingsSchema($pdo);
+$pdo->exec('TRUNCATE TABLE friend_rec_dismissals');
+foreach ([1200, 1201, 1202] as $i) user($pdo, $i);
+$pdo->exec("INSERT INTO profile_views VALUES (1200, 1201, 3, NOW()), (1200, 1202, 3, NOW())");
+check('до скрытия оба в списке', count(rec_ids($pdo, 1200)) === 2);
+mfRecDismiss($pdo, 1200, 1201);
+$ids = rec_ids($pdo, 1200);
+check('скрытый пропал из списка', $ids === [1202], json_encode($ids));
+$pdo->exec("UPDATE friend_rec_dismissals SET created_at = NOW() - INTERVAL 91 DAY");
+check('через 90 дней снова может появиться', in_array(1201, rec_ids($pdo, 1200), true));
+
+echo "S6-M5: метрики\n";
+require_once __DIR__ . '/../api/rec_metrics_lib.php';
+reset_db($pdo);
+foreach ([1300, 1301, 1302, 1303] as $i) user($pdo, $i);
+$pdo->exec('TRUNCATE TABLE friend_rec_dismissals');
+$pdo->exec("INSERT INTO friend_rec_impressions VALUES (1300, 1301, 1, NOW()), (1300, 1302, 1, NOW()), (1303, 1301, 1, NOW() - INTERVAL 30 DAY)");
+$pdo->exec("INSERT INTO friend_requests (from_id, to_id, status, source) VALUES (1300, 1301, 'accepted', 'recommendation'), (1300, 1302, 'pending', 'recommendation'), (1303, 1302, 'accepted', NULL)");
+$m = mfRecMetrics($pdo, 7);
+check('показы за период', $m['shown_pairs'] === 2 && $m['viewers'] === 1, json_encode($m));
+check('заявки только из рекомендаций', $m['requests'] === 2 && $m['accepted'] === 1 && $m['pending'] === 1, json_encode($m));
+check('доля принятых среди решённых', abs($m['accept_rate'] - 1.0) < 1e-9);
+check('отчёт предупреждает о малой выборке', strpos(mfRecMetricsReport($m, 7), 'выводы делать рано') !== false);
+check('источник заявки только из белого списка', mfRecNormalizeSource('recommendation') === 'recommendation' && mfRecNormalizeSource('x') === null);
 
 echo "Удаление аккаунта\n";
 reset_db($pdo);

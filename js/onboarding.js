@@ -272,7 +272,7 @@
   async function sendFriendRequests() {
     for (const id of state.friends) {
       try {
-        await window.api('/friends.php', { method: 'POST', body: JSON.stringify({ action: 'send', to_id: id }) });
+        await window.api('/friends.php', { method: 'POST', body: JSON.stringify({ action: 'send', to_id: id, source: 'recommendation' }) });
       } catch (_) {}
     }
   }

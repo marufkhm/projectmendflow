@@ -143,6 +143,10 @@ try {
         // Отправить заявку (или принять входящую, если уже есть)
         if ($action === 'send') {
             $toId = (int)($data['to_id'] ?? 0);
+            // S6-M5: откуда отправлена заявка, для метрик рекомендаций.
+            require_once __DIR__ . '/rec_settings_lib.php';
+            ensureRecSettingsSchema($pdo);
+            $source = mfRecNormalizeSource($data['source'] ?? null);
             if (!$toId || $toId === $currentUserId) {
                 friendsJson(['error' => 'Invalid to_id'], 400);
             }
@@ -193,8 +197,8 @@ try {
                 }
                 // Были друзья / заявка отклонена — отправляем снова
                 $pdo->prepare(
-                    'UPDATE friend_requests SET status = "pending", created_at = NOW() WHERE id = ?'
-                )->execute([(int)$existing['id']]);
+                    'UPDATE friend_requests SET status = "pending", created_at = NOW(), source = ? WHERE id = ?'
+                )->execute([$source, (int)$existing['id']]);
                 if (function_exists('notifyInboxByEmail')) {
                     notifyInboxByEmail($pdo, $toId, 'friend_request', $currentUserId, '', (int)$existing['id']);
                 }
@@ -202,15 +206,26 @@ try {
             }
 
             $pdo->prepare(
-                'INSERT INTO friend_requests (from_id, to_id, status, created_at)
-                 VALUES (?, ?, "pending", NOW())'
-            )->execute([$currentUserId, $toId]);
+                'INSERT INTO friend_requests (from_id, to_id, status, created_at, source)
+                 VALUES (?, ?, "pending", NOW(), ?)'
+            )->execute([$currentUserId, $toId, $source]);
             $requestId = (int)$pdo->lastInsertId();
             if (function_exists('notifyInboxByEmail')) {
                 notifyInboxByEmail($pdo, $toId, 'friend_request', $currentUserId, '', $requestId);
             }
 
             friendsJson(['success' => true, 'message' => 'Request sent']);
+        }
+
+        // S6-M2: «Не интересно» в рекомендациях.
+        if ($action === 'dismiss_rec') {
+            require_once __DIR__ . '/rec_settings_lib.php';
+            $candidateId = (int)($data['user_id'] ?? 0);
+            if (!$candidateId || $candidateId === $currentUserId) {
+                friendsJson(['error' => 'Invalid user_id'], 400);
+            }
+            mfRecDismiss($pdo, $currentUserId, $candidateId);
+            friendsJson(['success' => true]);
         }
 
         if ($action === 'accept') {

@@ -3376,6 +3376,77 @@ function attachProfileViewAccount() {
   });
 }
 
+/* S6-M1: «Учитывать мою активность в рекомендациях» */
+async function hydrateRecActivityToggle() {
+  const el = $('recActivityToggle');
+  if (!el || !currentUser?.id) return;
+  if (typeof currentUser.rec_activity_opt_out === 'undefined') {
+    try {
+      const pd = await api(`/profile.php?user_id=${currentUser.id}`);
+      currentUser.rec_activity_opt_out = !!pd.user?.rec_activity_opt_out;
+    } catch (e) {
+      return;
+    }
+  }
+  el.checked = !currentUser.rec_activity_opt_out;
+}
+
+function bindRecActivityToggle() {
+  const el = $('recActivityToggle');
+  if (!el || el.dataset.bound) return;
+  el.dataset.bound = '1';
+  hydrateRecActivityToggle();
+  el.addEventListener('change', async e => {
+    const useActivity = !!e.target.checked;
+    try {
+      await api('/profile.php', {
+        method: 'PUT',
+        body: JSON.stringify({ action: 'rec_privacy', rec_activity_opt_out: !useActivity }),
+      });
+      currentUser.rec_activity_opt_out = !useActivity;
+      localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
+      mfToast?.(useActivity ? 'Активность учитывается в рекомендациях' : 'Активность больше не учитывается в рекомендациях', 'success');
+    } catch (err) {
+      e.target.checked = !useActivity;
+      mfToast?.(err.message || 'Не удалось сохранить настройку', 'error');
+    }
+  });
+}
+
+/* S6-M3: общие друзья на чужом профиле */
+function renderMutualFriends(pd) {
+  const anchor = $('upModalSubtitle');
+  if (!anchor) return;
+  let box = $('upMutualFriends');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'upMutualFriends';
+    box.className = 'up-mutual';
+    anchor.insertAdjacentElement('afterend', box);
+  }
+  const count = +(pd?.stats?.mutual || 0);
+  const list = Array.isArray(pd?.mutual_friends) ? pd.mutual_friends : [];
+  if (!count) { box.innerHTML = ''; box.hidden = true; return; }
+  box.hidden = false;
+  const word = (n) => (n % 10 === 1 && n % 100 !== 11) ? 'общий друг'
+    : ([2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)) ? 'общих друга' : 'общих друзей';
+  const faces = list.slice(0, 3).map(f => {
+    const ini = esc(((f.first_name || '?')[0] || '?').toUpperCase());
+    return f.avatar
+      ? `<span class="up-mutual-face"><img src="${esc(f.avatar)}" alt=""></span>`
+      : `<span class="up-mutual-face">${ini}</span>`;
+  }).join('');
+  const names = list.map(f => `<button type="button" class="up-mutual-name" data-mutual-id="${esc(String(f.id))}">${esc([f.first_name, f.last_name].filter(Boolean).join(' '))}</button>`).join('');
+  box.innerHTML = `<button type="button" class="up-mutual-toggle"><span class="up-mutual-faces">${faces}</span>${count} ${word(count)}</button><div class="up-mutual-list" hidden>${names}</div>`;
+  box.querySelector('.up-mutual-toggle').addEventListener('click', () => {
+    const l = box.querySelector('.up-mutual-list');
+    l.hidden = !l.hidden;
+  });
+  box.querySelectorAll('[data-mutual-id]').forEach(b => b.addEventListener('click', () => {
+    openUserProfile({ type: 'people', db_id: b.dataset.mutualId, title: b.textContent });
+  }));
+}
+
 function attachProfileSettings() {
   $('editProfileButton')?.addEventListener('click', ()=>{
     showView('profileView');
@@ -3384,6 +3455,7 @@ function attachProfileSettings() {
   $('closeProfileSettingsButton')?.addEventListener('click', ()=>$('profileSettingsModal')?.classList.add('is-hidden'));
   $('closeProfileSettingsBackdrop')?.addEventListener('click',()=>$('profileSettingsModal')?.classList.add('is-hidden'));
   hydrateInboxEmailToggle();
+  bindRecActivityToggle();
   $('notifyInboxEmailToggle')?.addEventListener('change', async e => {
     const enabled = !!e.target.checked;
     try {
@@ -3598,6 +3670,7 @@ async function openUserProfile(item) {
       const orgLabel  = u.organization || '';
       const headline  = [specLabel, orgLabel].filter(Boolean).join(' · ');
       if ($('upModalSubtitle')) $('upModalSubtitle').textContent = headline || item.subtitle || '';
+      renderMutualFriends(pd);
 
       if (pd.badges) {
         renderMfBadgePills(pd.badges, $('upModalBadges'));

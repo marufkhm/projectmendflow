@@ -1,5 +1,5 @@
 /* Mendflow Service Worker — Sprint 19 */
-const CACHE = 'mendflow-v9-session-security';
+const CACHE = 'mendflow-v10-sprint6';
 const PRECACHE = [
   './style.css',
   './css/feed.css',

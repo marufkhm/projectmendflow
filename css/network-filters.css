@@ -1,0 +1,17 @@
+/* Sprint 6, Маруф: фильтры «Сети», «Не интересно», общие друзья в профиле. */
+.net-people-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:12px}
+.net-people-filter{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-soft,#6b7280);min-width:170px;flex:1 1 170px;max-width:260px}
+.net-people-filter select{border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:8px 10px;font:inherit;font-size:13px;color:var(--ink,#111827);background:var(--surface,#fff)}
+.net-people-reset{border:0;background:none;color:#7c3aed;font-weight:700;font-size:13px;cursor:pointer;padding:8px 4px}
+.fr-rec-dismiss{align-self:flex-start;border:0;background:none;padding:2px 0;font-size:11px;color:var(--ink-soft,#9ca3af);cursor:pointer}
+.fr-rec-dismiss:hover{color:#7c3aed;text-decoration:underline}
+.up-mutual{margin-top:6px}
+.up-mutual-toggle{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:0;font:inherit;font-size:13px;color:var(--ink-soft,#6b7280);cursor:pointer}
+.up-mutual-faces{display:inline-flex}
+.up-mutual-face{width:22px;height:22px;border-radius:50%;margin-left:-6px;border:2px solid var(--surface,#fff);background:#a78bfa;color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
+.up-mutual-face:first-child{margin-left:0}
+.up-mutual-face img{width:100%;height:100%;object-fit:cover}
+.up-mutual-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.up-mutual-name{border:1px solid var(--line,#e5e7eb);border-radius:999px;padding:4px 10px;background:var(--surface,#fff);font-size:12px;cursor:pointer;color:var(--ink,#111827)}
+[data-theme="dark"] .net-people-filter select,[data-theme="dark"] .up-mutual-name{background:#1f1b2e;color:#e5e7eb;border-color:rgba(167,139,250,.25)}
+@media (max-width:640px){.net-people-filter{max-width:none}}

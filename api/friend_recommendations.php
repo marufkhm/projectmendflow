@@ -12,6 +12,7 @@
 require_once __DIR__ . '/feed_ranking.php';
 require_once __DIR__ . '/badges_lib.php';
 require_once __DIR__ . '/profile_views_lib.php';
+require_once __DIR__ . '/rec_settings_lib.php';
 
 const FR_REC_SIGNALS = [
     // Намерение: что делал сам пользователь
@@ -94,6 +95,8 @@ function frRecExcludeIds(PDO $pdo, int $userId): array
     if (function_exists('mfBlockedUserIds')) {
         $exclude = array_merge($exclude, mfBlockedUserIds($pdo, $userId));
     }
+    // Скрытые через «Не интересно» на 90 дней.
+    $exclude = array_merge($exclude, mfRecDismissedIds($pdo, $userId));
     // Висящие заявки и отказы в обе стороны. Удаление из друзей тоже ставит rejected.
     $rows = frRecRows($pdo, 'SELECT from_id, to_id FROM friend_requests
         WHERE status IN ("pending", "rejected") AND (from_id = ? OR to_id = ?)', [$userId, $userId]);
@@ -283,7 +286,7 @@ function frRecCollectGroup(PDO $pdo, int $userId, array $source, array &$signals
     }
 }
 
-function frRecSharedGroups(PDO $pdo, int $userId, array &$signals): void
+function frRecSharedGroups(PDO $pdo, int $userId, array &$signals, bool $withBehavior = true): void
 {
     $sources = [
         ['project_members',   'project_id',    'shared_projects', null,         null],
@@ -296,6 +299,7 @@ function frRecSharedGroups(PDO $pdo, int $userId, array &$signals): void
         ['reposts',           'post_id',       'co_engagement',   'created_at', 180],
     ];
     foreach ($sources as $source) {
+        if (!$withBehavior && $source[2] === 'co_engagement') continue;
         frRecCollectGroup($pdo, $userId, $source, $signals);
     }
 }
@@ -532,16 +536,32 @@ function frRecLoadCandidates(PDO $pdo, int $userId, array $ids): array
     return $users;
 }
 
+/** Сигналы, построенные на действиях кандидата: при его отказе от учёта активности они не используются. */
+const FR_REC_BEHAVIOR_SIGNALS = ['messages', 'profile_visit_in', 'engagement_in', 'co_engagement'];
+
+/**
+ * Если пользователь отказался от учёта активности, его заходы, переписка, реакции и время чтения
+ * не используются: остаются граф друзей, общие группы и профиль.
+ */
 function frRecCollectSignals(PDO $pdo, int $userId, array $friendIds): array
 {
+    $withBehavior = !mfRecActivityOptedOut($pdo, $userId);
     $signals = [];
     frRecMutualFriends($pdo, $userId, $friendIds, $signals);
-    frRecProfileVisits($pdo, $userId, $signals);
-    frRecPostEngagement($pdo, $userId, $signals);
-    frRecPostAttention($pdo, $userId, $signals);
-    frRecMessages($pdo, $userId, $signals);
-    frRecSharedGroups($pdo, $userId, $signals);
+    if ($withBehavior) {
+        frRecProfileVisits($pdo, $userId, $signals);
+        frRecPostEngagement($pdo, $userId, $signals);
+        frRecPostAttention($pdo, $userId, $signals);
+        frRecMessages($pdo, $userId, $signals);
+    }
+    frRecSharedGroups($pdo, $userId, $signals, $withBehavior);
     frRecProfileMatches($pdo, $userId, $signals);
+
+    foreach (mfRecOptedOutIds($pdo) as $uid) {
+        if (!isset($signals[$uid])) continue;
+        $signals[$uid] = array_diff_key($signals[$uid], array_flip(FR_REC_BEHAVIOR_SIGNALS));
+        if (!$signals[$uid]) unset($signals[$uid]);
+    }
     return $signals;
 }
 

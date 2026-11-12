@@ -4,6 +4,8 @@
  * Данные нигде не показываются и не отдаются через API.
  */
 
+require_once __DIR__ . '/rec_settings_lib.php';
+
 const MF_PROFILE_VIEW_RETENTION_DAYS = 90;
 const MF_PROFILE_VIEW_DEDUPE_MINUTES = 30;
 
@@ -27,6 +29,7 @@ function ensureProfileViewsSchema(PDO $pdo): void
 function mfRecordProfileView(PDO $pdo, int $viewerId, int $viewedId): void
 {
     if ($viewerId <= 0 || $viewedId <= 0 || $viewerId === $viewedId) return;
+    if (mfRecActivityOptedOut($pdo, $viewerId)) return;
     try {
         ensureProfileViewsSchema($pdo);
         $dedupe = MF_PROFILE_VIEW_DEDUPE_MINUTES;
@@ -70,6 +73,7 @@ function mfDeleteRecommendationTraces(PDO $pdo, int $userId): void
     $tables = [
         'profile_views' => 'viewer_id = ? OR viewed_id = ?',
         'friend_rec_impressions' => 'user_id = ? OR candidate_id = ?',
+        'friend_rec_dismissals' => 'user_id = ? OR candidate_id = ?',
     ];
     foreach ($tables as $table => $where) {
         if ($pdo->query("SHOW TABLES LIKE '{$table}'")->fetchColumn()) {

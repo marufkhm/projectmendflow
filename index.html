@@ -4906,6 +4906,21 @@
                 </form>
               </div>
 
+              <!-- S6-M1: отказ от учёта активности в рекомендациях -->
+              <div class="upf-card upf-privacy-card">
+                <div class="upf-security-head">
+                  <h3 class="upf-card-title">Приватность</h3>
+                  <p class="upf-security-sub">Рекомендации друзей учитывают общих друзей, вуз, город и вашу активность на сайте.</p>
+                </div>
+                <label class="mf-notify-toggle" for="recActivityToggle">
+                  <input id="recActivityToggle" type="checkbox" checked>
+                  <span>
+                    <strong>Учитывать мою активность в рекомендациях</strong>
+                    <em>Заходы на профили, переписка, реакции на посты и время чтения. Если выключить, они не будут использоваться ни в ваших рекомендациях, ни в рекомендациях других людей.</em>
+                  </span>
+                </label>
+              </div>
+
               <div class="upf-card upf-blocked-card">
                 <div class="upf-security-head">
                   <h3 class="upf-card-title">Заблокированные пользователи</h3>
@@ -5335,6 +5350,7 @@
         <p>Данные хранятся столько, сколько необходимо для целей обработки или пока существует ваш аккаунт. Пароли хранятся в виде необратимого хеша. Мы применяем технические и организационные меры для защиты данных. Записи о заходах на профили хранятся не дольше 90 дней. При удалении аккаунта записи о заходах на профили и о показанных рекомендациях удаляются.</p>
 
         <p>Мы не показываем пользователям, кто открывал их профиль, и не называем причину рекомендации. Повторные заходы на профиль человека могут немного повлиять на порядок рекомендаций у него, но сами по себе не приводят к тому, что ему порекомендуют открывшего профиль.</p>
+        <p>На странице настроек профиля, в блоке «Приватность», можно отключить учёт своей активности в рекомендациях. После этого ваши заходы на профили, переписка, реакции и время чтения не используются для подбора людей, а новые заходы на профили не записываются.</p>
 
         <h3>6. Ваши права</h3>
         <ul>
@@ -7493,6 +7509,7 @@
   <link rel="stylesheet" href="/mobile.css?v=20261013-phone" />
   <link rel="stylesheet" href="/css/events-view.css?v=20261104-cards">
   <link rel="stylesheet" href="/css/social-views.css?v=20261104-social4">
+  <link rel="stylesheet" href="/css/network-filters.css?v=20261113-s6">
   <link rel="stylesheet" href="/css/admin-view.css?v=20261104-overview">
   <link rel="stylesheet" href="/css/right-rail-mock.css?v=20261022-comfort-all-sections" />
   <style id="mf-rail-mock-critical">
@@ -8144,13 +8161,14 @@
     </div>
   </div>
 
-  <script src="/js/app.js?v=20261104-overview"></script>
+  <script src="/js/app.js?v=20261113-s6"></script>
   <script src="/js/admin-overview.js?v=20261104-overview"></script>
   <script src="/js/auth.js?v=20261102-session-security"></script>
   <script src="/js/feed.js?v=20261104-recs2"></script>
   <script src="/js/chat.js?v=20261102-session-security"></script>
   <script src="/js/projects.js?v=20261104-sections"></script>
-  <script src="/js/profile.js?v=20261104-recs"></script>
+  <script src="/js/profile.js?v=20261113-s6"></script>
+  <script src="/js/network-filters.js?v=20261113-s6"></script>
   <script src="/js/boot.js?v=20261022-budget-3s"></script>
   <script src="/js/ux-engine.js?v=20261022-perf-nav"></script>
   <script src="/js/legal.js?v=20261006-split"></script>

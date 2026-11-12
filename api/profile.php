@@ -257,6 +257,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'PUT') {
         }
     }
 
+    // S6-M1: не учитывать мою активность в рекомендациях.
+    if ($action === 'rec_privacy') {
+        $optOut = !empty($input['rec_activity_opt_out']);
+        try {
+            mfSetRecActivityOptOut($pdo, $myId, $optOut);
+        } catch (Exception $e) {
+            jsonOut(['error' => 'DB error: ' . $e->getMessage()], 500);
+        }
+        jsonOut(['success' => true, 'rec_activity_opt_out' => $optOut]);
+    }
+
     if ($action === 'notify_settings') {
         if (!function_exists('ensureInboxEmailSchema')) {
             jsonOut(['error' => 'Mail helper unavailable'], 500);
@@ -695,6 +706,7 @@ try {
 
     /* ── 5. Mutual friends ── */
     $mutualCount = 0;
+    $mutualFriends = [];
     if ($myId && $myId !== $targetId && $friendsCount > 0) {
         try {
             $stM1 = $pdo->prepare("
@@ -717,6 +729,29 @@ try {
                 $params = array_merge([$targetId], $myFriendIds, [$targetId], $myFriendIds);
                 $stM2->execute($params);
                 $mutualCount = (int)$stM2->fetchColumn();
+
+                // S6-M3: кто именно общие друзья, первые восемь.
+                if ($mutualCount > 0) {
+                    $stM3 = $pdo->prepare("
+                        SELECT u.id, u.first_name, u.last_name, u.avatar
+                        FROM friendships f
+                        JOIN users u ON u.id = CASE WHEN f.sender_id = ? THEN f.receiver_id ELSE f.sender_id END
+                        WHERE f.status = 'accepted'
+                          AND ((f.sender_id = ? AND f.receiver_id IN ($placeholders)) OR
+                               (f.receiver_id = ? AND f.sender_id IN ($placeholders)))
+                        ORDER BY u.first_name, u.last_name
+                        LIMIT 8
+                    ");
+                    $stM3->execute(array_merge([$targetId, $targetId], $myFriendIds, [$targetId], $myFriendIds));
+                    foreach ($stM3->fetchAll(PDO::FETCH_ASSOC) as $mf) {
+                        $mutualFriends[] = [
+                            'id' => (int)$mf['id'],
+                            'first_name' => $mf['first_name'],
+                            'last_name' => $mf['last_name'],
+                            'avatar' => $mf['avatar'],
+                        ];
+                    }
+                }
             }
         } catch(Exception $e) {}
     }
@@ -745,6 +780,9 @@ try {
     if ($myId === $targetId && function_exists('mfUserWantsInboxEmail')) {
         $userPayload['notify_inbox_email'] = mfUserWantsInboxEmail($pdo, $myId);
     }
+    if ($myId === $targetId) {
+        $userPayload['rec_activity_opt_out'] = mfRecActivityOptedOut($pdo, $myId);
+    }
 
     jsonOut([
         'user' => $userPayload,
@@ -755,6 +793,7 @@ try {
         ],
         'badges'            => $badges,
         'friendship_status' => $friendshipStatus,
+        'mutual_friends'    => $mutualFriends,
         'is_me'             => ($myId === $targetId),
         'posts'             => $recentPosts,
     ]);

@@ -3214,7 +3214,11 @@ async function loadNetworkData(force = false) {
         cachedFriends = frs.friends || [];
       } catch(e) {}
     }
-    const data = await api('/network.php');
+    // S6-M4: фильтры людей задаёт js/network-filters.js.
+    const filterQuery = window.MF_NETWORK_FILTERS ? new URLSearchParams(window.MF_NETWORK_FILTERS).toString() : '';
+    const data = await api('/network.php' + (filterQuery ? '?' + filterQuery : ''));
+    window.MF_NETWORK_LAST = data;
+    document.dispatchEvent(new CustomEvent('mf:network-data', { detail: data }));
     networkItems = [
       ...(Array.isArray(data.people) ? data.people.map((item) => ({ ...item, db_id: item.id, id: `person-${item.id}` })) : []),
       ...(Array.isArray(data.organizations) ? data.organizations.map((item) => ({
@@ -3379,13 +3383,29 @@ function bindFriendRecActions(scope) {
       btn.disabled = true;
       btn.textContent = '...';
       try {
-        await api('/friends.php', { method: 'POST', body: JSON.stringify({ action: 'send', to_id: +btn.dataset.recAdd }) });
+        await api('/friends.php', { method: 'POST', body: JSON.stringify({ action: 'send', to_id: +btn.dataset.recAdd, source: 'recommendation' }) });
         btn.textContent = '✓ Отправлено';
         btn.style.background = '#dcfce7';
         btn.style.color = '#15803d';
       } catch (e) {
         btn.textContent = 'Ошибка';
         btn.disabled = false;
+      }
+    });
+  });
+  // S6-M2: «Не интересно» скрывает человека на 90 дней.
+  scope.querySelectorAll('[data-rec-dismiss]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = String(btn.dataset.recDismiss);
+      btn.disabled = true;
+      try {
+        await api('/friends.php', { method: 'POST', body: JSON.stringify({ action: 'dismiss_rec', user_id: +id }) });
+        friendRecommendations = friendRecommendations.filter(r => String(r.id) !== id);
+        renderConnectRecommendations();
+        renderFriendSuggestions();
+      } catch (e) {
+        btn.disabled = false;
+        mfToast?.('Не удалось скрыть рекомендацию', 'error');
       }
     });
   });
@@ -3437,6 +3457,7 @@ function renderConnectRecommendations() {
           ${addBtn}
           <button type="button" class="fr-rec-open" data-rec-open="${r.id}">Профиль</button>
         </div>
+        <button type="button" class="fr-rec-dismiss" data-rec-dismiss="${r.id}">Не интересно</button>
       </article>`;
   }).join('');
   bindFriendRecActions(list);
