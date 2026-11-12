@@ -956,6 +956,8 @@ function attachGlobalSearch() {
   document.addEventListener('keydown', e => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
+      // S6-D4: быстрые действия; если модуль не загрузился, работает прежний поиск.
+      if (window.mfCommandPalette) { window.mfCommandPalette.open(); return; }
       input.focus();
       input.select();
     }
@@ -2808,9 +2810,11 @@ function _renderAttendeesPreview(participants) {
   const chips = going.map((p, i) => {
     const init = ((p.first_name||'')[0]+(p.last_name||'')[0]).toUpperCase() || '?';
     const grad = grads[i % grads.length];
+    // S6-D5: data-hover-user включает карточку профиля при наведении.
+    const hoverAttr = ' data-hover-user="' + esc(String(p.user_id || p.id || '')) + '"';
     return p.avatar
-      ? '<div class="event-attendees-av" style="background:' + grad + ';overflow:hidden"><img src="' + esc(p.avatar) + '" style="width:100%;height:100%;object-fit:cover"></div>'
-      : '<div class="event-attendees-av" style="background:' + grad + '">' + esc(init) + '</div>';
+      ? '<div class="event-attendees-av"' + hoverAttr + ' style="background:' + grad + ';overflow:hidden"><img src="' + esc(p.avatar) + '" style="width:100%;height:100%;object-fit:cover"></div>'
+      : '<div class="event-attendees-av"' + hoverAttr + ' style="background:' + grad + '">' + esc(init) + '</div>';
   }).join('');
   el.innerHTML = chips + '<span class="event-attendees-text">участвуют</span>';
 }

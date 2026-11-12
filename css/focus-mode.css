@@ -1,0 +1,41 @@
+/* Sprint 6, Аделя: режим «Фокус» (S6-D6) и быстрые действия по ⌘K (S6-D4), карточка профиля (S6-D5). */
+@media (min-width:901px){
+  body.mf-focus-mode .mf-shell-sidebar-root{--mf-shell-nav-w:76px}
+  body.mf-focus-mode.mf-desktop-shell-nav:not(.mf-auth-open) .page-shell{margin-left:76px}
+  body.mf-focus-mode .mf-shell-sidebar-root .nav__label,
+  body.mf-focus-mode .mf-shell-sidebar-root .brand-wordmark,
+  body.mf-focus-mode .mf-shell-sidebar-root .theme-toggle__label{display:none}
+  body.mf-focus-mode .mf-shell-sidebar-root .nav__item{grid-template-columns:24px;justify-content:center;padding-left:.7rem;padding-right:.7rem}
+  body.mf-focus-mode .mf-shell-sidebar-root .sidebar__top{align-items:center;padding:0 .4rem}
+}
+.mf-focus-toggle{position:fixed;top:14px;right:20px;z-index:950;border:1px solid rgba(124,58,237,.3);border-radius:var(--mf-radius-pill);padding:6px 14px;background:var(--surface,#fff);color:var(--mf-accent-ink);font-size:var(--mf-font-sm);font-weight:700;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.mf-focus-toggle[aria-pressed="true"]{background:#7c3aed;color:#fff}
+.mf-focus-toggle[hidden]{display:none}
+@media (max-width:900px){.mf-focus-toggle{display:none}}
+
+.mf-cmdk[hidden]{display:none}
+.mf-cmdk{position:fixed;inset:0;z-index:2000}
+.mf-cmdk-backdrop{position:absolute;inset:0;background:rgba(15,10,30,.45)}
+.mf-cmdk-dialog{position:relative;margin:12vh auto 0;width:min(560px,calc(100% - 32px));background:var(--surface,#fff);border-radius:var(--mf-radius-lg);box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden}
+.mf-cmdk-input{width:100%;box-sizing:border-box;border:0;border-bottom:1px solid var(--line,#e5e7eb);padding:16px 18px;font:inherit;font-size:var(--mf-font-lg);background:transparent;color:var(--ink,#111827);outline:none}
+.mf-cmdk-list{list-style:none;margin:0;padding:6px;max-height:50vh;overflow-y:auto}
+.mf-cmdk-item{display:flex;justify-content:space-between;gap:var(--mf-space-3);padding:10px 12px;border-radius:var(--mf-radius-sm);cursor:pointer;font-size:var(--mf-font-md)}
+.mf-cmdk-item small{color:var(--ink-soft,#9ca3af)}
+.mf-cmdk-item.is-active{background:rgba(124,58,237,.1);color:var(--mf-accent-ink)}
+.mf-cmdk-empty{padding:12px;color:var(--ink-soft,#9ca3af);font-size:var(--mf-font-md)}
+.mf-cmdk-foot{margin:0;padding:8px 14px;font-size:var(--mf-font-xs);color:var(--ink-soft,#9ca3af);border-top:1px solid var(--line,#e5e7eb)}
+[data-theme="dark"] .mf-cmdk-dialog{background:#1a1626}
+[data-theme="dark"] .mf-cmdk-input{color:#e5e7eb}
+
+.mf-hover-card{position:absolute;z-index:1500;width:280px;padding:14px;border-radius:14px;background:var(--surface,#fff);box-shadow:0 12px 36px rgba(0,0,0,.16);border:1px solid var(--line,#e5e7eb)}
+.mf-hover-card[hidden]{display:none}
+.mf-hover-head{display:flex;gap:10px;align-items:center}
+.mf-hover-head strong{display:block;font-size:15px}
+.mf-hover-av{width:44px;height:44px;flex-shrink:0;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.mf-hover-av img{width:100%;height:100%;object-fit:cover}
+.mf-hover-sub{display:block;font-size:var(--mf-font-xs);color:var(--ink-soft,#6b7280);margin-top:2px}
+.mf-hover-mutual{margin:10px 0 0;font-size:var(--mf-font-xs);color:var(--ink-soft,#6b7280)}
+.mf-hover-actions{display:flex;gap:var(--mf-space-2);align-items:center;margin-top:var(--mf-space-3)}
+.mf-hover-actions .primary-button,.mf-hover-actions .ghost-button{padding:6px 12px;font-size:var(--mf-font-sm)}
+.mf-hover-note{font-size:var(--mf-font-xs);color:#047857;font-weight:600}
+[data-theme="dark"] .mf-hover-card{background:#1a1626;border-color:rgba(167,139,250,.2)}

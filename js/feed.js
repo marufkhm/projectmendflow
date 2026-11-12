@@ -121,6 +121,7 @@ function renderPost(post) {
       " dir="auto">${mfText(introText)}</p>
       ${articleCardHtml}
       ${!hasArticleLink ? mfMediaHtml(post.image_url) : ''}
+      ${!isRepost && post.id ? `<div class="mf-poll-slot" data-poll-slot="${post.id}"></div>` : ''}
     </div>
 
     <div class="social-post-actions" style="
@@ -835,6 +836,9 @@ function attachPostModal() {
     e.preventDefault();
     const content=$('modalPostInput')?.value.trim();
     if(!content) return;
+    // S6-D7: опрос проверяется до публикации, чтобы не остался пост без вариантов.
+    const pollOptions = window.mfPollDraft ? window.mfPollDraft() : null;
+    if (typeof pollOptions === 'string') { mfToast?.(pollOptions, 'error'); return; }
     const btn=e.target.querySelector('[type=submit]');
     if(btn){ btn.disabled=true; btn.textContent='Публикуем...'; }
     try {
@@ -854,6 +858,11 @@ function attachPostModal() {
       const postType = feedFilter.section === 'articles' ? 'article' : 'post';
       const d=await api('/posts.php',{method:'POST',body:JSON.stringify({content,image:imageUrl,post_type:postType})});
       const newPost=d.post||{};
+      if (pollOptions && newPost.id) {
+        try { await window.mfPollCreate(newPost.id, pollOptions); }
+        catch (pollErr) { mfToast?.('Пост опубликован, но опрос не сохранился: ' + pollErr.message, 'error'); }
+        window.mfPollReset?.();
+      }
       if(!newPost.created_at) newPost.created_at=new Date().toISOString();
       if(!newPost.user_id&&currentUser) newPost.user_id=currentUser.id;
       if(!newPost.post_type) newPost.post_type = postType;

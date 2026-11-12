@@ -1,0 +1,19 @@
+/* Sprint 6, S6-D2: общие размеры. Новые стили берут значения отсюда, а не пишут числа вручную. */
+:root{
+  --mf-space-1:4px;
+  --mf-space-2:8px;
+  --mf-space-3:12px;
+  --mf-space-4:16px;
+  --mf-space-5:24px;
+  --mf-radius-sm:10px;
+  --mf-radius-md:12px;
+  --mf-radius-lg:16px;
+  --mf-radius-pill:999px;
+  --mf-font-xs:12px;
+  --mf-font-sm:13px;
+  --mf-font-md:14px;
+  --mf-font-lg:16px;
+  --mf-accent:#7c3aed;
+  --mf-accent-ink:#6d28d9;
+  --mf-accent-soft:rgba(124,58,237,.1);
+}
