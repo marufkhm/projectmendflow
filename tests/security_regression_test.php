@@ -217,5 +217,55 @@ for ($i = 0; $i < 9; $i++) {
 }
 check('8 неверных кодов блокируют подбор', end($codes) === 429 && $codes[7] === 400, implode(',', $codes));
 
+/* ── Sprint 6, Абылай: аудит доступа (S6-A4) ─────────────────── */
+$pdo->exec('DELETE FROM rate_limits');
+check('поиск людей без входа пуст', call(null, 'GET', 'search.php?q=' . urlencode('owner') . '&type=people')['json']['people'] === []);
+$found = call($other['token'], 'GET', 'search.php?q=' . urlencode($owner['email']) . '&type=people')['json']['people'] ?? null;
+check('поиск по email не находит человека', is_array($found) && $found === [], json_encode($found));
+check('поиск по имени работает для вошедших', count(call($other['token'], 'GET', 'search.php?q=owner&type=people')['json']['people'] ?? []) > 0);
+check('список пользователей без входа закрыт', call(null, 'GET', 'users.php')['code'] === 401);
+check('счётчик пользователей остаётся публичным', isset(call(null, 'GET', 'users.php?count=1')['json']['count']));
+$pdo->prepare('INSERT INTO friendships (sender_id, receiver_id, status) VALUES (?, ?, "accepted")')->execute([$owner['id'], $other['id']]);
+$pdo->exec('DELETE FROM rate_limits');
+$codes = [];
+for ($i = 0; $i < 31; $i++) {
+    $codes[] = call($owner['token'], 'POST', 'messages.php', ['to_id' => $other['id'], 'content' => 'тест ' . $i])['code'];
+}
+check('31-е сообщение за минуту отклоняется', end($codes) === 429 && $codes[29] === 200, implode(',', array_slice($codes, -3)));
+
+/* ── Sprint 6, Абылай: сессии и новое устройство (S6-A2, S6-A3) ─ */
+$pdo->exec('DELETE FROM rate_limits');
+$pdo->prepare('DELETE FROM known_devices WHERE user_id = ?')->execute([$other['id']]);
+$loginAs = static function (string $ua) use ($other): array {
+    return call(null, 'POST', 'login.php', ['email' => $other['email'], 'password' => 'Qa!Test1234'], ['User-Agent: ' . $ua]);
+};
+$chromeMac = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+$firefoxWin = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:132.0) Gecko/20100101 Firefox/132.0';
+$a = $loginAs($chromeMac)['json']['token'] ?? null;
+$countNotif = static function () use ($pdo, $other): int {
+    $st = $pdo->prepare("SELECT COUNT(*) FROM notifications WHERE user_id = ? AND type = 'new_device'");
+    $st->execute([$other['id']]);
+    return (int)$st->fetchColumn();
+};
+$n0 = $countNotif();
+$loginAs($chromeMac);
+check('повторный вход с того же устройства не тревожит', $countNotif() === $n0);
+$b = $loginAs($firefoxWin)['json']['token'] ?? null;
+check('вход с нового устройства создаёт уведомление', $countNotif() === $n0 + 1);
+$list = call($b, 'POST', 'session.php', ['action' => 'list'])['json']['sessions'] ?? [];
+$devices = array_column($list, 'device');
+check('список сессий показывает устройства', in_array('Firefox · Windows', $devices, true) && in_array('Chrome · macOS', $devices, true), json_encode($devices, JSON_UNESCAPED_UNICODE));
+check('в списке нет токенов и полного IP', strpos(json_encode($list), (string)$a) === false && !preg_match('/\d+\.\d+\.\d+\.\d+/', json_encode($list)));
+$foreign = $pdo->prepare('SELECT id FROM sessions WHERE user_id = ? LIMIT 1');
+$foreign->execute([$owner['id']]);
+check('чужую сессию завершить нельзя', call($b, 'POST', 'session.php', ['action' => 'revoke', 'id' => (int)$foreign->fetchColumn()])['code'] === 404);
+$aId = null;
+foreach ($list as $row) { if ($row['device'] === 'Chrome · macOS') { $aId = $row['id']; break; } }
+check('свою другую сессию завершить можно', call($b, 'POST', 'session.php', ['action' => 'revoke', 'id' => $aId])['code'] === 200);
+check('завершённая сессия больше не работает', call($a, 'GET', 'friends.php?type=count')['code'] === 401);
+$loginAs($chromeMac);
+call($b, 'POST', 'session.php', ['action' => 'revoke_others']);
+check('«выйти на остальных» оставляет только текущую', count(call($b, 'POST', 'session.php', ['action' => 'list'])['json']['sessions'] ?? []) === 1);
+
 echo "{$passed} passed, {$failed} failed\n";
 exit($failed ? 1 : 0);

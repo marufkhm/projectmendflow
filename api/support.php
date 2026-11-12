@@ -124,6 +124,19 @@ try {
         supportJson($result);
     }
 
+    // S6-A5: статьи справки для раздела, из которого открыт помощник.
+    if ($method === 'GET' && $action === 'suggest') {
+        verifyToken();
+        $section = (string)($_GET['section'] ?? '');
+        $ids = MF_SUPPORT_SECTION_ARTICLES[$section] ?? MF_SUPPORT_DEFAULT_ARTICLES;
+        $byId = array_column(MF_SUPPORT_KB, null, 'id');
+        $articles = [];
+        foreach ($ids as $id) {
+            if (isset($byId[$id])) $articles[] = supportPublicArticle($byId[$id]);
+        }
+        supportJson(['section' => $section, 'articles' => $articles]);
+    }
+
     if ($method === 'POST' && $action === 'create_ticket') {
         $userId = (int)verifyToken();
         $message = supportNormalize((string)($data['message'] ?? ''));

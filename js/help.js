@@ -80,8 +80,16 @@
     return '<div class="hp-msg"><div class="hp-msg-who">Помощник</div><div class="hp-msg-body">' + esc(item.text) + '</div>' + articles + action + '</div>';
   }
 
+  function suggestHtml() {
+    if (!st.suggest || !st.suggest.articles.length) return '';
+    return '<div class="hp-suggest"><p class="hp-suggest-title">Частые вопросы' + (st.suggest.label ? ' в разделе «' + esc(st.suggest.label) + '»' : '') + '</p>' +
+      st.suggest.articles.map(function (a, i) {
+        return '<button type="button" class="hp-suggest-item" data-hp-suggest="' + i + '">' + esc(a.title) + '</button>';
+      }).join('') + '</div>';
+  }
+
   function askChatHtml() {
-    return (st.chat.length ? st.chat.map(chatItemHtml).join('') : '<p class="hp-empty">Например: «Как сменить пароль?» или «Как пожаловаться на пост?»</p>') +
+    return suggestHtml() + (st.chat.length ? st.chat.map(chatItemHtml).join('') : '<p class="hp-empty">Например: «Как сменить пароль?» или «Как пожаловаться на пост?»</p>') +
       (st.busy ? '<div class="hp-msg"><div class="hp-msg-body hp-typing">Ищу ответ…</div></div>' : '');
   }
 
@@ -210,6 +218,16 @@
     if (t.closest('[data-hp-back]')) { st.openTicket = null; render(); return; }
     var again = t.closest('[data-hp-retry]');
     if (again) { again.disabled = true; retry(+again.dataset.hpRetry); return; }
+    var sug = t.closest('[data-hp-suggest]');
+    if (sug && st.suggest) {
+      var a = st.suggest.articles[+sug.dataset.hpSuggest];
+      if (a) {
+        st.chat.push({ role: 'user', text: a.title });
+        st.chat.push({ role: 'bot', text: a.body, articles: [], status: 'greeting' });
+        renderAsk();
+      }
+      return;
+    }
     var esca = t.closest('[data-hp-escalate]');
     if (esca) { esca.disabled = true; escalate(+esca.dataset.hpEscalate); }
   }
@@ -235,6 +253,18 @@
   }
 
   window.helpLoad = function () { render(); };
+  /* S6-A5: помощник, открытый кнопкой «?» из раздела, сразу предлагает статьи этого раздела. */
+  window.helpOpenForSection = async function (section, label) {
+    st.tab = 'ask';
+    st.openTicket = null;
+    try {
+      var d = await window.api('/support.php?action=suggest&section=' + encodeURIComponent(section || ''));
+      st.suggest = { label: label || '', articles: d.articles || [] };
+    } catch (e) {
+      st.suggest = null;
+    }
+    if (st.mounted) render();
+  };
   window.helpOpenTicket = function (id) { st.tab = 'tickets'; st.openTicket = +id; if (st.mounted) render(); };
 
   /* ── Вкладка «Обращения» в панели модерации ──────────── */

@@ -171,6 +171,13 @@ if ($method === 'POST') {
         exit;
     }
 
+    // S6-A4: не больше 30 сообщений в минуту с одного адреса, защита от рассылок.
+    if (!checkRateLimit('message_send', 30, 60)) {
+        http_response_code(429);
+        echo json_encode(['error' => 'Слишком много сообщений подряд. Подождите минуту.']);
+        exit;
+    }
+
     if (mfEitherBlocked($pdo, $currentUserId, $toId)) {
         http_response_code(403);
         echo json_encode(['error' => 'Нельзя отправить сообщение этому пользователю']);

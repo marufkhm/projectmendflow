@@ -83,3 +83,21 @@
   #helpView .hp-tab { flex: 1 1 0; }
   #helpView .hp-form .hp-send { padding: 10px 14px; }
 }
+
+/* S6-A2: активные сессии */
+.mf-sessions:empty{display:none}
+.mf-session-list{list-style:none;margin:8px 0 12px;padding:0;display:flex;flex-direction:column;gap:8px}
+.mf-session{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line,#e5e7eb);border-radius:12px}
+.mf-session strong{font-size:14px}
+.mf-session-meta{display:block;font-size:12px;color:var(--ink-soft,#6b7280);margin-top:2px}
+.mf-session-current{font-size:11px;font-weight:700;color:#047857;background:rgba(16,185,129,.12);border-radius:999px;padding:2px 8px;margin-left:6px}
+
+/* S6-A5: кнопка «?» и подсказки по разделу */
+.mf-help-fab{position:fixed;right:20px;bottom:20px;z-index:900;width:44px;height:44px;border-radius:50%;border:0;background:linear-gradient(135deg,#7c3aed,#6366f1);color:#fff;font-size:20px;font-weight:800;box-shadow:0 6px 20px rgba(99,102,241,.35);cursor:pointer}
+.mf-help-fab:hover{filter:brightness(1.08)}
+.mf-help-fab[hidden]{display:none}
+@media (max-width:900px){.mf-help-fab{right:14px;width:40px;height:40px;font-size:18px}}
+.hp-suggest{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.hp-suggest-title{width:100%;margin:0;font-size:13px;color:var(--ink-soft,#6b7280)}
+.hp-suggest-item{border:1px solid rgba(124,58,237,.25);border-radius:999px;padding:6px 12px;background:var(--surface,#fff);color:#6d28d9;font-size:13px;cursor:pointer}
+[data-theme="dark"] .hp-suggest-item{background:#1f1b2e;color:#c4b5fd}

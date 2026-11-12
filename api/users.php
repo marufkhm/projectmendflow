@@ -29,7 +29,9 @@ try {
         $row = $pdo->query("SELECT COUNT(*) FROM users")->fetchColumn();
         jsonOut(['count' => (int)$row]);
     } else {
-        $rows = $pdo->query("SELECT id, first_name, last_name, avatar, is_verified FROM users ORDER BY created_at DESC LIMIT 50")->fetchAll(PDO::FETCH_ASSOC);
+        // S6-A4: список людей только для вошедших и без удалённых и забаненных.
+        verifyToken();
+        $rows = $pdo->query("SELECT u.id, u.first_name, u.last_name, u.avatar, u.is_verified FROM users u WHERE " . userIsActiveSql('u') . " ORDER BY u.created_at DESC LIMIT 50")->fetchAll(PDO::FETCH_ASSOC);
         jsonOut(['users' => $rows]);
     }
 } catch (PDOException $e) {

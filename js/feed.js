@@ -1178,6 +1178,7 @@ function notifTypeText(type) {
     case 'friend_accepted': return 'принял(а) вашу заявку в друзья';
     case 'feature_status': return 'обновил(а) статус идеи';
     case 'support_reply': return 'ответил(а) на ваше обращение';
+    case 'new_device': return 'вход в аккаунт с нового устройства';
     case 'job_application': return 'новый отклик на вакансию';
     case 'job_status': return 'обновил(а) статус отклика';
     case 'task_assigned': return 'назначил(а) вас ответственным за задачу';
@@ -1268,6 +1269,11 @@ async function openNotificationTarget(n) {
     return;
   }
 
+  if (n.type === 'new_device') {
+    window.mfOpenSecuritySettings?.();
+    return;
+  }
+
   if (n.type === 'support_reply') {
     window.helpOpenTicket?.(n.ref_id);
     showView('helpView');
@@ -1355,6 +1361,7 @@ function notifIconId(type) {
     friend_accepted: 'check',
     feature_status: 'sparkles',
     support_reply: 'check',
+    new_device: 'check',
     job_application: 'building',
     job_status: 'target',
     task_assigned: 'check',

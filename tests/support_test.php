@@ -272,5 +272,22 @@ foreach (MF_SUPPORT_KB as $a) {
     check("kb passes own checks: {$a['id']}", !supportCheckDraft($a['body'], [$a['id']], $ids), implode(',', supportCheckDraft($a['body'], [$a['id']], $ids)));
 }
 
+// Sprint 6, S6-A5 и S6-A6: подсказки по разделам и новые статьи.
+$kbIds = array_column(MF_SUPPORT_KB, 'id');
+foreach (MF_SUPPORT_SECTION_ARTICLES + ['default' => MF_SUPPORT_DEFAULT_ARTICLES] as $section => $ids) {
+    check("подсказки раздела {$section} ссылаются на существующие статьи", !array_diff($ids, $kbIds), implode(',', array_diff($ids, $kbIds)));
+}
+check('id статей уникальны', count($kbIds) === count(array_unique($kbIds)));
+foreach ([
+    'Как выйти на всех устройствах?' => 'sessions',
+    'Пришло письмо о входе с нового устройства' => 'new-device',
+    'Как не учитывать мою активность в рекомендациях друзей?' => 'rec-privacy',
+    'Как убрать человека из рекомендаций?' => 'rec-dismiss',
+    'Как создать опрос?' => 'polls',
+] as $q => $id) {
+    $hit = supportSearch($q)[0]['article']['id'] ?? null;
+    check("вопрос «{$q}» находит статью {$id}", $hit === $id, (string)$hit);
+}
+
 echo "passed {$passed}, failed {$failed}\n";
 exit($failed > 0 ? 1 : 0);

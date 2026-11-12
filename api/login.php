@@ -104,9 +104,14 @@ try {
         exit;
     }
 
+    // S6-A2, S6-A3: запоминаем устройство сессии и предупреждаем о входе с нового.
+    require_once __DIR__ . '/sessions_lib.php';
+    $token = generateToken($user['id']);
+    mfSessionsTrackLogin($pdo, (int)$user['id'], $token, (string)($_SERVER['HTTP_USER_AGENT'] ?? ''), mfClientIp());
+
     echo json_encode([
         'success' => true,
-        'token'   => generateToken($user['id']),
+        'token'   => $token,
         'user'    => getUser($user['id']),
     ]);
 

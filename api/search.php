@@ -90,7 +90,12 @@ $ftQ = searchFulltextQuery($q);
 $out = ['q' => $q, 'people' => [], 'projects' => [], 'posts' => [], 'universities' => []];
 
 try {
-    if ($type === 'all' || $type === 'people') {
+    // S6-A4: людей и посты ищут только вошедшие пользователи, иначе поиск раскрывает состав сети.
+    if (!$userId && ($type === 'people' || $type === 'posts')) {
+        searchJson($out);
+    }
+
+    if ($userId && ($type === 'all' || $type === 'people')) {
         $cols = searchUserCols($pdo);
         $roleFilter = in_array('role', $cols, true)
             ? "AND (u.role IS NULL OR u.role NOT IN ('university', 'company'))"
@@ -113,15 +118,15 @@ try {
             WHERE (
                 CONCAT(u.first_name, ' ', u.last_name) LIKE ?
                 OR u.first_name LIKE ? OR u.last_name LIKE ?
-                OR u.email LIKE ?
                 " . (in_array('organization', $cols, true) ? 'OR u.organization LIKE ?' : '') . "
                 " . (in_array('specialty', $cols, true) ? 'OR u.specialty LIKE ?' : '') . "
             )
-            {$roleFilter} {$selfSql} {$blockedSql}
+            {$roleFilter} {$selfSql} {$blockedSql} AND " . userIsActiveSql('u') . "
             ORDER BY u.created_at DESC
             LIMIT ?
         ");
-        $params = [$like, $like, $like, $like];
+        // S6-A4: поиск по email убран: по нему можно было проверить, зарегистрирован ли адрес.
+        $params = [$like, $like, $like];
         if (in_array('organization', $cols, true)) {
             $params[] = $like;
         }
@@ -180,7 +185,7 @@ try {
         }
     }
 
-    if ($type === 'all' || $type === 'posts') {
+    if ($userId && ($type === 'all' || $type === 'posts')) {
         $textCol = searchPostsTextCol($pdo);
         $useFt = $ftQ !== '' && searchEnsurePostsFulltext($pdo, $textCol);
         $blocked = ($userId && function_exists('mfBlockedFilterSql'))

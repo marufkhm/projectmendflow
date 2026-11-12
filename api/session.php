@@ -7,6 +7,7 @@
 error_reporting(0);
 ini_set('display_errors', 0);
 require_once 'db.php';
+require_once __DIR__ . '/sessions_lib.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -32,6 +33,31 @@ try {
         }
         mfSetSessionCookie('');
         echo json_encode(['success' => true]);
+        exit;
+    }
+
+    // S6-A2: активные сессии пользователя.
+    if ($action === 'list') {
+        $userId = (int)verifyToken();
+        echo json_encode(['sessions' => mfSessionsList($pdo, $userId, (string)getBearerToken())], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'revoke') {
+        $userId = (int)verifyToken();
+        $ok = mfSessionsRevoke($pdo, $userId, (int)($data['id'] ?? 0));
+        if (!$ok) {
+            http_response_code(404);
+            echo json_encode(['error' => 'Сессия не найдена']);
+            exit;
+        }
+        echo json_encode(['success' => true]);
+        exit;
+    }
+
+    if ($action === 'revoke_others') {
+        $userId = (int)verifyToken();
+        echo json_encode(['success' => true, 'revoked' => mfSessionsRevokeOthers($pdo, $userId, (string)getBearerToken())]);
         exit;
     }
 

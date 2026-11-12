@@ -1211,6 +1211,8 @@ function showApp() {
   setTimeout(pollNotifications, 120);
 }
 function mfOpenAuthFromHash() {
+  // S6-A1: ссылка из письма о сбросе пароля открывает форму нового пароля, а не регистрацию.
+  if (new URLSearchParams(location.search).get('reset')) { showAuth('reset'); return; }
   const route = (location.hash || '').replace(/^#\/?/, '').split('/').filter(Boolean)[0]?.toLowerCase();
   if (route === 'login') showAuth('login');
   else if (route === 'register') showAuth('register');
