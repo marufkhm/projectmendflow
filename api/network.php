@@ -54,49 +54,30 @@ try {
         }
     }
 
-    /* ── S6-M4: фильтры людей по организации, городу и специальности ── */
-    $peopleWhere = $roleFilter;
-    $peopleParams = [];
-    $filters = [];
-    foreach (['organization', 'city', 'specialty'] as $col) {
-        $value = trim((string)($_GET[$col] ?? ''));
-        if ($value === '' || !in_array($col, $userCols, true)) continue;
-        $filters[$col] = mb_substr($value, 0, 190);
-        $peopleWhere .= ($peopleWhere === '' ? 'WHERE ' : ' AND ') . "u.{$col} = ?";
-        $peopleParams[] = $filters[$col];
-    }
+    /* ── Фильтры людей (S6-M4, расширено) ──────────────────────────────
+       Каждый фильтр сужает выборку; варианты в выпадающих списках считаются
+       с учётом остальных выбранных фильтров, поэтому пустых вариантов нет. */
+    require_once __DIR__ . '/network_filters_lib.php';
+    $viewerId = (int)verifyToken();
+    $nf = mfNetworkParseFilters($_GET, $userCols, $pdo);
+    $match = mfNetworkMatchIds($pdo, $viewerId, $nf, $userCols, $roleFilter);
+    $total = count($match['ids']);
+    $pageIds = array_slice($match['ids'], 0, MF_NETWORK_PAGE);
+    $facets = mfNetworkFacets($pdo, $viewerId, $nf, $userCols, $roleFilter);
+    $filters = $nf['public'];
 
     /* ── People (students only) ── */
-    $peopleStmt = $pdo->prepare("
-        SELECT
-            u.id,
-            u.first_name,
-            u.last_name,
-            u.email,
-            u.avatar,
-            u.created_at{$extraCols},
-            COUNT(DISTINCT p.id) AS posts_count
-        FROM users u
-        LEFT JOIN posts p ON p.user_id = u.id
-        {$peopleWhere}
-        GROUP BY u.id, u.first_name, u.last_name, u.email, u.avatar, u.created_at{$extraCols}
-        ORDER BY u.created_at DESC
-        LIMIT 100
-    ");
-    $peopleStmt->execute($peopleParams);
-
-    $peopleRows = $peopleStmt->fetchAll(PDO::FETCH_ASSOC);
-
-    // Варианты для выпадающих списков: самые частые значения среди всех людей.
-    $facets = [];
-    foreach (['organization', 'city', 'specialty'] as $col) {
-        if (!in_array($col, $userCols, true)) continue;
-        $facetWhere = $roleFilter === '' ? 'WHERE' : $roleFilter . ' AND';
-        $facets[$col] = array_map(static fn($r) => ['value' => $r['v'], 'count' => (int)$r['c']], $pdo->query("
-            SELECT u.{$col} AS v, COUNT(*) AS c FROM users u
-            {$facetWhere} u.{$col} IS NOT NULL AND u.{$col} <> ''
-            GROUP BY u.{$col} ORDER BY c DESC, v ASC LIMIT 50
-        ")->fetchAll(PDO::FETCH_ASSOC));
+    $peopleRows = [];
+    if ($pageIds) {
+        $ph = implode(',', array_fill(0, count($pageIds), '?'));
+        $peopleStmt = $pdo->prepare("
+            SELECT u.id, u.first_name, u.last_name, u.avatar, u.created_at{$extraCols}
+            FROM users u WHERE u.id IN ($ph)
+        ");
+        $peopleStmt->execute($pageIds);
+        $byId = [];
+        foreach ($peopleStmt->fetchAll(PDO::FETCH_ASSOC) as $row) $byId[(int)$row['id']] = $row;
+        foreach ($pageIds as $id) if (isset($byId[$id])) $peopleRows[] = $byId[$id];
     }
     $peopleIds  = array_map(static fn($r) => (int)$r['id'], $peopleRows);
     $badgeMap   = mfComputeUserBadgesBatch($pdo, $peopleIds);
@@ -198,6 +179,8 @@ try {
         'organizations' => $organizations,
         'facets'        => $facets,
         'filters'       => (object)$filters,
+        'people_total'  => $total,
+        'people_limit'  => MF_NETWORK_PAGE,
     ]);
 
 } catch (PDOException $e) {

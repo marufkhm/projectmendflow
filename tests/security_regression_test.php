@@ -224,6 +224,7 @@ $found = call($other['token'], 'GET', 'search.php?q=' . urlencode($owner['email'
 check('поиск по email не находит человека', is_array($found) && $found === [], json_encode($found));
 check('поиск по имени работает для вошедших', count(call($other['token'], 'GET', 'search.php?q=owner&type=people')['json']['people'] ?? []) > 0);
 check('список пользователей без входа закрыт', call(null, 'GET', 'users.php')['code'] === 401);
+check('список людей в «Сети» без входа закрыт', call(null, 'GET', 'network.php')['code'] === 401);
 check('счётчик пользователей остаётся публичным', isset(call(null, 'GET', 'users.php?count=1')['json']['count']));
 $pdo->prepare('INSERT INTO friendships (sender_id, receiver_id, status) VALUES (?, ?, "accepted")')->execute([$owner['id'], $other['id']]);
 $pdo->exec('DELETE FROM rate_limits');

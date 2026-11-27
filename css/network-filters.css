@@ -1,8 +1,48 @@
 /* Sprint 6, Маруф: фильтры «Сети», «Не интересно», общие друзья в профиле. */
-.net-people-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:12px}
-.net-people-filter{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-soft,#6b7280);min-width:170px;flex:1 1 170px;max-width:260px}
-.net-people-filter select{border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:8px 10px;font:inherit;font-size:13px;color:var(--ink,#111827);background:var(--surface,#fff)}
-.net-people-reset{border:0;background:none;color:#7c3aed;font-weight:700;font-size:13px;cursor:pointer;padding:8px 4px}
+
+/* Фильтры людей: такие же «таблетки», как кнопки «Люди», «Университеты» над ними.
+   Выбранный фильтр становится тёмным, как активная кнопка. */
+#connectView .net-people-panel{display:flex;flex-direction:column;gap:10px;margin-top:4px;container-type:inline-size;container-name:netfilters}
+#connectView .net-people-panel[hidden]{display:none}
+#connectView .net-people-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end}
+#connectView .net-people-more{grid-template-columns:repeat(4,minmax(0,1fr));padding:14px;border-radius:24px;background:color-mix(in srgb,var(--surface) 55%,transparent)}
+#connectView .net-people-more[hidden]{display:none}
+#connectView .net-people-filter{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;font-size:12px;font-weight:600;color:var(--ink-soft)}
+#connectView .net-people-filter>span{padding-left:18px}
+#connectView .net-people-filter select{-webkit-appearance:none;appearance:none;width:100%;min-height:44px;margin:0;padding:0 42px 0 18px;border:0;border-radius:999px;background:var(--surface);background-image:none;box-shadow:none;color:var(--ink);font:inherit;font-size:14px;font-weight:600;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
+#connectView .net-people-filter select:hover{background:var(--hover)}
+#connectView .net-people-filter select:focus{outline:none}
+#connectView .net-people-filter select:focus-visible,
+#connectView .net-more-btn:focus-visible,
+#connectView .net-toggle:focus-visible,
+#connectView .net-filter-chip:focus-visible,
+#connectView .net-people-reset:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+#connectView .net-people-filter::after{content:"";position:absolute;right:20px;bottom:19px;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;color:var(--ink-soft);transform:rotate(45deg);pointer-events:none}
+#connectView .net-people-filter.is-set select{background:var(--ink);color:var(--surface)}
+#connectView .net-people-filter.is-set::after{color:var(--surface)}
+#connectView .net-people-filter select option{color:var(--ink);background:var(--surface);font-weight:500}
+#connectView .net-more-btn,#connectView .net-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+#connectView .net-more-btn:hover,#connectView .net-toggle:hover{background:var(--hover)}
+#connectView .net-more-btn.is-open{background:var(--hover)}
+#connectView .net-toggle.is-on{background:var(--ink);color:var(--surface)}
+#connectView .net-toggle-wrap{display:flex;align-items:end}
+#connectView .net-toggle-count{min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+#connectView .net-toggle.is-on .net-toggle-count{background:var(--surface);color:var(--ink)}
+#connectView .net-filter-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#connectView .net-filter-chip{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:0 8px 0 14px;border:0;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+#connectView .net-filter-chip span{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:color-mix(in srgb,var(--accent) 22%,transparent);font-size:14px;line-height:1}
+#connectView .net-filter-chip:hover span{background:var(--accent);color:#fff}
+#connectView .net-people-reset{min-height:34px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--accent);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+#connectView .net-people-reset:hover{background:var(--hover)}
+#connectView .net-filter-summary{margin:0;padding-left:18px;font-size:13px;color:var(--ink-soft)}
+/* Раскладка зависит от ширины самого блока: в узкой колонке рядом с меню фильтры не сжимаются. */
+@container netfilters (max-width:900px){
+  #connectView .net-people-filters,#connectView .net-people-more{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #connectView .net-more-btn{justify-self:start}
+}
+@container netfilters (max-width:520px){
+  #connectView .net-people-filters,#connectView .net-people-more{grid-template-columns:1fr}
+}
 .fr-rec-dismiss{align-self:flex-start;border:0;background:none;padding:2px 0;font-size:11px;color:var(--ink-soft,#9ca3af);cursor:pointer}
 .fr-rec-dismiss:hover{color:#7c3aed;text-decoration:underline}
 .up-mutual{margin-top:6px}
@@ -13,5 +53,4 @@
 .up-mutual-face img{width:100%;height:100%;object-fit:cover}
 .up-mutual-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .up-mutual-name{border:1px solid var(--line,#e5e7eb);border-radius:999px;padding:4px 10px;background:var(--surface,#fff);font-size:12px;cursor:pointer;color:var(--ink,#111827)}
-[data-theme="dark"] .net-people-filter select,[data-theme="dark"] .up-mutual-name{background:#1f1b2e;color:#e5e7eb;border-color:rgba(167,139,250,.25)}
-@media (max-width:640px){.net-people-filter{max-width:none}}
+[data-theme="dark"] .up-mutual-name{background:#1f1b2e;color:#e5e7eb;border-color:rgba(167,139,250,.25)}
