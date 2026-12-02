@@ -18,6 +18,7 @@
 | `p.php`, `sitemap.php`, `robots.txt` | Публичные страницы проектов `/p/{slug}` |
 | `uploads/` | Файлы пользователей (не коммитить) |
 | `deploy/` | nginx и одноразовые фиксы на сервере |
+| `ai-moderation/` | Сервис ИИ-модерации постов и комментариев (Python, Docker). Запуск, оценка качества и лицензии — в `ai-moderation/README.md` |
 
 ## Локально
 
@@ -33,6 +34,8 @@
 ```
 
 Не перезаписывайте на сервере `.env` и `uploads/`.
+
+ИИ-модерация запускается отдельно: `cd ai-moderation && MODERATION_API_KEY=... docker compose up -d --build`, затем в `.env` сайта задать `AI_MODERATION_URL` и `AI_MODERATION_KEY`. Без них посты публикуются без проверки.
 
 ## Не коммитить
 

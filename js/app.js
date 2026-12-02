@@ -2211,6 +2211,7 @@ function adminSwitchPanel(panel) {
   $('adminPanelOverview')?.classList.toggle('is-hidden', adminActivePanel !== 'overview');
   $('adminPanelReports')?.classList.toggle('is-hidden', adminActivePanel !== 'reports');
   $('adminPanelSupport')?.classList.toggle('is-hidden', adminActivePanel !== 'support');
+  $('adminPanelAi')?.classList.toggle('is-hidden', adminActivePanel !== 'ai'); // S7-R4
   $('adminPanelUsers')?.classList.toggle('is-hidden', adminActivePanel !== 'users');
   $('adminPanelLogs')?.classList.toggle('is-hidden', adminActivePanel !== 'logs');
   adminLoadPanel();
@@ -2222,6 +2223,7 @@ function adminLoadPanel() {
       if (adminActivePanel === 'overview') adminLoadStats();
       else if (adminActivePanel === 'reports') adminLoadReports();
       else if (adminActivePanel === 'support') window.adminLoadSupport?.();
+  else if (adminActivePanel === 'ai') window.adminLoadAiModeration?.(); // S7-R4
       else if (adminActivePanel === 'users') adminLoadUsers();
       else if (adminActivePanel === 'logs') adminLoadLogs();
     });
@@ -2230,6 +2232,7 @@ function adminLoadPanel() {
   if (adminActivePanel === 'overview') adminLoadStats();
   else if (adminActivePanel === 'reports') adminLoadReports();
   else if (adminActivePanel === 'support') window.adminLoadSupport?.();
+  else if (adminActivePanel === 'ai') window.adminLoadAiModeration?.(); // S7-R4
   else if (adminActivePanel === 'users') adminLoadUsers();
   else if (adminActivePanel === 'logs') adminLoadLogs();
 }

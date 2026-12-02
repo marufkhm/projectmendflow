@@ -1,0 +1,6 @@
+# Демо, оценка качества и тесты сервиса (локально, не в Docker).
+-r requirements.txt
+streamlit==1.41.1
+httpx==0.28.1
+pandas==2.2.3
+pyarrow==18.1.0

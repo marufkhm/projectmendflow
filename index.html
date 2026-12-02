@@ -4970,6 +4970,7 @@
                 <button class="adm-main-tab is-active" type="button" data-adm-panel="overview" role="tab" aria-selected="true">Обзор</button>
                 <button class="adm-main-tab" type="button" data-adm-panel="reports" role="tab">Жалобы</button>
                 <button class="adm-main-tab" type="button" data-adm-panel="support" role="tab">Обращения</button>
+                <button class="adm-main-tab" type="button" data-adm-panel="ai" role="tab">ИИ-проверка</button><!-- S7-R4 -->
                 <button class="adm-main-tab" type="button" data-adm-panel="users" role="tab">Пользователи</button>
                 <button class="adm-main-tab" type="button" data-adm-panel="logs" role="tab">Логи</button>
               </div>
@@ -5006,6 +5007,11 @@
                     <p class="adm-empty">Загрузка…</p>
                   </div>
                 </div>
+              </div>
+
+              <!-- S7-R4: ИИ-проверка (js/ai-moderation-admin.js, владелец — Рената) -->
+              <div class="adm-panel-wrap is-hidden" id="adminPanelAi">
+                <div id="adminAiModeration"><p class="adm-empty">Загрузка…</p></div>
               </div>
 
               <div class="adm-panel-wrap is-hidden" id="adminPanelUsers">
@@ -7516,6 +7522,7 @@
   <link rel="stylesheet" href="/css/tokens.css?v=20261113-s6">
   <link rel="stylesheet" href="/css/focus-mode.css?v=20261113-s6">
   <link rel="stylesheet" href="/css/admin-view.css?v=20261104-overview">
+  <link rel="stylesheet" href="/css/ai-moderation.css?v=20261203-s7r4"><!-- S7-R4 -->
   <link rel="stylesheet" href="/css/right-rail-mock.css?v=20261022-comfort-all-sections" />
   <style id="mf-rail-mock-critical">
     /* Right rail mock — inline so updates ship with index.html (last in cascade) */
@@ -8166,8 +8173,9 @@
     </div>
   </div>
 
-  <script src="/js/app.js?v=20261113-s6"></script>
+  <script src="/js/app.js?v=20261203-s7r4"></script><!-- S7-R4: новая вкладка -->
   <script src="/js/admin-overview.js?v=20261104-overview"></script>
+  <script src="/js/ai-moderation-admin.js?v=20261203-s7r4b"></script><!-- S7-R4 -->
   <script src="/js/auth.js?v=20261102-session-security"></script>
   <script src="/js/feed.js?v=20261113-s6"></script>
   <script src="/js/chat.js?v=20261102-session-security"></script>

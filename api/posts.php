@@ -763,6 +763,10 @@ try {
             exit;
         }
 
+        // S7-R3: ИИ-проверка текста до публикации (api/ai_moderation_lib.php, владелец — Рената)
+        require_once __DIR__ . '/ai_moderation_lib.php';
+        $aiCheck = mfAiModerationGate($pdo, (int)$userId, $content, 'post', 'post');
+
         // Определяем реальные имена колонок
         $cols     = $pdo->query("SHOW COLUMNS FROM posts")->fetchAll(PDO::FETCH_COLUMN);
         $textCol  = in_array('text', $cols)     ? 'text'      : 'content';
@@ -793,6 +797,7 @@ try {
                 ->execute([$userId, $content, $image]);
         }
         $postId = (int)$pdo->lastInsertId();
+        mfAiModerationRecord($pdo, $aiCheck, 'post', $postId, (int)$userId); // S7-R3
         try {
             frInitPostDistribution($pdo, $postId);
         } catch (Throwable $e) {}

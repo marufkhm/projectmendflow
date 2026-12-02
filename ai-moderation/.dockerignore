@@ -1,0 +1,7 @@
+.venv
+__pycache__
+eval/data
+eval/results/*.json
+tests
+*.md
+app.py
