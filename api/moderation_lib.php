@@ -4,7 +4,7 @@
  */
 require_once __DIR__ . '/db.php';
 
-const MF_REPORT_REASONS = ['spam', 'insult', 'fraud', 'inappropriate', 'other'];
+const MF_REPORT_REASONS = ['spam', 'insult', 'fraud', 'inappropriate', 'fake', 'other'];
 const MF_REPORT_TARGETS = [
     'post', 'comment', 'message', 'user',
     'project_task', 'project_task_comment', 'project_post', 'project_post_comment',
@@ -61,6 +61,7 @@ function mfReportReasonLabel(string $reason): string
         'insult'         => 'Оскорбления',
         'fraud'          => 'Мошенничество',
         'inappropriate'  => 'Неприемлемый контент',
+        'fake'           => 'Фейковый аккаунт или бот',
         'other'          => 'Другое',
     ];
     return $map[$reason] ?? $reason;

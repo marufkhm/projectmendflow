@@ -190,6 +190,10 @@ if ($method === 'POST') {
         exit;
     }
 
+    // S7-A: лимит сообщений на аккаунт (не только на IP) и запрет рассылки одного текста
+    require_once __DIR__ . '/trust_lib.php';
+    mfTrustGuardOrExit($pdo, (int)$currentUserId, 'message', $content);
+
     $stmt = $pdo->prepare("
         INSERT INTO messages (from_id, to_id, content, created_at)
         VALUES (?, ?, ?, UTC_TIMESTAMP())

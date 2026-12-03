@@ -102,6 +102,10 @@ try {
             exit;
         }
 
+        // S7-A: лимит комментариев на аккаунт и запрет одинакового текста подряд
+        require_once __DIR__ . '/trust_lib.php';
+        mfTrustGuardOrExit($pdo, (int)$userId, 'comment', $content);
+
         // S7-R3: ИИ-проверка текста до публикации (api/ai_moderation_lib.php, владелец — Рената)
         require_once __DIR__ . '/ai_moderation_lib.php';
         $aiTarget = $postType === 'company' ? 'company_comment' : 'comment';

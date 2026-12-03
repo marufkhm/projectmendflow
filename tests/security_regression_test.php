@@ -12,6 +12,7 @@ if (PHP_SAPI !== 'cli') {
 }
 
 require_once __DIR__ . '/../api/config.php';
+require_once __DIR__ . '/../api/trust_lib.php'; // S7-A: регистрация требует токен формы
 
 $passed = 0;
 $failed = 0;
@@ -106,7 +107,7 @@ function makeUser(string $name): array
     global $pdo;
     $pdo->exec('DELETE FROM rate_limits');
     $email = $name . bin2hex(random_bytes(4)) . '@example.test';
-    call(null, 'POST', 'register.php', ['firstName' => $name, 'lastName' => 'T', 'email' => $email, 'password' => 'Qa!Test1234']);
+    call(null, 'POST', 'register.php', ['firstName' => $name, 'lastName' => 'T', 'email' => $email, 'password' => 'Qa!Test1234', 'form_token' => mfTrustIssueFormToken(time() - 5)]);
     $st = $pdo->prepare('SELECT code FROM email_verifications WHERE email = ? ORDER BY id DESC LIMIT 1');
     $st->execute([$email]);
     $r = call(null, 'POST', 'verify-email.php', ['email' => $email, 'code' => $st->fetchColumn()]);
@@ -209,7 +210,7 @@ $pdo->exec('DELETE FROM rate_limits');
 check('верный пароль проходит после снятия лимита', call(null, 'POST', 'login.php', ['email' => $other['email'], 'password' => 'Qa!Test1234'])['code'] === 200);
 
 $victim = 'victim' . bin2hex(random_bytes(4)) . '@example.test';
-call(null, 'POST', 'register.php', ['firstName' => 'V', 'lastName' => 'T', 'email' => $victim, 'password' => 'Qa!Test1234']);
+call(null, 'POST', 'register.php', ['firstName' => 'V', 'lastName' => 'T', 'email' => $victim, 'password' => 'Qa!Test1234', 'form_token' => mfTrustIssueFormToken(time() - 5)]);
 $pdo->exec('DELETE FROM rate_limits');
 $codes = [];
 for ($i = 0; $i < 9; $i++) {
@@ -227,6 +228,9 @@ check('список пользователей без входа закрыт', 
 check('список людей в «Сети» без входа закрыт', call(null, 'GET', 'network.php')['code'] === 401);
 check('счётчик пользователей остаётся публичным', isset(call(null, 'GET', 'users.php?count=1')['json']['count']));
 $pdo->prepare('INSERT INTO friendships (sender_id, receiver_id, status) VALUES (?, ?, "accepted")')->execute([$owner['id'], $other['id']]);
+// S7-A: у аккаунта младше суток свой строгий лимит (20 сообщений за 10 минут, tests/trust_safety_test.php).
+// Здесь проверяется лимит по IP, поэтому аккаунт «старим».
+$pdo->prepare('UPDATE users SET created_at = NOW() - INTERVAL 30 DAY WHERE id = ?')->execute([$owner['id']]);
 $pdo->exec('DELETE FROM rate_limits');
 $codes = [];
 for ($i = 0; $i < 31; $i++) {
@@ -260,8 +264,10 @@ check('в списке нет токенов и полного IP', strpos(json_
 $foreign = $pdo->prepare('SELECT id FROM sessions WHERE user_id = ? LIMIT 1');
 $foreign->execute([$owner['id']]);
 check('чужую сессию завершить нельзя', call($b, 'POST', 'session.php', ['action' => 'revoke', 'id' => (int)$foreign->fetchColumn()])['code'] === 404);
-$aId = null;
-foreach ($list as $row) { if ($row['device'] === 'Chrome · macOS') { $aId = $row['id']; break; } }
+// Два входа с «Chrome · macOS» бывают в одну секунду, поэтому сессию $a ищем по токену, а не по устройству в списке.
+$aSt = $pdo->prepare('SELECT id FROM sessions WHERE token = ?');
+$aSt->execute([$a]);
+$aId = (int)$aSt->fetchColumn();
 check('свою другую сессию завершить можно', call($b, 'POST', 'session.php', ['action' => 'revoke', 'id' => $aId])['code'] === 200);
 check('завершённая сессия больше не работает', call($a, 'GET', 'friends.php?type=count')['code'] === 401);
 $loginAs($chromeMac);

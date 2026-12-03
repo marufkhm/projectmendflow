@@ -147,6 +147,31 @@ document.querySelectorAll('.role-btn').forEach(btn => {
   });
 });
 
+// ── S7-A: защита регистрации от ботов ─────────────────────────
+// Сервер выдаёт подписанный токен формы. Регистрация с токеном младше 3 секунд,
+// без токена или с уже использованным токеном отклоняется. Скрытое поле contact_note — ловушка.
+var mfSignupToken = null;
+var mfSignupTokenPromise = null;
+function mfFetchSignupToken() {
+  mfSignupTokenPromise = api('/trust.php?action=signup_token')
+    .then(d => { mfSignupToken = d.token || null; return mfSignupToken; })
+    .catch(() => { mfSignupToken = null; return null; });
+  return mfSignupTokenPromise;
+}
+function mfSignupGuardFields(form) {
+  return {
+    form_token: mfSignupToken || '',
+    contact_note: form.querySelector('[name=contact_note]')?.value || '',
+  };
+}
+// Токен берём, когда человек начал заполнять форму, а не при каждой загрузке страницы:
+// за общим NAT университета иначе быстро закончится лимит запросов с одного IP.
+$('registerForm')?.addEventListener('focusin', () => {
+  if (!mfSignupToken && !mfSignupTokenPromise) mfFetchSignupToken();
+});
+// Токен живёт 2 часа: обновляем, только если форму уже начинали заполнять.
+setInterval(() => { if (mfSignupToken) mfFetchSignupToken(); }, 60 * 60 * 1000);
+
 // ── Регистрация ─────────────────────────────────────────────
 $('registerForm')?.addEventListener('submit', async e => {
   e.preventDefault();
@@ -196,8 +221,12 @@ $('registerForm')?.addEventListener('submit', async e => {
 
   showMsg('registerMessage', 'Регистрация...', 'info');
 
+  if (!mfSignupToken) await (mfSignupTokenPromise || mfFetchSignupToken());
+  body = { ...body, ...mfSignupGuardFields(f) };
+
   try {
     const d = await api(endpoint, { method: 'POST', body: JSON.stringify(body) });
+    mfFetchSignupToken();
 
     const needsVerify = d.requires_verification || d.email_verified === false || (d.success && d.email_verified !== true);
     if (needsVerify) {
@@ -229,6 +258,8 @@ $('registerForm')?.addEventListener('submit', async e => {
       showApp();
     }, 800);
   } catch(err) {
+    // «Слишком быстро» не расходует токен: оставляем его, иначе отсчёт 3 секунд начнётся заново.
+    if (err.data?.trust_block !== 'signup_too_fast') mfFetchSignupToken();
     showMsg('registerMessage', err.message, 'error');
   }
 });

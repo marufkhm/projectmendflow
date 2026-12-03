@@ -13,6 +13,7 @@ if (PHP_SAPI !== 'cli') {
 
 require_once __DIR__ . '/../api/config.php';
 require_once __DIR__ . '/../api/support_lib.php';
+require_once __DIR__ . '/../api/trust_lib.php'; // S7-A: регистрация требует токен формы
 
 if (env('APP_ENV') !== 'development') {
     exit("Только для тестовой базы: нужен APP_ENV=development\n");
@@ -69,7 +70,7 @@ function makeUser(PDO $pdo, string $tag): array
 {
     $email = 'support-test-' . $tag . '-' . bin2hex(random_bytes(4)) . '@example.com';
     $password = 'Test-' . bin2hex(random_bytes(6)) . '-Aa1!';
-    [$code, $reg] = call('POST', 'register.php', ['firstName' => 'Тест', 'lastName' => ucfirst($tag), 'email' => $email, 'password' => $password]);
+    [$code, $reg] = call('POST', 'register.php', ['firstName' => 'Тест', 'lastName' => ucfirst($tag), 'email' => $email, 'password' => $password, 'form_token' => mfTrustIssueFormToken(time() - 5)]);
     if ($code >= 300) {
         exit("register failed {$code}: " . json_encode($reg, JSON_UNESCAPED_UNICODE) . "\n");
     }

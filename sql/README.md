@@ -34,6 +34,7 @@ mysql -u mendflow -p mendflow < sql/90_check.sql
 | `42_rec_privacy.sql` | Sprint 6, Маруф: отказ от учёта активности, «Не интересно», источник заявки |
 | `43_polls.sql` | Sprint 6, Аделя: опросы в ленте |
 | `44_sessions.sql` | Sprint 6, Абылай: устройства сессий и известные устройства |
+| `45_trust_safety.sql` | Sprint 7, Абылай: Trust & Safety — регистрации, срабатывания защиты, решения модератора |
 | `90_check.sql` | Диагностика (`./db-check.sh`) |
 | `91_reset_email_verification.sql` | Только тест: сброс `email_verified_at` |
 
