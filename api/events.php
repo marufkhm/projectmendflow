@@ -2,6 +2,7 @@
 error_reporting(0);
 ini_set('display_errors', 0);
 require_once 'db.php';
+require_once __DIR__ . '/event_checkin_lib.php';
 
 function eventsJson($data, $code = 200) {
     http_response_code($code);
@@ -435,6 +436,7 @@ function loadEventList(PDO $pdo, int $userId, array $filters): array {
 /* ── ROUTER ──────────────────────────────────────────────────── */
 try {
     ensureEventsSchema($pdo);
+    mfCheckinEnsureSchema($pdo);
     if (!eventsTableExists($pdo, 'events')) {
         eventsJson(['error' => 'Модуль мероприятий не установлен. Запусти sql/10_upgrade_existing.sql'], 500);
     }
@@ -474,6 +476,21 @@ try {
                 $city = (string)$stmt->fetchColumn();
             }
             eventsJson(['city' => $city, 'interests' => currentUserInterests($pdo, $userId)]);
+        }
+
+        // S7-D1: QR-код отметки для организатора (меняется каждые 30 секунд)
+        if ($action === 'checkin_qr') {
+            $userId = verifyToken();
+            $r = mfCheckinIssue($pdo, (int)$userId, (int)($_GET['id'] ?? 0), time());
+            if (isset($r['error'])) eventsJson(['error' => $r['error']], $r['code']);
+            eventsJson($r);
+        }
+        // S7-D1: явка — кто записался и кто пришёл (только организатор)
+        if ($action === 'attendance') {
+            $userId = verifyToken();
+            $r = mfCheckinAttendance($pdo, (int)$userId, (int)($_GET['id'] ?? 0));
+            if (isset($r['error'])) eventsJson(['error' => $r['error']], $r['code']);
+            eventsJson($r);
         }
 
         // Detail
@@ -525,7 +542,7 @@ try {
 
             // Reviews
             $r = $pdo->prepare("
-                SELECT er.rating, er.comment, er.created_at,
+                SELECT er.user_id, er.rating, er.comment, er.created_at,
                        u.first_name, u.last_name, u.avatar
                 FROM event_reviews er
                 JOIN users u ON u.id=er.user_id
@@ -535,6 +552,16 @@ try {
             ");
             $r->execute([$eventId]);
             $reviews = $r->fetchAll(PDO::FETCH_ASSOC);
+            // S7-D1: отзыв от человека, который отметился по QR на месте
+            $attended = mfCheckinUserSet($pdo, $eventId);
+            foreach ($reviews as &$rv) {
+                $rv['attended'] = isset($attended[(int)$rv['user_id']]);
+                unset($rv['user_id']);
+            }
+            unset($rv);
+            $event['checked_in_count'] = count($attended);
+            $event['my_checked_in']    = $userId ? isset($attended[(int)$userId]) : false;
+            $event['is_owner']         = $userId && (int)$event['creator_id'] === (int)$userId;
 
             eventsJson([
                 'event'        => $event,
@@ -575,6 +602,14 @@ try {
                 if (mb_strlen($interest) <= 80) $ins->execute([$userId, $interest]);
             }
             eventsJson(['success' => true, 'city' => $city, 'interests' => $interests]);
+        }
+
+        // S7-D1: отметка участника по токену из QR
+        if ($action === 'checkin') {
+            if (!checkRateLimit('event_checkin', 20, 60)) eventsJson(['error' => 'Слишком много попыток. Подождите минуту.'], 429);
+            $r = mfCheckinRegister($pdo, (int)$userId, (int)($data['event_id'] ?? 0), strtolower(trim((string)($data['token'] ?? ''))), time());
+            if (isset($r['error'])) eventsJson(['error' => $r['error']], $r['code']);
+            eventsJson(['success' => true] + $r);
         }
 
         // ── PARTICIPATE (FIXED) ───────────────────────────────────

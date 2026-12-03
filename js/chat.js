@@ -73,6 +73,8 @@ function setChatComposerLocked(locked, hint) {
     input?.classList.add('is-locked');
     if (emojiBtn) emojiBtn.disabled = true;
     if (sendBtn) sendBtn.disabled = true;
+    const micBtn = $('voiceMicBtn');
+    if (micBtn) micBtn.disabled = true;
     if (hint) {
       if (!notice) {
         notice = document.createElement('p');
@@ -87,6 +89,8 @@ function setChatComposerLocked(locked, hint) {
     input?.classList.remove('is-locked');
     if (emojiBtn) emojiBtn.disabled = false;
     if (sendBtn) sendBtn.disabled = false;
+    const micBtn = $('voiceMicBtn');
+    if (micBtn) micBtn.disabled = !(navigator.mediaDevices && window.MediaRecorder);
     notice?.remove();
   }
 }
@@ -95,6 +99,7 @@ function setChatComposerLocked(locked, hint) {
 async function openChatWith(uid, name, opts = {}) {
   if (chatPoll) { clearInterval(chatPoll); chatPoll = null; }
   if (chatUid && window.RT) window.RT.typing.unwatch('chat', chatUid);
+  window.MfVoiceNotes?.stopIfRecording();
   await ensureFriendsLoaded();
 
   const isFriend = mfIsFriend(uid);
@@ -255,6 +260,8 @@ function renderBubble(m) {
       ${thumb}
       ${hasId ? `<div style="margin-top:8px;font-size:11px;opacity:.6;font-weight:600;letter-spacing:.3px">Нажмите, чтобы открыть пост</div>` : ''}
     </div>`;
+  } else if (m.voice && window.MfVoiceNotes) {
+    bodyHtml = MfVoiceNotes.bodyHtml(m); // S7-D2: голосовое сообщение
   } else {
     bodyHtml = mfText(m.content);
   }
@@ -267,6 +274,8 @@ function renderBubble(m) {
       { label: 'Заблокировать', danger: true, action: () => mfBlockUser(+m.from_id, `${m.first_name || ''} ${m.last_name || ''}`.trim()) },
     ]);
   }
+
+  if (m.voice && window.MfVoiceNotes) MfVoiceNotes.bind(w, m);
 
   if (sharedPost?.id && !sharedPost._prj) {
     w.querySelector('[data-open-post]')?.addEventListener('click', () => {

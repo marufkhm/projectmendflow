@@ -19,6 +19,13 @@
 | `uploads/` | Файлы пользователей (не коммитить) |
 | `deploy/` | nginx и одноразовые фиксы на сервере |
 
+### Сторонние компоненты (добавлено в Sprint 7)
+
+| Компонент | Версия | Лицензия | Где | Ссылка |
+|-----------|--------|----------|-----|--------|
+| qrcode-generator (Kazuhiko Arase) | 1.4.4 | MIT | QR-код отметки на мероприятии, `js/event-checkin.js` | https://github.com/kazuhikoarase/qrcode-generator |
+| Google Gemini API | `gemini-3.5-flash-lite` (настраивается) | коммерческий API, условия Google | Расшифровка голосовых по кнопке «Текст», `api/voice_notes_lib.php` | https://ai.google.dev/gemini-api/docs/audio |
+
 ## Локально
 
 1. Скопируйте `.env.example` → `.env` и заполните БД и `RESEND_API_KEY`.

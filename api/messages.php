@@ -7,6 +7,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(200); exit; }
 
 require_once 'db.php';
 require_once __DIR__ . '/feed_ranking.php';
+require_once __DIR__ . '/voice_notes_lib.php';
 $currentUserId = verifyToken();
 global $pdo;
 ensureBlocksSchema();
@@ -141,6 +142,17 @@ if ($method === 'GET' && isset($_GET['with'])) {
         $msg['is_read'] = (int)$msg['is_read'];
         $msg['created_at'] = utcDate($msg['created_at']);
     }
+    unset($msg);
+
+    // S7-D2: голосовые сообщения — длительность и расшифровка, без имени файла
+    try {
+        mfVoiceEnsureSchema($pdo);
+        $voices = mfVoiceForMessages($pdo, array_column($messages, 'id'));
+        foreach ($messages as &$msg) {
+            if (isset($voices[$msg['id']])) $msg['voice'] = $voices[$msg['id']];
+        }
+        unset($msg);
+    } catch (Throwable $e) {}
 
     echo json_encode(['messages' => $messages]);
     exit;

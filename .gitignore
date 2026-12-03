@@ -8,6 +8,9 @@
 uploads/*
 !uploads/.gitkeep
 !uploads/.htaccess
+!uploads/voice/
+uploads/voice/*
+!uploads/voice/.htaccess
 
 # ── Архивы деплоя ─────────────────────────────────────────────
 *.tgz

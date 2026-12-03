@@ -2766,6 +2766,7 @@ async function openEventDetail(eventId) {
     _renderReviews(event, data.reviews || []);
 
     showView('eventDetailView');
+    window.MfEventCheckin?.onDetail(event); // S7-D1: QR-отметка
   } catch(e) {
     alert('Ошибка: ' + e.message);
   }
@@ -2867,6 +2868,7 @@ function _renderReviews(event, reviews) {
     return '<div class="event-review-item">' + av +
       '<div class="event-review-body">' +
         '<strong style="font-size:13px">' + esc(r.first_name) + ' ' + esc(r.last_name) + '</strong>' +
+        (r.attended ? '<span class="ec-attended" title="Отметился по QR-коду на мероприятии">был на месте</span>' : '') +
         '<div class="event-review-stars">' + stars + '</div>' +
         (r.comment ? '<div class="event-review-comment">' + esc(r.comment) + '</div>' : '') +
         '<div class="event-review-meta">' + formatDate(r.created_at) + '</div>' +
