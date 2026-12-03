@@ -3,7 +3,7 @@
  * Sprint 7, S7-D2 (Аделя): голосовые сообщения в чате и расшифровка.
  *
  * - Запись делает браузер (MediaRecorder), сервер принимает файл до 2 МБ и до 2 минут.
- * - Файл лежит в VOICE_STORAGE_DIR или uploads/voice/ под случайным 128-битным именем, которое
+ * - Файл лежит в VOICE_STORAGE_DIR или uploads/.voice/ под случайным 128-битным именем, которое
  *   API наружу не отдаёт; файл отдаётся только отправителю и получателю через api/voice_notes.php.
  * - Расшифровка только по нажатию «Текст»: аудио уходит в Google Gemini, поэтому без
  *   явного действия человека ничего не отправляется. Результат сохраняется и виден обоим.
@@ -66,12 +66,16 @@ function mfVoiceEnsureSchema(PDO $pdo): void
 
 function mfVoiceDir(): string
 {
-    // На проде лучше каталог вне веб-корня (VOICE_STORAGE_DIR). По умолчанию uploads/voice:
-    // там прямой доступ закрыт .htaccess (Apache) и deploy/nginx-private-voice.conf (nginx).
+    // По умолчанию uploads/.voice: скрытые пути nginx на проде не отдаёт (проверено: /uploads/.htaccess → 404),
+    // в Apache каталог закрыт .htaccess. VOICE_STORAGE_DIR — каталог вне веб-корня, если нужен.
     $env = function_exists('env') ? env('VOICE_STORAGE_DIR', '') : getenv('VOICE_STORAGE_DIR');
-    $dir = $env ?: (__DIR__ . '/../uploads/voice');
+    $dir = $env ?: (__DIR__ . '/../uploads/.voice');
     if (!is_dir($dir)) {
+        // Каталог создаёт сам PHP, чтобы у пользователя PHP-FPM было право записи (как у остальных папок uploads/).
         @mkdir($dir, 0750, true);
+    }
+    if (!$env && is_dir($dir) && !is_file($dir . '/.htaccess')) {
+        @file_put_contents($dir . '/.htaccess', "# S7-D2: голосовые приватны, отдаются только через api/voice_notes.php\nRequire all denied\n");
     }
     return rtrim($dir, '/');
 }

@@ -33,7 +33,7 @@
 - Файл получает случайное 128-битное имя, которое API наружу не отдаёт. Скачать файл может только отправитель или получатель через `api/voice_notes.php`, остальные получают 404.
 - В журнале `voice_transcribe_calls` только модель, код ответа, ошибка и задержка, без текста и аудио. Есть дневной лимит на весь сайт.
 
-**Файлы:** `api/voice_notes_lib.php`, `api/voice_notes.php`, `api/messages.php` (поле `voice` в истории), `js/voice-notes.js`, `js/chat.js` (отрисовка и блокировка кнопки), `css/chat.css`, `sql/47_voice_notes.sql`, `uploads/voice/.htaccess`, `deploy/nginx-private-voice.conf`, `tests/voice_notes_test.php`.
+**Файлы:** `api/voice_notes_lib.php`, `api/voice_notes.php`, `api/messages.php` (поле `voice` в истории), `js/voice-notes.js`, `js/chat.js` (отрисовка и блокировка кнопки), `css/chat.css`, `sql/47_voice_notes.sql`, `deploy/nginx-private-voice.conf`, `tests/voice_notes_test.php`.
 
 ## Проверка
 
