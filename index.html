@@ -1672,6 +1672,10 @@
               <button type="button" class="role-btn" data-role="university">Университет</button>
             </div>
             <form class="auth-form" id="registerForm">
+              <!-- S7-A: ловушка для ботов. Человек поле не видит и не заполняет. -->
+              <div class="mf-hp" aria-hidden="true">
+                <label>Не заполняйте это поле <input type="text" name="contact_note" tabindex="-1" autocomplete="off"></label>
+              </div>
               <label class="auth-field">
                 <span>Имя</span>
                 <input class="auth-input" type="text" name="firstName" placeholder="Ваше имя" required>
@@ -4970,6 +4974,8 @@
                 <button class="adm-main-tab is-active" type="button" data-adm-panel="overview" role="tab" aria-selected="true">Обзор</button>
                 <button class="adm-main-tab" type="button" data-adm-panel="reports" role="tab">Жалобы</button>
                 <button class="adm-main-tab" type="button" data-adm-panel="support" role="tab">Обращения</button>
+                <button class="adm-main-tab" type="button" data-adm-panel="ai" role="tab">ИИ-проверка</button><!-- S7-R4 -->
+                <button class="adm-main-tab" type="button" data-adm-panel="trust" role="tab">Фейки и боты</button>
                 <button class="adm-main-tab" type="button" data-adm-panel="users" role="tab">Пользователи</button>
                 <button class="adm-main-tab" type="button" data-adm-panel="logs" role="tab">Логи</button>
               </div>
@@ -5008,6 +5014,11 @@
                 </div>
               </div>
 
+              <!-- S7-R4: ИИ-проверка (js/ai-moderation-admin.js, владелец — Рената) -->
+              <div class="adm-panel-wrap is-hidden" id="adminPanelAi">
+                <div id="adminAiModeration"><p class="adm-empty">Загрузка…</p></div>
+              </div>
+
               <div class="adm-panel-wrap is-hidden" id="adminPanelUsers">
                 <div class="adm-search-bar">
                   <input type="search" class="adm-search-input" id="adminUsersSearch" placeholder="Поиск по email, имени или ID…" autocomplete="off">
@@ -5017,6 +5028,12 @@
                   <div class="adm-list" id="adminUsersList">
                     <p class="adm-empty">Загрузка…</p>
                   </div>
+                </div>
+              </div>
+
+              <div class="adm-panel-wrap is-hidden" id="adminPanelTrust">
+                <div class="tns" id="adminTrust">
+                  <p class="adm-empty">Загрузка…</p>
                 </div>
               </div>
 
@@ -7516,6 +7533,8 @@
   <link rel="stylesheet" href="/css/tokens.css?v=20261113-s6">
   <link rel="stylesheet" href="/css/focus-mode.css?v=20261113-s6">
   <link rel="stylesheet" href="/css/admin-view.css?v=20261104-overview">
+  <link rel="stylesheet" href="/css/ai-moderation.css?v=20261203-s7r4"><!-- S7-R4 -->
+  <link rel="stylesheet" href="/css/trust-safety.css?v=20261203-s7a">
   <link rel="stylesheet" href="/css/right-rail-mock.css?v=20261022-comfort-all-sections" />
   <style id="mf-rail-mock-critical">
     /* Right rail mock — inline so updates ship with index.html (last in cascade) */
@@ -8044,6 +8063,7 @@
             <option value="insult">Оскорбления</option>
             <option value="fraud">Мошенничество</option>
             <option value="inappropriate">Неприемлемый контент</option>
+            <option value="fake">Фейковый аккаунт или бот</option>
             <option value="other">Другое</option>
           </select>
         </label>
@@ -8166,11 +8186,13 @@
     </div>
   </div>
 
-  <script src="/js/app.js?v=20261203-s7d"></script>
+  <script src="/js/app.js?v=20261203-s7d-r4"></script><!-- S7-R4 вкладка, S7-D1 QR-отметка -->
   <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js" crossorigin=""></script>
   <script src="/js/event-checkin.js?v=20261203-s7d"></script>
   <script src="/js/admin-overview.js?v=20261104-overview"></script>
-  <script src="/js/auth.js?v=20261102-session-security"></script>
+  <script src="/js/ai-moderation-admin.js?v=20261203-s7r4b"></script><!-- S7-R4 -->
+  <script src="/js/trust-admin.js?v=20261203-s7a"></script>
+  <script src="/js/auth.js?v=20261203-s7a-trust2"></script>
   <script src="/js/feed.js?v=20261113-s6"></script>
   <script src="/js/chat.js?v=20261203-s7d"></script>
   <script src="/js/voice-notes.js?v=20261203-s7d"></script>

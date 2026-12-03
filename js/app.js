@@ -1843,6 +1843,7 @@ var MF_REPORT_REASON_LABELS = {
   insult: 'Оскорбления',
   fraud: 'Мошенничество',
   inappropriate: 'Неприемлемый контент',
+  fake: 'Фейковый аккаунт или бот',
   other: 'Другое',
 };
 var MF_REPORT_TARGET_LABELS = {
@@ -1867,6 +1868,8 @@ var MF_MOD_ACTION_LABELS = {
   delete_content: 'Удаление контента',
   support_reply: 'Ответ на обращение',
   support_status: 'Статус обращения',
+  trust_legit: 'Проверен: настоящий',
+  trust_fake: 'Фейк или бот: бан',
 };
 
 async function mfCheckPlatformAdmin() {
@@ -2211,8 +2214,10 @@ function adminSwitchPanel(panel) {
   $('adminPanelOverview')?.classList.toggle('is-hidden', adminActivePanel !== 'overview');
   $('adminPanelReports')?.classList.toggle('is-hidden', adminActivePanel !== 'reports');
   $('adminPanelSupport')?.classList.toggle('is-hidden', adminActivePanel !== 'support');
+  $('adminPanelAi')?.classList.toggle('is-hidden', adminActivePanel !== 'ai'); // S7-R4
   $('adminPanelUsers')?.classList.toggle('is-hidden', adminActivePanel !== 'users');
   $('adminPanelLogs')?.classList.toggle('is-hidden', adminActivePanel !== 'logs');
+  $('adminPanelTrust')?.classList.toggle('is-hidden', adminActivePanel !== 'trust');
   adminLoadPanel();
 }
 
@@ -2222,16 +2227,20 @@ function adminLoadPanel() {
       if (adminActivePanel === 'overview') adminLoadStats();
       else if (adminActivePanel === 'reports') adminLoadReports();
       else if (adminActivePanel === 'support') window.adminLoadSupport?.();
+  else if (adminActivePanel === 'ai') window.adminLoadAiModeration?.(); // S7-R4
       else if (adminActivePanel === 'users') adminLoadUsers();
       else if (adminActivePanel === 'logs') adminLoadLogs();
+      else if (adminActivePanel === 'trust') window.adminLoadTrust?.();
     });
     return;
   }
   if (adminActivePanel === 'overview') adminLoadStats();
   else if (adminActivePanel === 'reports') adminLoadReports();
   else if (adminActivePanel === 'support') window.adminLoadSupport?.();
+  else if (adminActivePanel === 'ai') window.adminLoadAiModeration?.(); // S7-R4
   else if (adminActivePanel === 'users') adminLoadUsers();
   else if (adminActivePanel === 'logs') adminLoadLogs();
+  else if (adminActivePanel === 'trust') window.adminLoadTrust?.();
 }
 
 function attachAdminReportsUi() {

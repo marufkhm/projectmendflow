@@ -1,0 +1,21 @@
+# Запуск на сервере рядом с PHP:  MODERATION_API_KEY=... docker compose up -d --build
+services:
+  moderation:
+    build: .
+    image: mendflow-ai-moderation:1.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8077:8077"   # только локально: снаружи сервис недоступен
+    environment:
+      MODERATION_API_KEY: ${MODERATION_API_KEY:?задайте MODERATION_API_KEY}
+      MODERATION_MODEL: ${MODERATION_MODEL:-textdetox/bert-multilingual-toxicity-classifier}
+      MODERATION_THRESHOLD: ${MODERATION_THRESHOLD:-0.80}
+      MODERATION_REVIEW_MARGIN: ${MODERATION_REVIEW_MARGIN:-0.10}
+      MODERATION_USE_MODEL: ${MODERATION_USE_MODEL:-1}
+      MODERATION_TORCH_THREADS: ${MODERATION_TORCH_THREADS:-2}
+    volumes:
+      - hf-models:/models       # модель скачивается один раз и переживает пересборку
+    mem_limit: ${MODERATION_MEM_LIMIT:-2g}
+
+volumes:
+  hf-models:

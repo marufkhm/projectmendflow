@@ -44,6 +44,15 @@ try {
         echo json_encode(['error' => $pwErr]);
         exit;
     }
+
+    // S7-A: Trust & Safety — ловушка для ботов, токен формы, одноразовая почта
+    require_once __DIR__ . '/trust_lib.php';
+    $trustErr = mfTrustCheckSignup($pdo, is_array($data) ? $data : [], $email);
+    if ($trustErr) {
+        http_response_code($trustErr['code']);
+        echo json_encode(['error' => $trustErr['error'], 'trust_block' => $trustErr['kind']], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
     if ($website && !filter_var($website, FILTER_VALIDATE_URL)) {
         http_response_code(400);
         echo json_encode(['error' => 'Неверный формат сайта']);
@@ -78,6 +87,7 @@ try {
         ->execute([$companyName, $email, password_hash($password, PASSWORD_DEFAULT)]);
 
     $userId = (int)$pdo->lastInsertId();
+    mfTrustRecordSignup($pdo, $userId);
 
     $pdo->prepare("
         INSERT INTO company_profiles (user_id, company_name, industry, website, city, country_name, description, verified)

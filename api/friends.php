@@ -191,6 +191,12 @@ try {
             $stmt->execute([$currentUserId, $toId]);
             $existing = $stmt->fetch(PDO::FETCH_ASSOC);
 
+            // S7-A: лимит заявок в друзья на аккаунт (строже для новых и подозрительных)
+            if (!$existing || $existing['status'] !== 'pending') {
+                require_once __DIR__ . '/trust_lib.php';
+                mfTrustGuardOrExit($pdo, (int)$currentUserId, 'friend_request');
+            }
+
             if ($existing) {
                 if ($existing['status'] === 'pending') {
                     friendsJson(['error' => 'Request already sent'], 400);

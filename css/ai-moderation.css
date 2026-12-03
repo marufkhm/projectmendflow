@@ -1,0 +1,39 @@
+/* ai-moderation.css — вкладка «ИИ-проверка» (S7-R4, владелец — Рената). Токены из css/tokens.css и панели модерации. */
+#adminAiModeration .aim-stats { margin-bottom: 16px; }
+#adminAiModeration .aim-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+#adminAiModeration .aim-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--pv-card, var(--surface, #fff));
+  border: 1px solid var(--pv-line, rgba(0, 0, 0, .08));
+}
+#adminAiModeration .aim-kpi-val { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#adminAiModeration .aim-kpi-lbl { font-size: 13px; opacity: .7; }
+#adminAiModeration .aim-note { margin: 12px 0 0; font-size: 13px; opacity: .75; }
+#adminAiModeration .aim-note--warn { opacity: 1; color: var(--pv-orange-ink, #9a5b00); }
+#adminAiModeration .aim-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pv-on-tone, #1d1d1f);
+  background: var(--pv-line, rgba(0, 0, 0, .06));
+}
+#adminAiModeration .aim-badge--pending { background: var(--pv-pink, #ffd6e0); }
+#adminAiModeration .aim-badge--confirmed { background: var(--pv-orange, #ffe2bf); }
+#adminAiModeration .aim-badge--dismissed { background: var(--pv-green, #d4f5dc); }
+#adminAiModeration .aim-text { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 12em; overflow: auto; }
+#adminAiModeration .aim-muted { opacity: .65; }
+@media (max-width: 600px) {
+  #adminAiModeration .aim-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #adminAiModeration .aim-kpi-val { font-size: 18px; }
+}

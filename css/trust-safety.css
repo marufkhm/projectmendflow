@@ -1,0 +1,59 @@
+/* Sprint 7, Абылай: Trust & Safety — ловушка в форме регистрации и вкладка «Фейки и боты». */
+
+/* Скрытое поле-ловушка: убрано из потока, но не display:none, чтобы простые боты его заполняли. */
+.mf-hp { position: absolute !important; left: -10000px !important; top: auto !important; width: 1px !important; height: 1px !important; overflow: hidden !important; }
+
+.tns { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.tns-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.tns-stat { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border-radius: 20px; background: var(--surface); }
+.tns-stat-num { color: var(--ink); font-size: 28px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tns-stat-label { color: var(--ink-soft); font-size: 13px; line-height: 1.35; }
+
+.tns-why { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tns-why-col { padding: 14px 18px; border-radius: 20px; background: var(--surface); }
+.tns-why-col h3 { margin: 0 0 8px; color: var(--ink); font-size: 14px; font-weight: 600; }
+.tns-breakdown { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.tns-breakdown li { display: flex; justify-content: space-between; gap: 12px; color: var(--ink); font-size: 13.5px; }
+.tns-breakdown strong { font-variant-numeric: tabular-nums; }
+.tns-muted { margin: 0; color: var(--ink-soft); font-size: 13.5px; }
+
+.tns-row { display: flex; flex-direction: column; gap: 10px; }
+.tns-row-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tns-score { display: flex; flex: 0 0 auto; align-items: baseline; justify-content: center; width: 64px; padding: 8px 0; border-radius: 16px; background: var(--surface); }
+.tns-score strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+.tns-score span { color: var(--ink-soft); font-size: 11px; }
+.tns-who { flex: 1 1 auto; min-width: 0; }
+.tns-name, .tns-meta { margin: 0; overflow-wrap: anywhere; }
+.tns-name { color: var(--ink); }
+.tns-meta { color: var(--ink-soft); font-size: 13px; }
+.tns-level { flex: 0 0 auto; padding: 4px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; }
+
+.tns-level--suspect { background: #fde4e4; color: #b42318; }
+.tns-level--watch { background: #fff1d6; color: #8a5300; }
+.tns-level--ok { background: #dcf5e8; color: #126b45; }
+.tns-score.tns-level--suspect strong { color: #b42318; }
+.tns-score.tns-level--watch strong { color: #8a5300; }
+.tns-score.tns-level--ok strong { color: #126b45; }
+[data-theme="dark"] .tns-level--suspect { background: #4a1f1f; color: #fda4a4; }
+[data-theme="dark"] .tns-level--watch { background: #47360f; color: #f6cf7d; }
+[data-theme="dark"] .tns-level--ok { background: #163d2c; color: #8ee0b5; }
+[data-theme="dark"] .tns-score.tns-level--suspect strong { color: #fda4a4; }
+[data-theme="dark"] .tns-score.tns-level--watch strong { color: #f6cf7d; }
+[data-theme="dark"] .tns-score.tns-level--ok strong { color: #8ee0b5; }
+
+.tns-bar { height: 6px; overflow: hidden; border-radius: 999px; background: var(--surface); }
+.tns-bar span { display: block; height: 100%; border-radius: inherit; background: var(--ink); }
+.tns-signals { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.tns-signals li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 12px; border-radius: 12px; background: var(--surface); color: var(--ink); font-size: 13.5px; overflow-wrap: anywhere; }
+.tns-pts { flex: 0 0 auto; color: var(--ink-soft); font-variant-numeric: tabular-nums; font-weight: 600; }
+.tns-note { margin: 0; color: var(--ink-soft); font-size: 13px; line-height: 1.45; }
+
+@media (max-width: 900px) {
+  .tns-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .tns-why { grid-template-columns: 1fr; }
+  .tns-stat-num { font-size: 22px; }
+  .tns-row-head { flex-wrap: wrap; }
+  .tns-level { order: 3; }
+}

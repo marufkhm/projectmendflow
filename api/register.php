@@ -44,6 +44,15 @@ try {
         exit;
     }
 
+    // S7-A: Trust & Safety — ловушка для ботов, токен формы, одноразовая почта
+    require_once __DIR__ . '/trust_lib.php';
+    $trustErr = mfTrustCheckSignup($pdo, is_array($data) ? $data : [], $email);
+    if ($trustErr) {
+        http_response_code($trustErr['code']);
+        echo json_encode(['error' => $trustErr['error'], 'trust_block' => $trustErr['kind']], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     ensureAuthEmailSchema($pdo);
 
     $check = $pdo->prepare("SELECT id, email_verified_at FROM users WHERE email = ? LIMIT 1");
@@ -71,6 +80,7 @@ try {
         ->execute([$firstName, $lastName, $email, password_hash($password, PASSWORD_DEFAULT)]);
 
     $userId = (int)$pdo->lastInsertId();
+    mfTrustRecordSignup($pdo, $userId);
     $verify = createAndSendVerification($pdo, $userId, $email, trim("$firstName $lastName"));
 
     echo json_encode(array_merge([

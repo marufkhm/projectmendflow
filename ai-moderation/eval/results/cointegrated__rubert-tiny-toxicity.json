@@ -1,0 +1,151 @@
+{
+  "model": "cointegrated/rubert-tiny-toxicity",
+  "seed": 42,
+  "sets": [
+    {
+      "dataset": "ru: s-nlp/ru_paradetox_toxicity",
+      "regex_only": {
+        "n": 6354,
+        "positives": 1506,
+        "tp": 13,
+        "fp": 0,
+        "fn": 1493,
+        "tn": 4848,
+        "precision": 1.0,
+        "recall": 0.0086,
+        "f1": 0.0171,
+        "false_positive_rate": 0.0
+      },
+      "timing": {
+        "batched_ms_per_text": 3.4,
+        "single_p50_ms": 13.7,
+        "single_p95_ms": 25.9
+      },
+      "model_only": {
+        "0.50": {
+          "n": 6354,
+          "positives": 1506,
+          "tp": 402,
+          "fp": 180,
+          "fn": 1104,
+          "tn": 4668,
+          "precision": 0.6907,
+          "recall": 0.2669,
+          "f1": 0.3851,
+          "false_positive_rate": 0.0371
+        },
+        "0.60": {
+          "n": 6354,
+          "positives": 1506,
+          "tp": 375,
+          "fp": 156,
+          "fn": 1131,
+          "tn": 4692,
+          "precision": 0.7062,
+          "recall": 0.249,
+          "f1": 0.3682,
+          "false_positive_rate": 0.0322
+        },
+        "0.70": {
+          "n": 6354,
+          "positives": 1506,
+          "tp": 350,
+          "fp": 132,
+          "fn": 1156,
+          "tn": 4716,
+          "precision": 0.7261,
+          "recall": 0.2324,
+          "f1": 0.3521,
+          "false_positive_rate": 0.0272
+        },
+        "0.80": {
+          "n": 6354,
+          "positives": 1506,
+          "tp": 323,
+          "fp": 109,
+          "fn": 1183,
+          "tn": 4739,
+          "precision": 0.7477,
+          "recall": 0.2145,
+          "f1": 0.3333,
+          "false_positive_rate": 0.0225
+        },
+        "0.90": {
+          "n": 6354,
+          "positives": 1506,
+          "tp": 276,
+          "fp": 82,
+          "fn": 1230,
+          "tn": 4766,
+          "precision": 0.7709,
+          "recall": 0.1833,
+          "f1": 0.2961,
+          "false_positive_rate": 0.0169
+        }
+      },
+      "pipeline": {
+        "0.50": {
+          "n": 6354,
+          "positives": 1506,
+          "tp": 402,
+          "fp": 180,
+          "fn": 1104,
+          "tn": 4668,
+          "precision": 0.6907,
+          "recall": 0.2669,
+          "f1": 0.3851,
+          "false_positive_rate": 0.0371
+        },
+        "0.60": {
+          "n": 6354,
+          "positives": 1506,
+          "tp": 376,
+          "fp": 156,
+          "fn": 1130,
+          "tn": 4692,
+          "precision": 0.7068,
+          "recall": 0.2497,
+          "f1": 0.369,
+          "false_positive_rate": 0.0322
+        },
+        "0.70": {
+          "n": 6354,
+          "positives": 1506,
+          "tp": 351,
+          "fp": 132,
+          "fn": 1155,
+          "tn": 4716,
+          "precision": 0.7267,
+          "recall": 0.2331,
+          "f1": 0.3529,
+          "false_positive_rate": 0.0272
+        },
+        "0.80": {
+          "n": 6354,
+          "positives": 1506,
+          "tp": 324,
+          "fp": 109,
+          "fn": 1182,
+          "tn": 4739,
+          "precision": 0.7483,
+          "recall": 0.2151,
+          "f1": 0.3342,
+          "false_positive_rate": 0.0225
+        },
+        "0.90": {
+          "n": 6354,
+          "positives": 1506,
+          "tp": 277,
+          "fp": 82,
+          "fn": 1229,
+          "tn": 4766,
+          "precision": 0.7716,
+          "recall": 0.1839,
+          "f1": 0.2971,
+          "false_positive_rate": 0.0169
+        }
+      },
+      "threshold_for_precision_0_90": null
+    }
+  ]
+}
