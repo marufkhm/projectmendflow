@@ -3,7 +3,7 @@
 **Название проекта:** Mendflow
 **ФИО:** Асылхан Абылай
 **Группа:** ИИВЭ
-**Роль / зона ответственности:** вход и сессии, безопасность доступа, помощник поддержки; в спринте 7 — Trust & Safety: защита от фейковых аккаунтов и ботов (S7-A)
+**Роль / зона ответственности:** безопасность платформы (вход, код почты, сброс пароля, сессии, защита доступа, заголовки безопасности) и full stack: сквозные сценарии от экрана до таблиц и тестов; в спринте 7 — Trust & Safety: защита от фейковых аккаунтов и ботов (S7-A)
 **Репозиторий проекта:** https://github.com/marufkhm/projectmendflow
 
 ---
@@ -47,9 +47,13 @@ posts / comments / messages / friends ──► mfTrustGuard ──► 429 пр�
 mfTrustFactsBulk ──► mfTrustScoreFromFacts (0–100) ──► вкладка «Фейки и боты»
 ```
 
-### 2.2. Спринт 6: вход, сессии, безопасность, помощник (S6-A1…A6)
+### 2.2. Спринт 6: вход, сессии, безопасность, кнопка «?» (S6-A1…A6)
 
-S6-A1 — исправлено восстановление пароля; S6-A2 — список активных сессий и их завершение; S6-A3 — уведомление о входе с нового устройства; S6-A4 — аудит доступа (закрыты поиск по email и список пользователей без входа); S6-A5, S6-A6 — кнопка помощника и статьи справки. Таблица задач с файлами — в приложении А.3.
+S6-A1 — исправлено восстановление пароля; S6-A2 — список активных сессий и их завершение; S6-A3 — уведомление о входе с нового устройства; S6-A4 — аудит доступа (закрыты поиск по email и список пользователей без входа); S6-A5, S6-A6 — кнопка «?» на всех страницах и статьи справки для неё. Ядро помощника поддержки (ответы, поиск по справке, обращения) — зона Маруфа. Таблица задач с файлами — в приложении А.3.
+
+### 2.3. Full stack: сквозные сценарии
+
+За мной 8 из 13 сквозных сценариев продукта: от экрана через API до таблиц и тестов. Таблица сценариев с файлами и тестами — в [отчёте по ролям](https://github.com/marufkhm/projectmendflow/blob/main/docs/role-reports/abylai.md).
 
 ---
 
@@ -156,9 +160,13 @@ elseif ($cluster >= 3) $add('signup_cluster', "Ещё {$cluster} регистр�
 - В `trust_events` нет почты, только причина и подсеть.
 - Для проверки повторов хранится только хеш текста.
 
-### 3.6. Сессии и помощник (спринт 6)
+### 3.6. Сессии (спринт 6)
 
-Уведомление о входе с нового устройства (`mfSessionsTrackLogin()`, `mfNotifyNewDevice()`) и устройство помощника поддержки (`supportAnswer()`) описаны в приложении А.
+Уведомление о входе с нового устройства (`mfSessionsTrackLogin()`, `mfNotifyNewDevice()`) описано в приложении А.
+
+### 3.7. Заголовки безопасности на проде
+
+11.12.2026 заголовки безопасности перенесены в nginx (`deploy/nginx-security-headers.conf`): CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS. Раньше они были только в `.htaccess`, который nginx не читает. На проде все шесть заголовков есть в ответах страниц и API, нарушений CSP в консоли нет.
 
 ---
 
@@ -175,9 +183,8 @@ elseif ($cluster >= 3) $add('signup_cluster', "Ещё {$cluster} регистр�
 | Тест, 68 проверок | [tests/trust_safety_test.php](https://github.com/marufkhm/projectmendflow/blob/main/tests/trust_safety_test.php) |
 | Проверки и найденные ошибки | раздел Абылая в [TESTING.md](https://github.com/marufkhm/projectmendflow/blob/main/TESTING.md) |
 | Выкладка на прод 03.12.2026 | коммит `722bd62`, запись в [docs/status.md](https://github.com/marufkhm/projectmendflow/blob/main/docs/status.md) |
-| S6-A1…A6: пароль, сессии, новое устройство, аудит, «?», статьи | файлы в таблице раздела 2.2; коммит `97a6413` «S6-A: вход, сессии, безопасность, помощник (зона Абылая)» |
-| Помощник: правила, поиск, ответ модели, передача модератору | [api/support_lib.php](https://github.com/marufkhm/projectmendflow/blob/main/api/support_lib.php); коммиты `1196c47`, `0d5526a`, `12898ea` |
-| Тесты безопасности и помощника | [tests/security_regression_test.php](https://github.com/marufkhm/projectmendflow/blob/main/tests/security_regression_test.php), [tests/support_api_test.php](https://github.com/marufkhm/projectmendflow/blob/main/tests/support_api_test.php), [tests/password_reset_test.php](https://github.com/marufkhm/projectmendflow/blob/main/tests/password_reset_test.php) |
+| S6-A1…A6: пароль, сессии, новое устройство, аудит, «?», статьи | файлы в таблице раздела 2.2; коммит `97a6413` (в его заголовке помощник ошибочно отнесён к зоне Абылая: ядро помощника — зона Маруфа) |
+| Тесты безопасности | [tests/security_regression_test.php](https://github.com/marufkhm/projectmendflow/blob/main/tests/security_regression_test.php), [tests/password_reset_test.php](https://github.com/marufkhm/projectmendflow/blob/main/tests/password_reset_test.php) |
 
 ---
 
@@ -192,7 +199,6 @@ elseif ($cluster >= 3) $add('signup_cluster', "Ещё {$cluster} регистр�
 | `tests/trust_safety_test.php` без БД (токен, подделка времени, чужой ключ, срок, одноразовая почта, имена, подсети, оценка) | 29 / 29 |
 | `tests/trust_safety_test.php` через API и БД (регистрация трёх типов, антиспам, ферма ботов, права, решения модератора) | 68 / 68, два прогона подряд |
 | `tests/security_regression_test.php` | 74 / 74, четыре прогона подряд; повторно 74 / 74 на чистой базе 03.12 после слияния всех веток спринта 7 |
-| `tests/support_api_test.php` | 57 / 57 на слитом коде |
 
 Что проверяется в `trust_safety_test.php`: обычный студент — 0 баллов, новичок без профиля — норма, группа с одного Wi-Fi — норма, ферма из 4 аккаунтов с одной подсети с жалобами «фейк» — 100 и в очереди; 4-й пост нового аккаунта за 10 минут — 429; 4-й одинаковый комментарий — 429, регистр и пробелы не обходят проверку; без входа 401, студент 403, модератор без пароля панели 403; «Фейк» банит и завершает сессии.
 
@@ -229,15 +235,15 @@ elseif ($cluster >= 3) $add('signup_cluster', "Ещё {$cluster} регистр�
 
 ---
 
-## Приложение А. Сессии и помощник поддержки (спринт 6)
+## Приложение А. Сессии и кнопка «?» (спринт 6)
 
 ### А.1. Сессии и вход с нового устройства (S6-A2, S6-A3)
 
 При входе `mfSessionsTrackLogin()` записывает устройство сессии и сравнивает хеш описания устройства со списком `known_devices`. Если устройство новое, а у пользователя уже были другие, вызывается `mfNotifyNewDevice()`: уведомление в приложении и письмо с замаскированным IP (`mfMaskIp()`) и ссылкой на «Активные сессии». Первое устройство уведомления не вызывает, чтобы не пугать при регистрации.
 
-### А.2. Помощник поддержки
+### А.2. Кнопка «?»
 
-`supportAnswer()` в [api/support_lib.php](https://github.com/marufkhm/projectmendflow/blob/main/api/support_lib.php) работает по шагам: чувствительные темы (угроза безопасности, взлом и блокировка аккаунта, персональные данные, платежи, юридические вопросы) сразу передаются модератору (`supportSensitiveTopic()`), приветствия обрабатываются правилами, затем поиск по базе статей (`supportSearch()`) и черновик ответа модели только по найденным статьям (`supportLlmDraft()`), с проверкой, что ответ ссылается на разрешённые статьи (`supportCheckDraft()`). Модель — Google Gemini через совместимый с OpenAI endpoint. Перед отправкой в модель личные данные вырезаются (`supportRedact()`). Если ничего не найдено, после третьей неудачной попытки предлагается модератор.
+Кнопка «?» (`js/help-fab.js`) есть на всех страницах и показывает статьи справки по текущему разделу. Сам помощник поддержки (`supportAnswer()` в `api/support_lib.php`, обращения, модель) — зона Маруфа, описан в его отчёте.
 
 ### А.3. Задачи спринта 6 (S6-A1…A6)
 
@@ -247,7 +253,7 @@ elseif ($cluster >= 3) $add('signup_cluster', "Ещё {$cluster} регистр�
 | S6-A2 Активные сессии | Список устройств в настройках, завершение отдельной сессии и «всех, кроме текущей» | [api/sessions_lib.php](https://github.com/marufkhm/projectmendflow/blob/main/api/sessions_lib.php), [api/session.php](https://github.com/marufkhm/projectmendflow/blob/main/api/session.php), [js/sessions.js](https://github.com/marufkhm/projectmendflow/blob/main/js/sessions.js), [sql/44_sessions.sql](https://github.com/marufkhm/projectmendflow/blob/main/sql/44_sessions.sql) |
 | S6-A3 Вход с нового устройства | Уведомление в приложении и письмо, IP в письме замаскирован | `mfSessionsTrackLogin()`, `mfNotifyNewDevice()` в [api/sessions_lib.php](https://github.com/marufkhm/projectmendflow/blob/main/api/sessions_lib.php) |
 | S6-A4 Аудит доступа | Закрыты поиск по email и список пользователей без входа, добавлен лимит сообщений | `api/search.php`, `api/users.php`, `api/messages.php`, [tests/security_regression_test.php](https://github.com/marufkhm/projectmendflow/blob/main/tests/security_regression_test.php) |
-| S6-A5 Кнопка помощника | Кнопка «?» на всех страницах со статьями текущего раздела | [js/help-fab.js](https://github.com/marufkhm/projectmendflow/blob/main/js/help-fab.js), `css/help.css` |
-| S6-A6 Помощник и статьи | Пять новых статей справки | [api/support_kb.php](https://github.com/marufkhm/projectmendflow/blob/main/api/support_kb.php) |
+| S6-A5 Кнопка «?» | Кнопка «?» на всех страницах со статьями текущего раздела | [js/help-fab.js](https://github.com/marufkhm/projectmendflow/blob/main/js/help-fab.js), `css/help.css` |
+| S6-A6 Статьи справки | Пять новых статей справки | [api/support_kb.php](https://github.com/marufkhm/projectmendflow/blob/main/api/support_kb.php) |
 
-Помощник поддержки целиком — [api/support_lib.php](https://github.com/marufkhm/projectmendflow/blob/main/api/support_lib.php), [api/support.php](https://github.com/marufkhm/projectmendflow/blob/main/api/support.php), [js/help.js](https://github.com/marufkhm/projectmendflow/blob/main/js/help.js): поиск по базе статей, ответ модели только по найденным статьям, передача обращения модератору.
+Ядро помощника поддержки (`api/support_lib.php`, `api/support.php`, `js/help.js`) — зона Маруфа.

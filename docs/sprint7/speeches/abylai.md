@@ -7,9 +7,9 @@
 
 ### Титул раздела «Абылай — безопасность»
 
-**На слайде:** имя, «вход и сессии, помощник, Trust & Safety».
+**На слайде:** имя, «безопасность платформы, Trust & Safety».
 
-**Говорить:** (5 секунд) Я отвечаю за безопасность: вход, сессии, помощник поддержки, а в этом спринте — за защиту от фейковых аккаунтов и ботов.
+**Говорить:** (5 секунд) Я отвечаю за безопасность платформы: вход, сессии, защиту доступа, а в этом спринте — за защиту от фейковых аккаунтов и ботов.
 
 ### Слайд 1. «Что сделано»
 
@@ -114,6 +114,5 @@ Mendflow открыт для регистрации, и до седьмого с
 | [sql/45_trust_safety.sql](https://github.com/marufkhm/projectmendflow/blob/main/sql/45_trust_safety.sql) | Таблицы | `trust_signups`, `trust_events`, `trust_reviews` |
 | [js/trust-admin.js](https://github.com/marufkhm/projectmendflow/blob/main/js/trust-admin.js) | Вкладка «Фейки и боты» | — |
 | [api/sessions_lib.php](https://github.com/marufkhm/projectmendflow/blob/main/api/sessions_lib.php) | Сессии и новое устройство | `mfSessionsTrackLogin`, `mfNotifyNewDevice`, `mfSessionsList`, `mfSessionsRevoke` |
-| [api/support_lib.php](https://github.com/marufkhm/projectmendflow/blob/main/api/support_lib.php) | Помощник поддержки | `supportAnswer`, `supportSearch`, `supportRedact`, `supportLlmDraft` |
 | [tests/trust_safety_test.php](https://github.com/marufkhm/projectmendflow/blob/main/tests/trust_safety_test.php) | 68 проверок | — |
 | [docs/trust-safety.md](https://github.com/marufkhm/projectmendflow/blob/main/docs/trust-safety.md) | Описание модуля | — |
