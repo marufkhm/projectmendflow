@@ -1219,7 +1219,7 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initAll);
+    document.addEventListener('DOMContentLoaded', () => initAll());
   } else {
     initAll();
   }

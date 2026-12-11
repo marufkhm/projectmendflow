@@ -704,6 +704,14 @@ function attachRealChat() {
   });
 
   // Вставка только текста (без HTML) из буфера
+  // Enter отправляет, Shift+Enter переносит строку. На телефоне Enter остаётся переносом: там есть кнопка отправки.
+  $('liveChatInput')?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+    e.preventDefault();
+    $('liveChatForm')?.requestSubmit();
+  });
+
   $('liveChatInput')?.addEventListener('paste', (e) => {
     e.preventDefault();
     const text = e.clipboardData?.getData('text/plain') || '';

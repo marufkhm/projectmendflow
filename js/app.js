@@ -1883,6 +1883,7 @@ async function mfCheckPlatformAdmin() {
     mfPlatformAdmin = !!d.platform_admin;
     mfModeratorPanelPasswordRequired = d.panel_password_required !== false;
     mfUpdateAdminNav(mfPlatformAdmin, d.new_reports_count || 0);
+    window.growthSyncTabs?.();
   } catch (_) {
     mfUpdateAdminNav(false, 0);
   }

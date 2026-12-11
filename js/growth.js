@@ -195,7 +195,17 @@
     });
   }
 
+  /* Кабинет и Качество — только для ролей, которым их разрешает сервер (growthRoleCanFlag) */
+  function grIsStaff() {
+    const role = typeof currentUser !== 'undefined' ? currentUser?.role : null;
+    return !!window.mfPlatformAdmin || ['admin', 'backoffice', 'moderator', 'university', 'teacher'].includes(role);
+  }
+
   function grSyncTabs() {
+    const staff = grIsStaff();
+    document.querySelectorAll('.gr-tab[data-gr-tab="teacher"], .gr-tab[data-gr-tab="quality"]').forEach((b) => {
+      b.classList.toggle('is-hidden', !staff);
+    });
     document.querySelectorAll('[data-gr-tab]').forEach((b) => {
       const on = b.dataset.grTab === grState.tab;
       b.classList.toggle('is-active', on);
@@ -1089,6 +1099,7 @@
   async function grLoadTab(tab) {
     grRenderShell();
     grState.tab = tab || grState.tab;
+    if (!grIsStaff() && (grState.tab === 'teacher' || grState.tab === 'quality')) grState.tab = 'today';
     grSyncTabs();
     grLoadHero();
     const body = grBody();
@@ -1533,6 +1544,7 @@
     return grLoadTab(grState.tab);
   }
 
+  window.growthSyncTabs = grSyncTabs;
   window.growthLoad = growthLoad;
 
   if (document.readyState === 'loading') {
