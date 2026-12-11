@@ -762,6 +762,12 @@ try {
             echo json_encode(['error' => 'Текст поста не может быть пустым']);
             exit;
         }
+        // S7-M3: колонка TEXT вмещает 64 КБ; длинный текст падал 500 с текстом ошибки SQL.
+        if (mb_strlen($content) > 10000) {
+            http_response_code(400);
+            echo json_encode(['error' => 'Пост слишком длинный (максимум 10 000 символов)']);
+            exit;
+        }
 
         // S7-A: лимит постов на аккаунт и запрет одинакового текста подряд
         require_once __DIR__ . '/trust_lib.php';
@@ -857,9 +863,9 @@ try {
 
 } catch (PDOException $e) {
     http_response_code(500);
-    echo json_encode(['error' => 'Ошибка БД: ' . $e->getMessage()]);
+    echo json_encode(['error' => mfPublicError($e)]);
 } catch (Throwable $e) {
     http_response_code(500);
-    echo json_encode(['error' => $e->getMessage()]);
+    echo json_encode(['error' => mfPublicError($e)]);
 }
 ?>

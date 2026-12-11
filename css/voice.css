@@ -1,0 +1,74 @@
+/* Sprint 7, S7-M1 (Маруф): голосовое управление. */
+/* Кнопка микрофона внутри поля поиска, справа: одинаково на компьютере и телефоне. */
+.topbar-search-wrap.has-voice .topbar-search-input { padding-right: 96px; }
+.topbar-search-wrap.has-voice .topbar-search-kbd { right: 50px; }
+.voice-button {
+  position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 999px; padding: 0;
+  border: 0; background: transparent; color: #7c3aed;
+  cursor: pointer; transition: background .15s, color .15s, box-shadow .15s;
+}
+.voice-button:hover { background: rgba(124, 58, 237, .1); }
+.voice-button:focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }
+.voice-button.is-listening { background: #7c3aed; color: #fff; box-shadow: 0 0 0 4px rgba(124, 58, 237, .2); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+.mf-voice {
+  position: fixed; right: 20px; top: 76px; z-index: 1200;
+  width: min(380px, calc(100vw - 24px)); box-sizing: border-box;
+  padding: 16px; border-radius: 18px;
+  background: var(--surface, #fff); color: var(--text, #111);
+  border: 1px solid var(--border, #e5e7eb);
+  box-shadow: 0 18px 48px rgba(15, 23, 42, .18);
+  display: flex; flex-direction: column; gap: 12px; font-size: 14px;
+}
+.mf-voice[hidden] { display: none; }
+.mf-voice-head { display: flex; align-items: center; gap: 12px; }
+.mf-voice-mic {
+  position: relative; width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0;
+  border: 0; background: #7c3aed; color: #fff; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.mf-voice-mic:disabled { background: var(--surface-2, #e5e7eb); color: var(--muted, #6b7280); cursor: not-allowed; }
+.mf-voice-mic:focus-visible { outline: 2px solid #7c3aed; outline-offset: 3px; }
+.mf-voice-pulse { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
+.mf-voice.is-listening .mf-voice-pulse { animation: mfVoicePulse 1.4s ease-out infinite; }
+@keyframes mfVoicePulse { 0% { box-shadow: 0 0 0 0 rgba(124, 58, 237, .45); } 100% { box-shadow: 0 0 0 16px rgba(124, 58, 237, 0); } }
+@media (prefers-reduced-motion: reduce) { .mf-voice.is-listening .mf-voice-pulse { animation: none; box-shadow: 0 0 0 4px rgba(124, 58, 237, .35); } }
+.mf-voice-state { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.mf-voice-state strong { font-size: 15px; line-height: 1.3; }
+.mf-voice-transcript { color: var(--muted, #6b7280); font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+.mf-voice-close { border: 0; background: transparent; color: var(--muted, #6b7280); font-size: 22px; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; align-self: flex-start; }
+.mf-voice-close:hover { background: var(--surface-2, #f3f4f6); }
+
+.mf-voice-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-2, #f3f4f6); }
+.mf-voice-modes button { border: 0; border-radius: 9px; padding: 8px; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; min-height: 36px; }
+.mf-voice-modes button[aria-pressed="true"] { background: var(--surface, #fff); box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+
+.mf-voice-form { display: flex; gap: 8px; }
+.mf-voice-input { flex: 1; min-width: 0; min-height: 40px; padding: 8px 12px; border-radius: 10px; border: 1.5px solid var(--border, #e5e7eb); background: var(--surface-2, #f9fafb); color: inherit; font: inherit; }
+.mf-voice-input:focus { outline: none; border-color: #7c3aed; }
+.mf-voice-go { min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: #7c3aed; color: #fff; font-weight: 700; cursor: pointer; }
+
+.mf-voice-help summary { cursor: pointer; font-weight: 600; }
+.mf-voice-help ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.mf-voice-help li button { border: 1px solid var(--border, #e5e7eb); background: transparent; color: inherit; border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.mf-voice-help li button:hover { background: var(--surface-2, #f5f3ff); }
+.mf-voice-help-note { flex-basis: 100%; color: var(--muted, #6b7280); font-size: 12px; }
+
+.mf-voice-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+.mf-voice-foot label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.mf-voice-foot select { border: 1px solid var(--border, #e5e7eb); border-radius: 8px; padding: 4px 8px; background: var(--surface, #fff); color: inherit; font: inherit; }
+.mf-voice-note { margin: 0; color: var(--muted, #6b7280); font-size: 12px; line-height: 1.4; }
+
+[data-theme="dark"] .mf-voice { background: #1b1b24; border-color: #2e2e3a; box-shadow: 0 18px 48px rgba(0, 0, 0, .5); }
+[data-theme="dark"] .mf-voice-modes, [data-theme="dark"] .mf-voice-input { background: #252532; }
+[data-theme="dark"] .mf-voice-modes button[aria-pressed="true"] { background: #33334a; }
+[data-theme="dark"] .voice-button { color: #c4b5fd; }
+[data-theme="dark"] .mf-voice-foot select { background: #252532; border-color: #2e2e3a; }
+
+@media (max-width: 640px) {
+  .mf-voice { left: 12px; right: 12px; top: auto; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); width: auto; }
+  .topbar-search-wrap.has-voice .topbar-search-input { padding-right: 48px; }
+}

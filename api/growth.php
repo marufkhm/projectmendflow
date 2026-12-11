@@ -457,7 +457,7 @@ try {
                     $result['autopilot'] = growthAutopilotAppeal($pdo, $userId, (int)$data['entity_id']);
                 }
             } catch (InvalidArgumentException $e) {
-                grJson(['error' => $e->getMessage()], 400);
+                grJson(['error' => mfPublicError($e)], 400);
             }
             grJson(['ok' => true] + $result, $result['already'] ? 200 : 201);
         }
@@ -483,9 +483,9 @@ try {
                 $out = growthLearnPost($pdo, $userId, $action, $data, $role, $goal);
             }
         } catch (GrowthConsentException $e) {
-            grJson(['error' => $e->getMessage(), 'needs_consent' => true], 403);
+            grJson(['error' => mfPublicError($e), 'needs_consent' => true], 403);
         } catch (InvalidArgumentException $e) {
-            grJson(['error' => $e->getMessage()], 400);
+            grJson(['error' => mfPublicError($e)], 400);
         }
         if ($out === null) {
             grJson(['error' => 'Неизвестный action'], 400);
@@ -515,7 +515,7 @@ try {
         try {
             $out = growthLearnGet($pdo, $userId, $action, $role, $goal);
         } catch (InvalidArgumentException $e) {
-            grJson(['error' => $e->getMessage()], 400);
+            grJson(['error' => mfPublicError($e)], 400);
         }
         if ($out === null) {
             grJson(['error' => 'Неизвестный action'], 400);
@@ -591,9 +591,9 @@ try {
 
     grJson(['error' => 'Неизвестный action'], 400);
 } catch (GrowthConsentException $e) {
-    grJson(['error' => $e->getMessage(), 'needs_consent' => true], 403);
+    grJson(['error' => mfPublicError($e), 'needs_consent' => true], 403);
 } catch (PDOException $e) {
-    grJson(['error' => 'DB: ' . $e->getMessage()], 500);
+    grJson(['error' => mfPublicError($e)], 500);
 } catch (Throwable $e) {
-    grJson(['error' => $e->getMessage()], 500);
+    grJson(['error' => mfPublicError($e)], 500);
 }

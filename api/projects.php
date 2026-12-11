@@ -524,14 +524,14 @@ try {
                 isset($data['is_public']) ? (int)(bool)$data['is_public'] : 1,
             ]);
             $projectId = (int)$pdo->lastInsertId();
-            $slug = projectUniqueSlug($pdo, $title, $projectId);
-            $pdo->prepare('UPDATE projects SET slug = ? WHERE id = ?')->execute([$slug, $projectId]);
 
             // Auto-add owner as member
+            // S7-M3: владелец записывается до slug, чтобы сбой slug не оставлял проект без владельца.
             $pdo->prepare("
                 INSERT INTO project_members (project_id, user_id, permission_role, specialization_role)
                 VALUES (?, ?, 'owner', ?)
             ")->execute([$projectId, $userId, $data['my_specialization'] ?? 'other']);
+            $slug = projectAssignSlug($pdo, $title, $projectId);
 
             ensureProjectKanbanColumns($pdo, $projectId);
 
@@ -796,9 +796,9 @@ try {
     http_response_code(405); echo json_encode(['error' => 'Метод не разрешён']);
 
 } catch (PDOException $e) {
-    http_response_code(500); echo json_encode(['error' => 'DB: ' . $e->getMessage()]);
+    http_response_code(500); echo json_encode(['error' => mfPublicError($e)]);
 } catch (Throwable $e) {
-    http_response_code(500); echo json_encode(['error' => $e->getMessage()]);
+    http_response_code(500); echo json_encode(['error' => mfPublicError($e)]);
 }
 
 // ── Helpers ─────────────────────────────────────────────────────

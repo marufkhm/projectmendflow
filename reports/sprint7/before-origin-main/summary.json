@@ -1,0 +1,2649 @@
+{
+  "summary": {
+    "run": "mx788wtk",
+    "base": "http://localhost:8148",
+    "agents": 250,
+    "signed_up": 235,
+    "signup_failed": 15,
+    "tempers": {
+      "adversarial": 24,
+      "poster": 52,
+      "helpseeker": 47,
+      "networker": 43,
+      "chatty": 39,
+      "lurker": 45
+    },
+    "brain": "rule",
+    "llm_calls": 0,
+    "llm_fails": 0,
+    "seed": 7,
+    "duration_s": 191.7,
+    "requests": 14348,
+    "rps": 74.9,
+    "max_in_flight": 184,
+    "latency_ms": {
+      "p50": 1516.2,
+      "p95": 4377,
+      "p99": 7151.7
+    },
+    "errors_5xx": 1002,
+    "error_rate": 6.984,
+    "violations": 127,
+    "rate_limited_429": 186
+  },
+  "endpoints": [
+    {
+      "ep": "POST post_signals.php",
+      "n": 1199,
+      "p50": 1551,
+      "p95": 3315.8,
+      "p99": 6656.2,
+      "max": 10170.5,
+      "codes": {
+        "0": 14,
+        "200": 1185
+      },
+      "err5xx": 14
+    },
+    {
+      "ep": "POST like.php",
+      "n": 1054,
+      "p50": 1489.7,
+      "p95": 3078.6,
+      "p99": 6360.2,
+      "max": 10548.4,
+      "codes": {
+        "0": 77,
+        "200": 977
+      },
+      "err5xx": 77
+    },
+    {
+      "ep": "GET search.php",
+      "n": 638,
+      "p50": 1508.2,
+      "p95": 3581.4,
+      "p99": 6228.7,
+      "max": 7482.7,
+      "codes": {
+        "0": 60,
+        "200": 578
+      },
+      "err5xx": 60
+    },
+    {
+      "ep": "GET notifications.php",
+      "n": 632,
+      "p50": 1449.2,
+      "p95": 2841.6,
+      "p99": 5099.5,
+      "max": 6791.7,
+      "codes": {
+        "0": 68,
+        "200": 564
+      },
+      "err5xx": 68
+    },
+    {
+      "ep": "GET messages.php?conversations",
+      "n": 609,
+      "p50": 1420.6,
+      "p95": 2982.6,
+      "p99": 6121.9,
+      "max": 7741.7,
+      "codes": {
+        "0": 55,
+        "200": 554
+      },
+      "err5xx": 55
+    },
+    {
+      "ep": "GET friends.php?type=incoming",
+      "n": 585,
+      "p50": 1433.2,
+      "p95": 3212.4,
+      "p99": 6833.3,
+      "max": 8064.8,
+      "codes": {
+        "0": 50,
+        "200": 535
+      },
+      "err5xx": 50
+    },
+    {
+      "ep": "POST friends.php?send",
+      "n": 585,
+      "p50": 1534.3,
+      "p95": 3618.7,
+      "p99": 5929,
+      "max": 8097.7,
+      "codes": {
+        "0": 34,
+        "200": 543,
+        "400": 7,
+        "429": 1
+      },
+      "err5xx": 34
+    },
+    {
+      "ep": "GET friends.php?type=recommendations",
+      "n": 537,
+      "p50": 1650.1,
+      "p95": 3138.6,
+      "p99": 5795.7,
+      "max": 10401.6,
+      "codes": {
+        "0": 63,
+        "200": 474
+      },
+      "err5xx": 63
+    },
+    {
+      "ep": "GET friends.php?type=friends",
+      "n": 535,
+      "p50": 1512,
+      "p95": 3073.7,
+      "p99": 5935.1,
+      "max": 7601,
+      "codes": {
+        "0": 47,
+        "200": 488
+      },
+      "err5xx": 47
+    },
+    {
+      "ep": "POST messages.php",
+      "n": 534,
+      "p50": 1496.3,
+      "p95": 3032.5,
+      "p99": 6306,
+      "max": 7842.6,
+      "codes": {
+        "0": 22,
+        "200": 200,
+        "403": 310,
+        "429": 2
+      },
+      "err5xx": 22
+    },
+    {
+      "ep": "GET posts.php?mode=mixed",
+      "n": 531,
+      "p50": 1531.1,
+      "p95": 3217.4,
+      "p99": 6789.6,
+      "max": 7511.4,
+      "codes": {
+        "0": 49,
+        "200": 482
+      },
+      "err5xx": 49
+    },
+    {
+      "ep": "GET network.php?filtered",
+      "n": 529,
+      "p50": 1587,
+      "p95": 3475.4,
+      "p99": 6793.1,
+      "max": 8189.1,
+      "codes": {
+        "0": 54,
+        "200": 475
+      },
+      "err5xx": 54
+    },
+    {
+      "ep": "GET posts.php?mode=recommendations",
+      "n": 519,
+      "p50": 5225.7,
+      "p95": 7923.7,
+      "p99": 10444.8,
+      "max": 12744.7,
+      "codes": {
+        "0": 47,
+        "200": 472
+      },
+      "err5xx": 47
+    },
+    {
+      "ep": "GET posts.php?mode=friends",
+      "n": 508,
+      "p50": 1524.7,
+      "p95": 3192.4,
+      "p99": 6359.5,
+      "max": 7817.5,
+      "codes": {
+        "0": 42,
+        "200": 466
+      },
+      "err5xx": 42
+    },
+    {
+      "ep": "POST posts.php",
+      "n": 493,
+      "p50": 1502.4,
+      "p95": 3159.8,
+      "p99": 5964.7,
+      "max": 9678.1,
+      "codes": {
+        "0": 53,
+        "200": 276,
+        "429": 164
+      },
+      "err5xx": 53
+    },
+    {
+      "ep": "POST comments.php",
+      "n": 456,
+      "p50": 1561.4,
+      "p95": 3085.1,
+      "p99": 6290.3,
+      "max": 8347.6,
+      "codes": {
+        "0": 40,
+        "200": 416
+      },
+      "err5xx": 40
+    },
+    {
+      "ep": "GET comments.php",
+      "n": 416,
+      "p50": 1496.3,
+      "p95": 3403.9,
+      "p99": 6609.9,
+      "max": 8371.4,
+      "codes": {
+        "0": 4,
+        "200": 412
+      },
+      "err5xx": 4
+    },
+    {
+      "ep": "POST support.php?ask",
+      "n": 352,
+      "p50": 1474.4,
+      "p95": 3486.6,
+      "p99": 7185.6,
+      "max": 8275.2,
+      "codes": {
+        "0": 43,
+        "200": 309
+      },
+      "err5xx": 43
+    },
+    {
+      "ep": "POST friends.php?accept",
+      "n": 279,
+      "p50": 1489.7,
+      "p95": 3082.2,
+      "p99": 6747.2,
+      "max": 7277.6,
+      "codes": {
+        "0": 1,
+        "200": 278
+      },
+      "err5xx": 1
+    },
+    {
+      "ep": "GET posts.php?single",
+      "n": 276,
+      "p50": 1528,
+      "p95": 2876.7,
+      "p99": 6952.1,
+      "max": 7272.8,
+      "codes": {
+        "0": 3,
+        "200": 273
+      },
+      "err5xx": 3
+    },
+    {
+      "ep": "GET trust.php?signup_token",
+      "n": 250,
+      "p50": 376.5,
+      "p95": 1780.2,
+      "p99": 2256.4,
+      "max": 2346.7,
+      "codes": {
+        "200": 250
+      },
+      "err5xx": 0
+    },
+    {
+      "ep": "POST register.php",
+      "n": 250,
+      "p50": 1621.5,
+      "p95": 3053.8,
+      "p99": 4207.5,
+      "max": 4650.5,
+      "codes": {
+        "0": 14,
+        "200": 236
+      },
+      "err5xx": 14
+    },
+    {
+      "ep": "POST verify-email.php",
+      "n": 236,
+      "p50": 995.8,
+      "p95": 2203.9,
+      "p99": 2766.2,
+      "max": 2922.3,
+      "codes": {
+        "0": 1,
+        "200": 235
+      },
+      "err5xx": 1
+    },
+    {
+      "ep": "POST login.php",
+      "n": 236,
+      "p50": 1831.7,
+      "p95": 3219.3,
+      "p99": 4042.8,
+      "max": 4185,
+      "codes": {
+        "0": 1,
+        "200": 235
+      },
+      "err5xx": 1
+    },
+    {
+      "ep": "PUT profile.php",
+      "n": 235,
+      "p50": 1151.3,
+      "p95": 2140.1,
+      "p99": 3059.6,
+      "max": 3422.1,
+      "codes": {
+        "0": 6,
+        "200": 229
+      },
+      "err5xx": 6
+    },
+    {
+      "ep": "GET messages.php?with",
+      "n": 200,
+      "p50": 1567.6,
+      "p95": 3634,
+      "p99": 7581.3,
+      "max": 7966.8,
+      "codes": {
+        "0": 2,
+        "200": 198
+      },
+      "err5xx": 2
+    },
+    {
+      "ep": "GET network.php",
+      "n": 131,
+      "p50": 1789.6,
+      "p95": 3096.7,
+      "p99": 7285,
+      "max": 7653.2,
+      "codes": {
+        "0": 8,
+        "200": 123
+      },
+      "err5xx": 8
+    },
+    {
+      "ep": "GET polls.php",
+      "n": 129,
+      "p50": 1408.2,
+      "p95": 4480.9,
+      "p99": 6244.4,
+      "max": 6302.5,
+      "codes": {
+        "0": 13,
+        "200": 116
+      },
+      "err5xx": 13
+    },
+    {
+      "ep": "POST polls.php?vote",
+      "n": 86,
+      "p50": 1406.2,
+      "p95": 2958.6,
+      "p99": 6962.1,
+      "max": 6962.1,
+      "codes": {
+        "200": 82,
+        "409": 4
+      },
+      "err5xx": 0
+    },
+    {
+      "ep": "POST projects.php?create",
+      "n": 83,
+      "p50": 1509.3,
+      "p95": 4414.7,
+      "p99": 7597.6,
+      "max": 7597.6,
+      "codes": {
+        "0": 11,
+        "200": 72
+      },
+      "err5xx": 11
+    },
+    {
+      "ep": "GET projects.php?action=recommended",
+      "n": 74,
+      "p50": 1597.3,
+      "p95": 2950,
+      "p99": 6749.4,
+      "max": 6749.4,
+      "codes": {
+        "0": 3,
+        "200": 71
+      },
+      "err5xx": 3
+    },
+    {
+      "ep": "GET projects.php?action=explore",
+      "n": 73,
+      "p50": 1682.1,
+      "p95": 3426.5,
+      "p99": 5044.1,
+      "max": 5044.1,
+      "codes": {
+        "0": 4,
+        "200": 69
+      },
+      "err5xx": 4
+    },
+    {
+      "ep": "GET projects.php?action=my",
+      "n": 67,
+      "p50": 1461.2,
+      "p95": 4033.2,
+      "p99": 5078.1,
+      "max": 5078.1,
+      "codes": {
+        "0": 3,
+        "200": 64
+      },
+      "err5xx": 3
+    },
+    {
+      "ep": "ATTACK like -1",
+      "n": 46,
+      "p50": 1298.9,
+      "p95": 2309.8,
+      "p99": 2882.7,
+      "max": 2882.7,
+      "codes": {
+        "0": 2,
+        "404": 44
+      },
+      "err5xx": 2
+    },
+    {
+      "ep": "ATTACK messages with -5",
+      "n": 46,
+      "p50": 1468.2,
+      "p95": 3273.4,
+      "p99": 6483.6,
+      "max": 6483.6,
+      "codes": {
+        "0": 2,
+        "200": 44
+      },
+      "err5xx": 2
+    },
+    {
+      "ep": "ATTACK comment missing post",
+      "n": 46,
+      "p50": 1741.9,
+      "p95": 4206.5,
+      "p99": 7378.9,
+      "max": 7378.9,
+      "codes": {
+        "404": 46
+      },
+      "err5xx": 0
+    },
+    {
+      "ep": "POST polls.php?create",
+      "n": 45,
+      "p50": 1411.1,
+      "p95": 2977.8,
+      "p99": 4232.8,
+      "max": 4232.8,
+      "codes": {
+        "0": 1,
+        "200": 44
+      },
+      "err5xx": 1
+    },
+    {
+      "ep": "ATTACK bad-json posts.php",
+      "n": 43,
+      "p50": 1344.7,
+      "p95": 2869.8,
+      "p99": 6696.7,
+      "max": 6696.7,
+      "codes": {
+        "0": 4,
+        "400": 39
+      },
+      "err5xx": 4
+    },
+    {
+      "ep": "ATTACK bad-json comments.php",
+      "n": 43,
+      "p50": 1399,
+      "p95": 3339.1,
+      "p99": 4761.9,
+      "max": 4761.9,
+      "codes": {
+        "0": 4,
+        "400": 39
+      },
+      "err5xx": 4
+    },
+    {
+      "ep": "ATTACK bad-json friends.php",
+      "n": 43,
+      "p50": 1314.8,
+      "p95": 2880.1,
+      "p99": 6634.4,
+      "max": 6634.4,
+      "codes": {
+        "0": 1,
+        "400": 42
+      },
+      "err5xx": 1
+    },
+    {
+      "ep": "ATTACK bad-json messages.php",
+      "n": 43,
+      "p50": 1447.2,
+      "p95": 2205,
+      "p99": 3270.7,
+      "max": 3270.7,
+      "codes": {
+        "0": 2,
+        "400": 41
+      },
+      "err5xx": 2
+    },
+    {
+      "ep": "ATTACK bad-json like.php",
+      "n": 43,
+      "p50": 1532.1,
+      "p95": 3260,
+      "p99": 4292.6,
+      "max": 4292.6,
+      "codes": {
+        "0": 1,
+        "400": 42
+      },
+      "err5xx": 1
+    },
+    {
+      "ep": "ATTACK bad-json polls.php",
+      "n": 43,
+      "p50": 1474.9,
+      "p95": 2953.9,
+      "p99": 5925.3,
+      "max": 5925.3,
+      "codes": {
+        "400": 43
+      },
+      "err5xx": 0
+    },
+    {
+      "ep": "ATTACK xss post",
+      "n": 43,
+      "p50": 1532.1,
+      "p95": 2791.6,
+      "p99": 4838.5,
+      "max": 4838.5,
+      "codes": {
+        "0": 2,
+        "200": 29,
+        "429": 12
+      },
+      "err5xx": 2
+    },
+    {
+      "ep": "ATTACK private project detail",
+      "n": 43,
+      "p50": 1567.4,
+      "p95": 2889.8,
+      "p99": 5610.3,
+      "max": 5610.3,
+      "codes": {
+        "0": 3,
+        "403": 40
+      },
+      "err5xx": 3
+    },
+    {
+      "ep": "ATTACK private project members",
+      "n": 43,
+      "p50": 1801.9,
+      "p95": 2705.4,
+      "p99": 3102.4,
+      "max": 3102.4,
+      "codes": {
+        "0": 1,
+        "403": 42
+      },
+      "err5xx": 1
+    },
+    {
+      "ep": "ATTACK self friend",
+      "n": 41,
+      "p50": 1475.3,
+      "p95": 2872.9,
+      "p99": 7213.6,
+      "max": 7213.6,
+      "codes": {
+        "0": 3,
+        "400": 38
+      },
+      "err5xx": 3
+    },
+    {
+      "ep": "ATTACK sql search",
+      "n": 40,
+      "p50": 1385,
+      "p95": 2858,
+      "p99": 3043.9,
+      "max": 3043.9,
+      "codes": {
+        "0": 2,
+        "200": 38
+      },
+      "err5xx": 2
+    },
+    {
+      "ep": "ATTACK sql network",
+      "n": 40,
+      "p50": 1298.8,
+      "p95": 4889.1,
+      "p99": 5081.4,
+      "max": 5081.4,
+      "codes": {
+        "0": 2,
+        "200": 38
+      },
+      "err5xx": 2
+    },
+    {
+      "ep": "ATTACK delete foreign post",
+      "n": 40,
+      "p50": 1539.3,
+      "p95": 3654.3,
+      "p99": 8337.8,
+      "max": 8337.8,
+      "codes": {
+        "0": 7,
+        "403": 33
+      },
+      "err5xx": 7
+    },
+    {
+      "ep": "ATTACK no-token POST posts.php",
+      "n": 38,
+      "p50": 1534.2,
+      "p95": 2563.3,
+      "p99": 2882.2,
+      "max": 2882.2,
+      "codes": {
+        "0": 3,
+        "401": 35
+      },
+      "err5xx": 3
+    },
+    {
+      "ep": "ATTACK no-token GET messages.php",
+      "n": 38,
+      "p50": 1359.8,
+      "p95": 4202.7,
+      "p99": 4428.1,
+      "max": 4428.1,
+      "codes": {
+        "0": 1,
+        "401": 37
+      },
+      "err5xx": 1
+    },
+    {
+      "ep": "ATTACK no-token GET friends.php",
+      "n": 38,
+      "p50": 1420.2,
+      "p95": 3019,
+      "p99": 6664.1,
+      "max": 6664.1,
+      "codes": {
+        "401": 38
+      },
+      "err5xx": 0
+    },
+    {
+      "ep": "ATTACK no-token GET notifications.php",
+      "n": 38,
+      "p50": 1543.9,
+      "p95": 5496.9,
+      "p99": 6227.4,
+      "max": 6227.4,
+      "codes": {
+        "401": 38
+      },
+      "err5xx": 0
+    },
+    {
+      "ep": "ATTACK no-token GET network.php",
+      "n": 38,
+      "p50": 1438.2,
+      "p95": 4221.7,
+      "p99": 4856.3,
+      "max": 4856.3,
+      "codes": {
+        "401": 38
+      },
+      "err5xx": 0
+    },
+    {
+      "ep": "ATTACK huge post",
+      "n": 37,
+      "p50": 7573.6,
+      "p95": 14052.3,
+      "p99": 26140.3,
+      "max": 26140.3,
+      "codes": {
+        "0": 4,
+        "429": 6,
+        "500": 27
+      },
+      "err5xx": 31
+    },
+    {
+      "ep": "ATTACK huge comment",
+      "n": 37,
+      "p50": 1821,
+      "p95": 6656,
+      "p99": 8344.9,
+      "max": 8344.9,
+      "codes": {
+        "0": 4,
+        "429": 1,
+        "500": 32
+      },
+      "err5xx": 36
+    },
+    {
+      "ep": "ATTACK huge message",
+      "n": 36,
+      "p50": 1357,
+      "p95": 4204.1,
+      "p99": 5020.4,
+      "max": 5020.4,
+      "codes": {
+        "0": 2,
+        "400": 34
+      },
+      "err5xx": 2
+    }
+  ],
+  "violations_by_kind": {
+    "unexpected-status": {
+      "count": 51,
+      "agents": 21,
+      "samples": [
+        {
+          "kind": "unexpected-status",
+          "agent": 3,
+          "detail": "ATTACK messages with -5: ждали 400/403/404, получили 200",
+          "sample": "{\"messages\":[]}",
+          "t": 10163
+        },
+        {
+          "kind": "unexpected-status",
+          "agent": 3,
+          "detail": "ATTACK messages with -5: ждали 400/403/404, получили 200",
+          "sample": "{\"messages\":[]}",
+          "t": 12230
+        },
+        {
+          "kind": "unexpected-status",
+          "agent": 59,
+          "detail": "ATTACK messages with -5: ждали 400/403/404, получили 200",
+          "sample": "{\"messages\":[]}",
+          "t": 12997
+        }
+      ]
+    },
+    "php-error-leak": {
+      "count": 59,
+      "agents": 21,
+      "samples": [
+        {
+          "kind": "php-error-leak",
+          "agent": 3,
+          "detail": "ATTACK huge post → 500",
+          "sample": "{\"error\":\"\\u041e\\u0448\\u0438\\u0431\\u043a\\u0430 \\u0411\\u0414: SQLSTATE[22007]: Invalid datetime format: 1366 Incorrect string value: '\\\\xD0\\\\x90\\\\xD0\\\\x90\\\\xD0\\\\x90...' for column `mendflow_",
+          "t": 11573
+        },
+        {
+          "kind": "php-error-leak",
+          "agent": 3,
+          "detail": "ATTACK huge comment → 500",
+          "sample": "{\"error\":\"\\u041e\\u0448\\u0438\\u0431\\u043a\\u0430 \\u0411\\u0414: SQLSTATE[22007]: Invalid datetime format: 1366 Incorrect string value: '\\\\xD0\\\\x92\\\\xD0\\\\x92\\\\xD0\\\\x92...' for column `mendflow_",
+          "t": 11629
+        },
+        {
+          "kind": "php-error-leak",
+          "agent": 5,
+          "detail": "ATTACK huge post → 500",
+          "sample": "{\"error\":\"\\u041e\\u0448\\u0438\\u0431\\u043a\\u0430 \\u0411\\u0414: SQLSTATE[22007]: Invalid datetime format: 1366 Incorrect string value: '\\\\xD0\\\\x90\\\\xD0\\\\x90\\\\xD0\\\\x90...' for column `mendflow_",
+          "t": 24787
+        }
+      ]
+    },
+    "signup:no-code": {
+      "count": 14,
+      "agents": 14,
+      "samples": [
+        {
+          "kind": "signup:no-code",
+          "agent": 197,
+          "detail": "Код подтверждения не вернулся (MAIL_SHOW_CODE=1?)",
+          "sample": "ETIMEDOUT",
+          "t": 32234
+        },
+        {
+          "kind": "signup:no-code",
+          "agent": 207,
+          "detail": "Код подтверждения не вернулся (MAIL_SHOW_CODE=1?)",
+          "sample": "ETIMEDOUT",
+          "t": 33576
+        },
+        {
+          "kind": "signup:no-code",
+          "agent": 233,
+          "detail": "Код подтверждения не вернулся (MAIL_SHOW_CODE=1?)",
+          "sample": "ETIMEDOUT",
+          "t": 33785
+        }
+      ]
+    },
+    "signup:no-token": {
+      "count": 1,
+      "agents": 1,
+      "samples": [
+        {
+          "kind": "signup:no-token",
+          "agent": 218,
+          "detail": "Не удалось получить токен",
+          "sample": "ETIMEDOUT",
+          "t": 34815
+        }
+      ]
+    },
+    "message:not-in-history": {
+      "count": 2,
+      "agents": 2,
+      "samples": [
+        {
+          "kind": "message:not-in-history",
+          "agent": 36,
+          "detail": "to 1",
+          "t": 112766
+        },
+        {
+          "kind": "message:not-in-history",
+          "agent": 75,
+          "detail": "to 165",
+          "t": 138187
+        }
+      ]
+    }
+  },
+  "errors_5xx_by_endpoint": {
+    "ATTACK huge post": {
+      "count": 31,
+      "samples": [
+        {
+          "ep": "ATTACK huge post",
+          "code": 500,
+          "agent": 3,
+          "body": "{\"error\":\"\\u041e\\u0448\\u0438\\u0431\\u043a\\u0430 \\u0411\\u0414: SQLSTATE[22007]: Invalid datetime format: 1366 Incorrect string value: '\\\\xD0\\\\x90\\\\xD0\\\\x90\\\\xD0\\\\x90...' for column `mendflow_qa`.`posts`.`text` at row 1\"}"
+        },
+        {
+          "ep": "ATTACK huge post",
+          "code": 500,
+          "agent": 5,
+          "body": "{\"error\":\"\\u041e\\u0448\\u0438\\u0431\\u043a\\u0430 \\u0411\\u0414: SQLSTATE[22007]: Invalid datetime format: 1366 Incorrect string value: '\\\\xD0\\\\x90\\\\xD0\\\\x90\\\\xD0\\\\x90...' for column `mendflow_qa`.`posts`.`text` at row 1\"}"
+        }
+      ]
+    },
+    "ATTACK huge comment": {
+      "count": 36,
+      "samples": [
+        {
+          "ep": "ATTACK huge comment",
+          "code": 500,
+          "agent": 3,
+          "body": "{\"error\":\"\\u041e\\u0448\\u0438\\u0431\\u043a\\u0430 \\u0411\\u0414: SQLSTATE[22007]: Invalid datetime format: 1366 Incorrect string value: '\\\\xD0\\\\x92\\\\xD0\\\\x92\\\\xD0\\\\x92...' for column `mendflow_qa`.`comments`.`text` at row 1\"}"
+        },
+        {
+          "ep": "ATTACK huge comment",
+          "code": 500,
+          "agent": 5,
+          "body": "{\"error\":\"\\u041e\\u0448\\u0438\\u0431\\u043a\\u0430 \\u0411\\u0414: SQLSTATE[22007]: Invalid datetime format: 1366 Incorrect string value: '\\\\xD0\\\\x92\\\\xD0\\\\x92\\\\xD0\\\\x92...' for column `mendflow_qa`.`comments`.`text` at row 1\"}"
+        }
+      ]
+    },
+    "GET notifications.php": {
+      "count": 68,
+      "samples": [
+        {
+          "ep": "GET notifications.php",
+          "code": 0,
+          "agent": 46,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "GET notifications.php",
+          "code": 0,
+          "agent": 60,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "GET friends.php?type=recommendations": {
+      "count": 63,
+      "samples": [
+        {
+          "ep": "GET friends.php?type=recommendations",
+          "code": 0,
+          "agent": 41,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "GET friends.php?type=recommendations",
+          "code": 0,
+          "agent": 117,
+          "body": "EPIPE"
+        }
+      ]
+    },
+    "ATTACK self friend": {
+      "count": 3,
+      "samples": [
+        {
+          "ep": "ATTACK self friend",
+          "code": 0,
+          "agent": 84,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "ATTACK self friend",
+          "code": 0,
+          "agent": 59,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "GET posts.php?mode=recommendations": {
+      "count": 47,
+      "samples": [
+        {
+          "ep": "GET posts.php?mode=recommendations",
+          "code": 0,
+          "agent": 83,
+          "body": "ECONNRESET"
+        },
+        {
+          "ep": "GET posts.php?mode=recommendations",
+          "code": 0,
+          "agent": 53,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "POST comments.php": {
+      "count": 40,
+      "samples": [
+        {
+          "ep": "POST comments.php",
+          "code": 0,
+          "agent": 104,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "POST comments.php",
+          "code": 0,
+          "agent": 134,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "POST friends.php?send": {
+      "count": 34,
+      "samples": [
+        {
+          "ep": "POST friends.php?send",
+          "code": 0,
+          "agent": 149,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "POST friends.php?send",
+          "code": 0,
+          "agent": 25,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "GET posts.php?mode=friends": {
+      "count": 42,
+      "samples": [
+        {
+          "ep": "GET posts.php?mode=friends",
+          "code": 0,
+          "agent": 147,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "GET posts.php?mode=friends",
+          "code": 0,
+          "agent": 149,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "GET posts.php?mode=mixed": {
+      "count": 49,
+      "samples": [
+        {
+          "ep": "GET posts.php?mode=mixed",
+          "code": 0,
+          "agent": 120,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "GET posts.php?mode=mixed",
+          "code": 0,
+          "agent": 60,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "POST register.php": {
+      "count": 14,
+      "samples": [
+        {
+          "ep": "POST register.php",
+          "code": 0,
+          "agent": 197,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "POST register.php",
+          "code": 0,
+          "agent": 207,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "GET friends.php?type=friends": {
+      "count": 47,
+      "samples": [
+        {
+          "ep": "GET friends.php?type=friends",
+          "code": 0,
+          "agent": 119,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "GET friends.php?type=friends",
+          "code": 0,
+          "agent": 3,
+          "body": "ECONNRESET"
+        }
+      ]
+    },
+    "PUT profile.php": {
+      "count": 6,
+      "samples": [
+        {
+          "ep": "PUT profile.php",
+          "code": 0,
+          "agent": 154,
+          "body": "EPIPE"
+        },
+        {
+          "ep": "PUT profile.php",
+          "code": 0,
+          "agent": 168,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "GET messages.php?conversations": {
+      "count": 55,
+      "samples": [
+        {
+          "ep": "GET messages.php?conversations",
+          "code": 0,
+          "agent": 73,
+          "body": "ECONNRESET"
+        },
+        {
+          "ep": "GET messages.php?conversations",
+          "code": 0,
+          "agent": 104,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "GET search.php": {
+      "count": 60,
+      "samples": [
+        {
+          "ep": "GET search.php",
+          "code": 0,
+          "agent": 129,
+          "body": "ECONNRESET"
+        },
+        {
+          "ep": "GET search.php",
+          "code": 0,
+          "agent": 5,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "POST post_signals.php": {
+      "count": 14,
+      "samples": [
+        {
+          "ep": "POST post_signals.php",
+          "code": 0,
+          "agent": 134,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "POST post_signals.php",
+          "code": 0,
+          "agent": 85,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "POST friends.php?accept": {
+      "count": 1,
+      "samples": [
+        {
+          "ep": "POST friends.php?accept",
+          "code": 0,
+          "agent": 66,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "POST messages.php": {
+      "count": 22,
+      "samples": [
+        {
+          "ep": "POST messages.php",
+          "code": 0,
+          "agent": 119,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "POST messages.php",
+          "code": 0,
+          "agent": 7,
+          "body": "EPIPE"
+        }
+      ]
+    },
+    "GET posts.php?single": {
+      "count": 3,
+      "samples": [
+        {
+          "ep": "GET posts.php?single",
+          "code": 0,
+          "agent": 148,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "GET posts.php?single",
+          "code": 0,
+          "agent": 88,
+          "body": "ECONNRESET"
+        }
+      ]
+    },
+    "POST like.php": {
+      "count": 77,
+      "samples": [
+        {
+          "ep": "POST like.php",
+          "code": 0,
+          "agent": 113,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "POST like.php",
+          "code": 0,
+          "agent": 102,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "GET network.php?filtered": {
+      "count": 54,
+      "samples": [
+        {
+          "ep": "GET network.php?filtered",
+          "code": 0,
+          "agent": 90,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "GET network.php?filtered",
+          "code": 0,
+          "agent": 58,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "POST projects.php?create": {
+      "count": 11,
+      "samples": [
+        {
+          "ep": "POST projects.php?create",
+          "code": 0,
+          "agent": 17,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "POST projects.php?create",
+          "code": 0,
+          "agent": 187,
+          "body": "EPIPE"
+        }
+      ]
+    },
+    "POST support.php?ask": {
+      "count": 43,
+      "samples": [
+        {
+          "ep": "POST support.php?ask",
+          "code": 0,
+          "agent": 146,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "POST support.php?ask",
+          "code": 0,
+          "agent": 95,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "GET friends.php?type=incoming": {
+      "count": 50,
+      "samples": [
+        {
+          "ep": "GET friends.php?type=incoming",
+          "code": 0,
+          "agent": 25,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "GET friends.php?type=incoming",
+          "code": 0,
+          "agent": 142,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "GET polls.php": {
+      "count": 13,
+      "samples": [
+        {
+          "ep": "GET polls.php",
+          "code": 0,
+          "agent": 23,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "GET polls.php",
+          "code": 0,
+          "agent": 125,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "ATTACK no-token POST posts.php": {
+      "count": 3,
+      "samples": [
+        {
+          "ep": "ATTACK no-token POST posts.php",
+          "code": 0,
+          "agent": 22,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "ATTACK no-token POST posts.php",
+          "code": 0,
+          "agent": 74,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "POST posts.php": {
+      "count": 53,
+      "samples": [
+        {
+          "ep": "POST posts.php",
+          "code": 0,
+          "agent": 97,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "POST posts.php",
+          "code": 0,
+          "agent": 126,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "POST verify-email.php": {
+      "count": 1,
+      "samples": [
+        {
+          "ep": "POST verify-email.php",
+          "code": 0,
+          "agent": 218,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "POST login.php": {
+      "count": 1,
+      "samples": [
+        {
+          "ep": "POST login.php",
+          "code": 0,
+          "agent": 218,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "ATTACK bad-json posts.php": {
+      "count": 4,
+      "samples": [
+        {
+          "ep": "ATTACK bad-json posts.php",
+          "code": 0,
+          "agent": 128,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "ATTACK bad-json posts.php",
+          "code": 0,
+          "agent": 96,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "ATTACK bad-json comments.php": {
+      "count": 4,
+      "samples": [
+        {
+          "ep": "ATTACK bad-json comments.php",
+          "code": 0,
+          "agent": 3,
+          "body": "EPIPE"
+        },
+        {
+          "ep": "ATTACK bad-json comments.php",
+          "code": 0,
+          "agent": 96,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "GET projects.php?action=explore": {
+      "count": 4,
+      "samples": [
+        {
+          "ep": "GET projects.php?action=explore",
+          "code": 0,
+          "agent": 36,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "GET projects.php?action=explore",
+          "code": 0,
+          "agent": 193,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "ATTACK delete foreign post": {
+      "count": 7,
+      "samples": [
+        {
+          "ep": "ATTACK delete foreign post",
+          "code": 0,
+          "agent": 74,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "ATTACK delete foreign post",
+          "code": 0,
+          "agent": 28,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "GET network.php": {
+      "count": 8,
+      "samples": [
+        {
+          "ep": "GET network.php",
+          "code": 0,
+          "agent": 119,
+          "body": "EPIPE"
+        },
+        {
+          "ep": "GET network.php",
+          "code": 0,
+          "agent": 85,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "GET projects.php?action=recommended": {
+      "count": 3,
+      "samples": [
+        {
+          "ep": "GET projects.php?action=recommended",
+          "code": 0,
+          "agent": 43,
+          "body": "EPIPE"
+        },
+        {
+          "ep": "GET projects.php?action=recommended",
+          "code": 0,
+          "agent": 56,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "GET comments.php": {
+      "count": 4,
+      "samples": [
+        {
+          "ep": "GET comments.php",
+          "code": 0,
+          "agent": 119,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "GET comments.php",
+          "code": 0,
+          "agent": 244,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "ATTACK xss post": {
+      "count": 2,
+      "samples": [
+        {
+          "ep": "ATTACK xss post",
+          "code": 0,
+          "agent": 63,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "ATTACK xss post",
+          "code": 0,
+          "agent": 144,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "POST polls.php?create": {
+      "count": 1,
+      "samples": [
+        {
+          "ep": "POST polls.php?create",
+          "code": 0,
+          "agent": 111,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "GET projects.php?action=my": {
+      "count": 3,
+      "samples": [
+        {
+          "ep": "GET projects.php?action=my",
+          "code": 0,
+          "agent": 245,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "GET projects.php?action=my",
+          "code": 0,
+          "agent": 212,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "ATTACK no-token GET messages.php": {
+      "count": 1,
+      "samples": [
+        {
+          "ep": "ATTACK no-token GET messages.php",
+          "code": 0,
+          "agent": 74,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "GET messages.php?with": {
+      "count": 2,
+      "samples": [
+        {
+          "ep": "GET messages.php?with",
+          "code": 0,
+          "agent": 36,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "GET messages.php?with",
+          "code": 0,
+          "agent": 75,
+          "body": "EPIPE"
+        }
+      ]
+    },
+    "ATTACK bad-json messages.php": {
+      "count": 2,
+      "samples": [
+        {
+          "ep": "ATTACK bad-json messages.php",
+          "code": 0,
+          "agent": 91,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "ATTACK bad-json messages.php",
+          "code": 0,
+          "agent": 128,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "ATTACK sql search": {
+      "count": 2,
+      "samples": [
+        {
+          "ep": "ATTACK sql search",
+          "code": 0,
+          "agent": 22,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "ATTACK sql search",
+          "code": 0,
+          "agent": 129,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "ATTACK sql network": {
+      "count": 2,
+      "samples": [
+        {
+          "ep": "ATTACK sql network",
+          "code": 0,
+          "agent": 22,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "ATTACK sql network",
+          "code": 0,
+          "agent": 129,
+          "body": "EPIPE"
+        }
+      ]
+    },
+    "ATTACK huge message": {
+      "count": 2,
+      "samples": [
+        {
+          "ep": "ATTACK huge message",
+          "code": 0,
+          "agent": 3,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "ATTACK huge message",
+          "code": 0,
+          "agent": 129,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "ATTACK private project detail": {
+      "count": 3,
+      "samples": [
+        {
+          "ep": "ATTACK private project detail",
+          "code": 0,
+          "agent": 22,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "ATTACK private project detail",
+          "code": 0,
+          "agent": 177,
+          "body": "EPIPE"
+        }
+      ]
+    },
+    "ATTACK like -1": {
+      "count": 2,
+      "samples": [
+        {
+          "ep": "ATTACK like -1",
+          "code": 0,
+          "agent": 162,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "ATTACK like -1",
+          "code": 0,
+          "agent": 28,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "ATTACK messages with -5": {
+      "count": 2,
+      "samples": [
+        {
+          "ep": "ATTACK messages with -5",
+          "code": 0,
+          "agent": 129,
+          "body": "ETIMEDOUT"
+        },
+        {
+          "ep": "ATTACK messages with -5",
+          "code": 0,
+          "agent": 28,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "ATTACK private project members": {
+      "count": 1,
+      "samples": [
+        {
+          "ep": "ATTACK private project members",
+          "code": 0,
+          "agent": 177,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "ATTACK bad-json friends.php": {
+      "count": 1,
+      "samples": [
+        {
+          "ep": "ATTACK bad-json friends.php",
+          "code": 0,
+          "agent": 128,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    },
+    "ATTACK bad-json like.php": {
+      "count": 1,
+      "samples": [
+        {
+          "ep": "ATTACK bad-json like.php",
+          "code": 0,
+          "agent": 128,
+          "body": "ETIMEDOUT"
+        }
+      ]
+    }
+  },
+  "timeline": [
+    [
+      0,
+      9,
+      0
+    ],
+    [
+      1,
+      8,
+      0
+    ],
+    [
+      2,
+      8,
+      0
+    ],
+    [
+      3,
+      9,
+      0
+    ],
+    [
+      4,
+      13,
+      0
+    ],
+    [
+      5,
+      25,
+      0
+    ],
+    [
+      6,
+      42,
+      0
+    ],
+    [
+      7,
+      45,
+      0
+    ],
+    [
+      8,
+      51,
+      0
+    ],
+    [
+      9,
+      62,
+      0
+    ],
+    [
+      10,
+      61,
+      0
+    ],
+    [
+      11,
+      76,
+      2
+    ],
+    [
+      12,
+      108,
+      0
+    ],
+    [
+      13,
+      88,
+      0
+    ],
+    [
+      14,
+      63,
+      0
+    ],
+    [
+      15,
+      54,
+      0
+    ],
+    [
+      16,
+      69,
+      0
+    ],
+    [
+      17,
+      80,
+      0
+    ],
+    [
+      18,
+      74,
+      0
+    ],
+    [
+      19,
+      73,
+      0
+    ],
+    [
+      20,
+      73,
+      0
+    ],
+    [
+      21,
+      90,
+      0
+    ],
+    [
+      22,
+      81,
+      0
+    ],
+    [
+      23,
+      66,
+      0
+    ],
+    [
+      24,
+      78,
+      1
+    ],
+    [
+      25,
+      97,
+      0
+    ],
+    [
+      26,
+      69,
+      0
+    ],
+    [
+      27,
+      71,
+      1
+    ],
+    [
+      28,
+      65,
+      2
+    ],
+    [
+      29,
+      109,
+      3
+    ],
+    [
+      30,
+      96,
+      0
+    ],
+    [
+      31,
+      77,
+      2
+    ],
+    [
+      32,
+      91,
+      22
+    ],
+    [
+      33,
+      79,
+      15
+    ],
+    [
+      34,
+      87,
+      18
+    ],
+    [
+      35,
+      72,
+      15
+    ],
+    [
+      36,
+      84,
+      16
+    ],
+    [
+      37,
+      84,
+      15
+    ],
+    [
+      38,
+      104,
+      13
+    ],
+    [
+      39,
+      94,
+      2
+    ],
+    [
+      40,
+      74,
+      3
+    ],
+    [
+      41,
+      128,
+      8
+    ],
+    [
+      42,
+      92,
+      1
+    ],
+    [
+      43,
+      111,
+      0
+    ],
+    [
+      44,
+      123,
+      1
+    ],
+    [
+      45,
+      112,
+      0
+    ],
+    [
+      46,
+      110,
+      1
+    ],
+    [
+      47,
+      132,
+      0
+    ],
+    [
+      48,
+      123,
+      1
+    ],
+    [
+      49,
+      107,
+      0
+    ],
+    [
+      50,
+      51,
+      2
+    ],
+    [
+      51,
+      88,
+      2
+    ],
+    [
+      52,
+      88,
+      1
+    ],
+    [
+      53,
+      103,
+      1
+    ],
+    [
+      54,
+      81,
+      0
+    ],
+    [
+      55,
+      76,
+      0
+    ],
+    [
+      56,
+      59,
+      0
+    ],
+    [
+      57,
+      81,
+      8
+    ],
+    [
+      58,
+      116,
+      2
+    ],
+    [
+      59,
+      118,
+      1
+    ],
+    [
+      60,
+      88,
+      2
+    ],
+    [
+      61,
+      96,
+      1
+    ],
+    [
+      62,
+      61,
+      0
+    ],
+    [
+      63,
+      45,
+      6
+    ],
+    [
+      64,
+      60,
+      29
+    ],
+    [
+      65,
+      72,
+      12
+    ],
+    [
+      66,
+      99,
+      20
+    ],
+    [
+      67,
+      112,
+      1
+    ],
+    [
+      68,
+      75,
+      0
+    ],
+    [
+      69,
+      76,
+      0
+    ],
+    [
+      70,
+      78,
+      0
+    ],
+    [
+      71,
+      115,
+      0
+    ],
+    [
+      72,
+      98,
+      0
+    ],
+    [
+      73,
+      47,
+      0
+    ],
+    [
+      74,
+      58,
+      13
+    ],
+    [
+      75,
+      89,
+      28
+    ],
+    [
+      76,
+      90,
+      0
+    ],
+    [
+      77,
+      115,
+      0
+    ],
+    [
+      78,
+      71,
+      0
+    ],
+    [
+      79,
+      28,
+      0
+    ],
+    [
+      80,
+      77,
+      10
+    ],
+    [
+      81,
+      77,
+      1
+    ],
+    [
+      82,
+      64,
+      0
+    ],
+    [
+      83,
+      64,
+      2
+    ],
+    [
+      84,
+      62,
+      20
+    ],
+    [
+      85,
+      56,
+      13
+    ],
+    [
+      86,
+      115,
+      6
+    ],
+    [
+      87,
+      119,
+      2
+    ],
+    [
+      88,
+      96,
+      1
+    ],
+    [
+      89,
+      73,
+      2
+    ],
+    [
+      90,
+      84,
+      0
+    ],
+    [
+      91,
+      72,
+      2
+    ],
+    [
+      92,
+      82,
+      4
+    ],
+    [
+      93,
+      87,
+      1
+    ],
+    [
+      94,
+      92,
+      0
+    ],
+    [
+      95,
+      28,
+      7
+    ],
+    [
+      96,
+      63,
+      33
+    ],
+    [
+      97,
+      83,
+      22
+    ],
+    [
+      98,
+      88,
+      3
+    ],
+    [
+      99,
+      136,
+      2
+    ],
+    [
+      100,
+      117,
+      1
+    ],
+    [
+      101,
+      73,
+      0
+    ],
+    [
+      102,
+      58,
+      1
+    ],
+    [
+      103,
+      82,
+      0
+    ],
+    [
+      104,
+      33,
+      15
+    ],
+    [
+      105,
+      84,
+      11
+    ],
+    [
+      106,
+      69,
+      0
+    ],
+    [
+      107,
+      92,
+      0
+    ],
+    [
+      108,
+      89,
+      0
+    ],
+    [
+      109,
+      62,
+      1
+    ],
+    [
+      110,
+      84,
+      1
+    ],
+    [
+      111,
+      110,
+      4
+    ],
+    [
+      112,
+      64,
+      13
+    ],
+    [
+      113,
+      79,
+      22
+    ],
+    [
+      114,
+      58,
+      19
+    ],
+    [
+      115,
+      65,
+      35
+    ],
+    [
+      116,
+      93,
+      51
+    ],
+    [
+      117,
+      59,
+      1
+    ],
+    [
+      118,
+      83,
+      1
+    ],
+    [
+      119,
+      102,
+      0
+    ],
+    [
+      120,
+      115,
+      0
+    ],
+    [
+      121,
+      83,
+      0
+    ],
+    [
+      122,
+      106,
+      0
+    ],
+    [
+      123,
+      120,
+      0
+    ],
+    [
+      124,
+      84,
+      0
+    ],
+    [
+      125,
+      66,
+      0
+    ],
+    [
+      126,
+      65,
+      0
+    ],
+    [
+      127,
+      58,
+      1
+    ],
+    [
+      128,
+      68,
+      27
+    ],
+    [
+      129,
+      71,
+      27
+    ],
+    [
+      130,
+      75,
+      9
+    ],
+    [
+      131,
+      51,
+      0
+    ],
+    [
+      132,
+      81,
+      0
+    ],
+    [
+      133,
+      79,
+      0
+    ],
+    [
+      134,
+      70,
+      0
+    ],
+    [
+      135,
+      63,
+      6
+    ],
+    [
+      136,
+      83,
+      7
+    ],
+    [
+      137,
+      64,
+      17
+    ],
+    [
+      138,
+      67,
+      26
+    ],
+    [
+      139,
+      56,
+      19
+    ],
+    [
+      140,
+      83,
+      5
+    ],
+    [
+      141,
+      71,
+      6
+    ],
+    [
+      142,
+      83,
+      0
+    ],
+    [
+      143,
+      90,
+      0
+    ],
+    [
+      144,
+      92,
+      1
+    ],
+    [
+      145,
+      61,
+      0
+    ],
+    [
+      146,
+      90,
+      0
+    ],
+    [
+      147,
+      45,
+      11
+    ],
+    [
+      148,
+      54,
+      24
+    ],
+    [
+      149,
+      85,
+      11
+    ],
+    [
+      150,
+      112,
+      0
+    ],
+    [
+      151,
+      86,
+      1
+    ],
+    [
+      152,
+      52,
+      2
+    ],
+    [
+      153,
+      60,
+      11
+    ],
+    [
+      154,
+      93,
+      30
+    ],
+    [
+      155,
+      70,
+      6
+    ],
+    [
+      156,
+      87,
+      0
+    ],
+    [
+      157,
+      110,
+      1
+    ],
+    [
+      158,
+      95,
+      0
+    ],
+    [
+      159,
+      91,
+      0
+    ],
+    [
+      160,
+      94,
+      0
+    ],
+    [
+      161,
+      118,
+      0
+    ],
+    [
+      162,
+      80,
+      0
+    ],
+    [
+      163,
+      79,
+      0
+    ],
+    [
+      164,
+      67,
+      1
+    ],
+    [
+      165,
+      45,
+      16
+    ],
+    [
+      166,
+      58,
+      31
+    ],
+    [
+      167,
+      59,
+      29
+    ],
+    [
+      168,
+      66,
+      32
+    ],
+    [
+      169,
+      78,
+      19
+    ],
+    [
+      170,
+      96,
+      0
+    ],
+    [
+      171,
+      125,
+      1
+    ],
+    [
+      172,
+      59,
+      0
+    ],
+    [
+      173,
+      63,
+      8
+    ],
+    [
+      174,
+      69,
+      19
+    ],
+    [
+      175,
+      76,
+      6
+    ],
+    [
+      176,
+      81,
+      5
+    ],
+    [
+      177,
+      70,
+      3
+    ],
+    [
+      178,
+      101,
+      0
+    ],
+    [
+      179,
+      103,
+      1
+    ],
+    [
+      180,
+      98,
+      0
+    ],
+    [
+      181,
+      84,
+      2
+    ],
+    [
+      182,
+      9,
+      1
+    ],
+    [
+      183,
+      30,
+      2
+    ]
+  ]
+}

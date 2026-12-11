@@ -114,6 +114,20 @@ function mfIsDirectScript(string $file): bool
     return $realScript && $realFile && $realScript === $realFile;
 }
 
+/**
+ * S7-M3: текст ошибки для клиента. Ошибки БД (SQLSTATE, имена таблиц и колонок) клиенту не отдаём:
+ * пишем в журнал сервера и отвечаем общей фразой. Сообщения обычных исключений, которые код
+ * бросает специально для пользователя, остаются как были.
+ */
+function mfPublicError(Throwable $e): string {
+    $msg = $e->getMessage();
+    if ($e instanceof PDOException || preg_match('/SQLSTATE|PDO|mysql|MariaDB|syntax error|Unknown column|Table .* doesn\'t exist/i', $msg)) {
+        error_log('[mendflow] ' . get_class($e) . ': ' . $msg . ' @ ' . $e->getFile() . ':' . $e->getLine());
+        return 'Ошибка сервера. Попробуйте ещё раз позже.';
+    }
+    return $msg;
+}
+
 function mfJsonEncode($data): string
 {
     $flags = JSON_UNESCAPED_UNICODE;

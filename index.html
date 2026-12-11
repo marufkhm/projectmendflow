@@ -1897,12 +1897,13 @@
           <strong class="mobile-screen-title" id="mobileScreenTitle"></strong>
         </a>
 
-        <div class="topbar-search-wrap" id="globalSearchWrap">
+        <div class="topbar-search-wrap has-voice" id="globalSearchWrap">
           <span class="topbar-search-icon" aria-hidden="true">⌕</span>
           <input class="topbar-search-input" id="globalSearchInput" type="search"
             placeholder="Поиск: люди, проекты, посты, вузы…" autocomplete="off" spellcheck="false"
             aria-label="Глобальный поиск" aria-controls="globalSearchDropdown" aria-expanded="false">
           <kbd class="topbar-search-kbd" aria-hidden="true">⌘K</kbd>
+          <button class="voice-button" id="voiceButton" type="button" title="Голосовое управление (Alt+V)" aria-label="Голосовое управление" aria-haspopup="dialog" aria-expanded="false"></button>
           <div class="global-search-dropdown is-hidden" id="globalSearchDropdown" role="listbox"></div>
         </div>
 
@@ -7536,6 +7537,7 @@
   <link rel="stylesheet" href="/css/ai-moderation.css?v=20261203-s7r4"><!-- S7-R4 -->
   <link rel="stylesheet" href="/css/trust-safety.css?v=20261203-s7a">
   <link rel="stylesheet" href="/css/right-rail-mock.css?v=20261022-comfort-all-sections" />
+  <link rel="stylesheet" href="/css/voice.css?v=20261203-s7">
   <style id="mf-rail-mock-critical">
     /* Right rail mock — inline so updates ship with index.html (last in cascade) */
     html body .page-shell .mf-right-rail-mock .feed-rail-panel,
@@ -8203,6 +8205,8 @@
   <script src="/js/help-fab.js?v=20261113-s6"></script>
   <script src="/js/polls.js?v=20261113-s6"></script>
   <script src="/js/command-palette.js?v=20261113-s6"></script>
+  <script src="/js/voice-intents.js?v=20261203-s7"></script>
+  <script src="/js/voice.js?v=20261203-s7"></script>
   <script src="/js/hover-card.js?v=20261113-s6"></script>
   <script src="/js/focus-mode.js?v=20261113-s6"></script>
   <script src="/js/boot.js?v=20261022-budget-3s"></script>

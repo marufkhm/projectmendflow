@@ -21,6 +21,10 @@ const FR_AFFINITY_MULT = 0.6;
 
 function ensureFeedRankingSchema(PDO $pdo): void
 {
+    // S7-M3: раньше DDL выполнялся на каждый пост-кандидат (до 200 раз за запрос ленты).
+    static $done = false;
+    if ($done) return;
+    $done = true;
     $pdo->exec("CREATE TABLE IF NOT EXISTS post_engagement (
         post_id         INT NOT NULL PRIMARY KEY,
         impressions     INT NOT NULL DEFAULT 0,
@@ -88,7 +92,8 @@ function frGetFriendIds(PDO $pdo, int $userId): array
 
     $friendIds = [];
     try {
-        $fCols = $pdo->query('SHOW COLUMNS FROM friendships')->fetchAll(PDO::FETCH_COLUMN);
+        static $fCols = null;
+        if ($fCols === null) $fCols = $pdo->query('SHOW COLUMNS FROM friendships')->fetchAll(PDO::FETCH_COLUMN);
         if ($fCols) {
             if (in_array('sender_id', $fCols, true)) {
                 $fStmt = $pdo->prepare("
@@ -285,7 +290,11 @@ function frTimeDecay(string $createdAt): float
 {
     $ts = strtotime($createdAt);
     if (!$ts) return 1.0;
-    $ageHours = max(0, (time() - $ts) / 3600);
+    // Одно «сейчас» на весь запрос: все кандидаты стареют от одной точки, порядок не зависит от того,
+    // на какую секунду пришёлся расчёт конкретного поста.
+    static $now = null;
+    $now ??= time();
+    $ageHours = max(0, ($now - $ts) / 3600);
     return exp(-FR_DECAY_LAMBDA * $ageHours);
 }
 
@@ -302,15 +311,19 @@ function frComputePostScore(PDO $pdo, array $post, int $viewerId, array $ctx = [
     $reposts  = (int)($post['reposts_count'] ?? 0);
 
     $eng = ['impressions' => 0, 'read_time_ms' => 0, 'watch_time_ms' => 0, 'dm_shares' => 0];
-    $stmt = $pdo->prepare('SELECT impressions, read_time_ms, watch_time_ms, dm_shares FROM post_engagement WHERE post_id = ?');
-    $stmt->execute([$postId]);
-    if ($row = $stmt->fetch(PDO::FETCH_ASSOC)) $eng = $row;
+    if (isset($ctx['engagement'])) {
+        $eng = $ctx['engagement'][$postId] ?? $eng;
+    } else {
+        $stmt = $pdo->prepare('SELECT impressions, read_time_ms, watch_time_ms, dm_shares FROM post_engagement WHERE post_id = ?');
+        $stmt->execute([$postId]);
+        if ($row = $stmt->fetch(PDO::FETCH_ASSOC)) $eng = $row;
+    }
 
     $dmShares = (int)$eng['dm_shares'];
     $readSec  = ((int)$eng['read_time_ms']) / 1000;
     $watchSec = ((int)$eng['watch_time_ms']) / 1000;
 
-    $repostsHour = frRepostsLastHour($pdo, $postId);
+    $repostsHour = isset($ctx['reposts_hour']) ? (int)($ctx['reposts_hour'][$postId] ?? 0) : frRepostsLastHour($pdo, $postId);
     $repostEffective = $reposts;
     if ($repostsHour > FR_REPOST_HOUR_CAP) {
         $repostEffective = (int)round($reposts * FR_REPOST_SPIKE_MULT);
@@ -328,12 +341,17 @@ function frComputePostScore(PDO $pdo, array $post, int $viewerId, array $ctx = [
     $score = $engagement * $decay;
 
     if ($viewerId && $authorId) {
-        $score += frGetAffinity($pdo, $viewerId, $authorId) * FR_AFFINITY_MULT;
+        $aff = isset($ctx['affinity']) ? (float)($ctx['affinity'][$authorId] ?? 0) : frGetAffinity($pdo, $viewerId, $authorId);
+        $score += $aff * FR_AFFINITY_MULT;
     }
 
-    $distStmt = $pdo->prepare('SELECT tier FROM post_distribution WHERE post_id = ?');
-    $distStmt->execute([$postId]);
-    $tier = $distStmt->fetchColumn() ?: 'test';
+    if (isset($ctx['tiers'])) {
+        $tier = $ctx['tiers'][$postId] ?? 'test';
+    } else {
+        $distStmt = $pdo->prepare('SELECT tier FROM post_distribution WHERE post_id = ?');
+        $distStmt->execute([$postId]);
+        $tier = $distStmt->fetchColumn() ?: 'test';
+    }
 
     $authorSecond = $ctx['author_second_circles'][$authorId] ?? frAuthorSecondCircle($pdo, $authorId);
     $inTestAudience = $viewerId && in_array($viewerId, $authorSecond, true);
@@ -351,6 +369,40 @@ function frComputePostScore(PDO $pdo, array $post, int $viewerId, array $ctx = [
     return round($score, 4);
 }
 
+/**
+ * S7-M3: данные для оценки всех кандидатов четырьмя запросами вместо четырёх на каждый пост.
+ * Формула frComputePostScore не меняется, меняется только способ чтения.
+ */
+function frPreloadScoreContext(PDO $pdo, array $posts, int $viewerId): array
+{
+    ensureFeedRankingSchema($pdo);
+    $ids = array_values(array_unique(array_filter(array_map(fn($p) => (int)($p['id'] ?? 0), $posts))));
+    $authors = array_values(array_unique(array_filter(array_map(fn($p) => (int)($p['user_id'] ?? 0), $posts))));
+    $ctx = ['engagement' => [], 'tiers' => [], 'reposts_hour' => [], 'affinity' => []];
+    if (!$ids) return $ctx;
+    $in = implode(',', $ids);
+    foreach ($pdo->query("SELECT post_id, impressions, read_time_ms, watch_time_ms, dm_shares FROM post_engagement WHERE post_id IN ($in)") as $r) {
+        $ctx['engagement'][(int)$r['post_id']] = $r;
+    }
+    foreach ($pdo->query("SELECT post_id, tier FROM post_distribution WHERE post_id IN ($in)") as $r) {
+        $ctx['tiers'][(int)$r['post_id']] = $r['tier'] ?: 'test';
+    }
+    try {
+        foreach ($pdo->query("SELECT post_id, COUNT(*) c FROM reposts WHERE post_id IN ($in) AND created_at >= DATE_SUB(NOW(), INTERVAL 1 HOUR) GROUP BY post_id") as $r) {
+            $ctx['reposts_hour'][(int)$r['post_id']] = (int)$r['c'];
+        }
+    } catch (Throwable $e) {}
+    if ($viewerId && $authors) {
+        $v = (int)$viewerId;
+        $ain = implode(',', $authors);
+        $st = $pdo->query("SELECT CASE WHEN user_low = $v THEN user_high ELSE user_low END AS other, score
+            FROM user_affinity WHERE (user_low = $v AND user_high IN ($ain)) OR (user_high = $v AND user_low IN ($ain))");
+        foreach ($st as $r) $ctx['affinity'][(int)$r['other']] = (float)$r['score'];
+        unset($ctx['affinity'][$v]);
+    }
+    return $ctx;
+}
+
 function frRankPosts(PDO $pdo, array $posts, int $viewerId): array
 {
     if (count($posts) < 2) return $posts;
@@ -363,8 +415,10 @@ function frRankPosts(PDO $pdo, array $posts, int $viewerId): array
         }
     }
 
+    $ctx = frPreloadScoreContext($pdo, $posts, $viewerId);
+    $ctx['author_second_circles'] = $authorCircles;
     foreach ($posts as &$p) {
-        $p['feed_score'] = frComputePostScore($pdo, $p, $viewerId, ['author_second_circles' => $authorCircles]);
+        $p['feed_score'] = frComputePostScore($pdo, $p, $viewerId, $ctx);
     }
     unset($p);
 

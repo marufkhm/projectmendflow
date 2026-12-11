@@ -1079,7 +1079,7 @@ try {
 
     crsJson(['error' => 'Метод не разрешён'], 405);
 } catch (PDOException $e) {
-    crsJson(['error' => 'DB: ' . $e->getMessage()], 500);
+    crsJson(['error' => mfPublicError($e)], 500);
 } catch (Throwable $e) {
-    crsJson(['error' => $e->getMessage()], 500);
+    crsJson(['error' => mfPublicError($e)], 500);
 }

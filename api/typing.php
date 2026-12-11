@@ -82,7 +82,7 @@ if ($method === 'POST') {
         echo json_encode(['ok' => true]);
     } catch (\Throwable $e) {
         http_response_code(500);
-        echo json_encode(['error' => $e->getMessage()]);
+        echo json_encode(['error' => mfPublicError($e)]);
     }
     exit;
 }
@@ -119,5 +119,5 @@ try {
 
     echo json_encode(['typing' => $typing]);
 } catch (\Throwable $e) {
-    echo json_encode(['typing' => [], 'error' => $e->getMessage()]);
+    echo json_encode(['typing' => [], 'error' => mfPublicError($e)]);
 }

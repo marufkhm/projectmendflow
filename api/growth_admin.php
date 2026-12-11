@@ -141,7 +141,7 @@ try {
                 (string)($data['note'] ?? '')
             );
         } catch (InvalidArgumentException $e) {
-            gaJson(['error' => $e->getMessage()], 400);
+            gaJson(['error' => mfPublicError($e)], 400);
         }
         gaJson(['ok' => true, 'pilot' => $out]);
     }
@@ -155,11 +155,11 @@ try {
     try {
         $result = growthSubmitReport($pdo, $userId, $data, true);
     } catch (InvalidArgumentException $e) {
-        gaJson(['error' => $e->getMessage()], 400);
+        gaJson(['error' => mfPublicError($e)], 400);
     }
     gaJson(['ok' => true] + $result);
 } catch (PDOException $e) {
-    gaJson(['error' => 'DB: ' . $e->getMessage()], 500);
+    gaJson(['error' => mfPublicError($e)], 500);
 } catch (Throwable $e) {
-    gaJson(['error' => $e->getMessage()], 500);
+    gaJson(['error' => mfPublicError($e)], 500);
 }

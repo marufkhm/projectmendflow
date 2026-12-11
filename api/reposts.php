@@ -237,5 +237,5 @@ try {
     repostJson(['error' => 'Method not allowed'], 405);
 
 } catch (Throwable $e) {
-    repostJson(['error' => 'Server error: ' . $e->getMessage()], 500);
+    repostJson(['error' => 'Server error: ' . mfPublicError($e)], 500);
 }

@@ -19,6 +19,8 @@
 | `uploads/` | Файлы пользователей (не коммитить) |
 | `deploy/` | nginx и одноразовые фиксы на сервере |
 | `ai-moderation/` | Сервис ИИ-модерации постов и комментариев (Python, Docker). Запуск, оценка качества и лицензии — в `ai-moderation/README.md` |
+| `scripts/agents/` | Нагрузочный и QA-прогон агентами-персонами, только локально (`scripts/agents/README.md`) |
+| `scripts/dev_router.php` | Роутер для локального `php -S` |
 
 ## Trust & Safety: фейки и боты
 
@@ -35,6 +37,9 @@
 |-----------|--------|----------|-----|--------|
 | qrcode-generator (Kazuhiko Arase) | 1.4.4 | MIT | QR-код отметки на мероприятии, `js/event-checkin.js` | https://github.com/kazuhikoarase/qrcode-generator |
 | Google Gemini API | `gemini-3.5-flash-lite` (настраивается) | коммерческий API, условия Google | Расшифровка голосовых по кнопке «Текст», `api/voice_notes_lib.php` | https://ai.google.dev/gemini-api/docs/audio |
+| Web Speech API (`SpeechRecognition`, `speechSynthesis`) | встроен в браузер | API браузера, без библиотек и ключей | Голосовое управление и диктовка, `js/voice.js` | https://developer.mozilla.org/docs/Web/API/Web_Speech_API |
+
+Голосовое управление (Sprint 7) работает на встроенных в браузер Web Speech API (`SpeechRecognition`, `speechSynthesis`): сторонних библиотек и ключей нет. В Chrome и Edge распознавание речи выполняет облачный сервис производителя браузера; это указано в панели голосового управления.
 
 ## Локально
 

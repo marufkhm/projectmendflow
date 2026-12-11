@@ -912,5 +912,5 @@ try {
     uniJson(['error' => 'Метод не разрешён'], 405);
 
 } catch (PDOException $e) {
-    uniJson(['error' => 'Ошибка БД: ' . $e->getMessage()], 500);
+    uniJson(['error' => mfPublicError($e)], 500);
 }

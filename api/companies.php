@@ -845,7 +845,7 @@ try {
 
     coJson(['error' => 'Method not allowed'], 405);
 } catch (PDOException $e) {
-    coJson(['error' => 'DB: ' . $e->getMessage()], 500);
+    coJson(['error' => mfPublicError($e)], 500);
 } catch (Throwable $e) {
-    coJson(['error' => $e->getMessage()], 500);
+    coJson(['error' => mfPublicError($e)], 500);
 }

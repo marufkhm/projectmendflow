@@ -32,9 +32,43 @@ function ensureProjectSlugColumn(PDO $pdo): bool
     }
 }
 
+function projectSlugTranslit(string $s): string
+{
+    static $map = [
+        'а'=>'a','б'=>'b','в'=>'v','г'=>'g','д'=>'d','е'=>'e','ё'=>'e','ж'=>'zh','з'=>'z','и'=>'i','й'=>'y',
+        'к'=>'k','л'=>'l','м'=>'m','н'=>'n','о'=>'o','п'=>'p','р'=>'r','с'=>'s','т'=>'t','у'=>'u','ф'=>'f',
+        'х'=>'h','ц'=>'ts','ч'=>'ch','ш'=>'sh','щ'=>'sch','ъ'=>'','ы'=>'y','ь'=>'','э'=>'e','ю'=>'yu','я'=>'ya',
+        // казахские буквы
+        'ә'=>'a','ғ'=>'g','қ'=>'q','ң'=>'n','ө'=>'o','ұ'=>'u','ү'=>'u','һ'=>'h','і'=>'i',
+    ];
+    return strtr($s, $map);
+}
+
+/**
+ * S7-M3: назначает slug проекту. Проверка «свободен ли» и запись не атомарны: при одновременном
+ * создании двух проектов с одним названием второй UPDATE падал на уникальном индексе (ответ 500).
+ * Теперь при дубле пробуем ещё раз со случайным хвостом.
+ */
+function projectAssignSlug(PDO $pdo, string $title, int $projectId): string
+{
+    for ($attempt = 0; $attempt < 5; $attempt++) {
+        $slug = projectUniqueSlug($pdo, $title, $projectId);
+        if ($attempt > 0) $slug = mb_substr($slug, 0, 80) . '-' . bin2hex(random_bytes(2));
+        try {
+            $pdo->prepare('UPDATE projects SET slug = ? WHERE id = ?')->execute([$slug, $projectId]);
+            return $slug;
+        } catch (PDOException $e) {
+            if ((int)($e->errorInfo[1] ?? 0) !== 1062) throw $e;
+        }
+    }
+    throw new RuntimeException('Не удалось подобрать адрес проекта, попробуйте ещё раз');
+}
+
 function projectUniqueSlug(PDO $pdo, string $title, int $excludeId = 0): string
 {
-    $base = preg_replace('/[^a-z0-9]+/i', '-', mb_strtolower(trim($title)));
+    // S7-M3: кириллицу транслитерируем. Раньше она выбрасывалась, и все русские названия
+    // становились project, project-2, … project-N (линейный перебор и частые коллизии).
+    $base = preg_replace('/[^a-z0-9]+/i', '-', projectSlugTranslit(mb_strtolower(trim($title))));
     $base = trim((string)$base, '-') ?: 'project';
     if (mb_strlen($base) > 80) {
         $base = mb_substr($base, 0, 80);

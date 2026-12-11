@@ -91,10 +91,10 @@ if ($method === 'GET' && isset($_GET['conversations'])) {
 if ($method === 'GET' && isset($_GET['with'])) {
 
     $withId = (int)$_GET['with'];
-    $limit  = min((int)($_GET['limit'] ?? 50), 200);
+    $limit  = max(1, min((int)($_GET['limit'] ?? 50), 200));
     $before = isset($_GET['before']) ? (int)$_GET['before'] : null;
 
-    if (!$withId) {
+    if ($withId <= 0) {
         http_response_code(400);
         echo json_encode(['error' => 'Missing with']);
         exit;
@@ -120,6 +120,8 @@ if ($method === 'GET' && isset($_GET['with'])) {
     }
     $params[] = $limit;
 
+    // S7-M3: берём ПОСЛЕДНИЕ $limit сообщений и разворачиваем по времени.
+    // Раньше ORDER BY ... ASC LIMIT отдавал самые старые, и в длинной переписке новые сообщения не показывались.
     $stmt = $pdo->prepare("
         SELECT
             m.id, m.from_id, m.to_id, m.content, m.is_read, m.created_at,
@@ -129,11 +131,11 @@ if ($method === 'GET' && isset($_GET['with'])) {
         WHERE ((m.from_id = ? AND m.to_id = ?)
             OR (m.from_id = ? AND m.to_id = ?))
         $beforeSql
-        ORDER BY m.created_at ASC
+        ORDER BY m.id DESC
         LIMIT ?
     ");
     $stmt->execute($params);
-    $messages = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $messages = array_reverse($stmt->fetchAll(PDO::FETCH_ASSOC));
 
     foreach ($messages as &$msg) {
         $msg['id']      = (int)$msg['id'];

@@ -567,7 +567,7 @@ try {
 
     artJson(['error' => 'Method not allowed'], 405);
 } catch (PDOException $e) {
-    artJson(['error' => 'DB: ' . $e->getMessage()], 500);
+    artJson(['error' => mfPublicError($e)], 500);
 } catch (Throwable $e) {
-    artJson(['error' => $e->getMessage()], 500);
+    artJson(['error' => mfPublicError($e)], 500);
 }

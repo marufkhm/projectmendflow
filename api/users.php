@@ -35,5 +35,5 @@ try {
         jsonOut(['users' => $rows]);
     }
 } catch (PDOException $e) {
-    jsonOut(['error' => $e->getMessage()], 500);
+    jsonOut(['error' => mfPublicError($e)], 500);
 }

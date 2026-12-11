@@ -95,7 +95,7 @@ function createAndSendVerification(PDO $pdo, int $userId, string $email, string 
         try {
             $mailResult = sendEmail($email, 'Код подтверждения Mendflow', $html);
         } catch (Throwable $e) {
-            $mailResult = ['ok' => false, 'method' => 'error', 'error' => $e->getMessage()];
+            $mailResult = ['ok' => false, 'method' => 'error', 'error' => mfPublicError($e)];
         }
     }
     $sent = $mailResult['ok'];

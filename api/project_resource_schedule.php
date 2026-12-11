@@ -235,8 +235,8 @@ if (mfIsDirectScript(__FILE__)) {
 
         mfJsonResponse(['error' => 'Метод не разрешён'], 405);
     } catch (PDOException $e) {
-        mfJsonResponse(['error' => 'DB: ' . $e->getMessage()], 500);
+        mfJsonResponse(['error' => mfPublicError($e)], 500);
     } catch (Throwable $e) {
-        mfJsonResponse(['error' => $e->getMessage()], 500);
+        mfJsonResponse(['error' => mfPublicError($e)], 500);
     }
 }

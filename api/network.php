@@ -184,5 +184,5 @@ try {
     ]);
 
 } catch (PDOException $e) {
-    jsonOut(['error' => 'Ошибка БД: ' . $e->getMessage()], 500);
+    jsonOut(['error' => mfPublicError($e)], 500);
 }

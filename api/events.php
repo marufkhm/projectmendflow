@@ -781,8 +781,8 @@ try {
     eventsJson(['error' => 'Метод не разрешён'], 405);
 
 } catch (PDOException $e) {
-    eventsJson(['error' => 'Ошибка БД: ' . $e->getMessage()], 500);
+    eventsJson(['error' => mfPublicError($e)], 500);
 } catch (Throwable $e) {
-    eventsJson(['error' => $e->getMessage()], 500);
+    eventsJson(['error' => mfPublicError($e)], 500);
 }
 ?>

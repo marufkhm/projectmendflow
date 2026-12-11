@@ -635,7 +635,7 @@ try {
 
     discJson(['error' => 'Method not allowed'], 405);
 } catch (PDOException $e) {
-    discJson(['error' => 'DB: ' . $e->getMessage()], 500);
+    discJson(['error' => mfPublicError($e)], 500);
 } catch (Throwable $e) {
-    discJson(['error' => $e->getMessage()], 500);
+    discJson(['error' => mfPublicError($e)], 500);
 }

@@ -36,10 +36,10 @@ try {
     }
 } catch (LlmQuotaException $e) {
     http_response_code(429);
-    echo json_encode(['error' => $e->getMessage()]);
+    echo json_encode(['error' => mfPublicError($e)]);
 } catch (Throwable $e) {
     http_response_code(500);
-    echo json_encode(['error' => 'Ошибка AI: ' . $e->getMessage()]);
+    echo json_encode(['error' => 'Ошибка AI: ' . mfPublicError($e)]);
 }
 
 function aiLlmChat(array $messages, float $temperature = 0.4, int $maxTokens = 1200, ?int $userId = null): string {
@@ -50,7 +50,7 @@ function aiLlmChat(array $messages, float $temperature = 0.4, int $maxTokens = 1
         ]);
     } catch (LlmNotConfiguredException $e) {
         http_response_code(503);
-        echo json_encode(['error' => $e->getMessage()]);
+        echo json_encode(['error' => mfPublicError($e)]);
         exit;
     }
 }

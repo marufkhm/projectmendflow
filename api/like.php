@@ -167,6 +167,6 @@ try {
     likeJson(['liked' => $liked, 'likes_count' => $likesCount]);
 
 } catch (Throwable $e) {
-    likeJson(['error' => 'DB error: ' . $e->getMessage()], 500);
+    likeJson(['error' => mfPublicError($e)], 500);
 }
 ?>
