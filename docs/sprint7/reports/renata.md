@@ -3,7 +3,7 @@
 **Название проекта:** Mendflow
 **ФИО:** Искакова Рената
 **Группа:** ИИВЭ
-**Роль / зона ответственности:** база данных (151 таблица, порядок миграций, риски) и модель текстовой ИИ-цензуры: сервис проверки текста, оценка качества, подключение к постам и комментариям, вкладка «ИИ-проверка» для модераторов (S6-R1…R4, S7-R)
+**Роль / зона ответственности:** база данных (150 таблиц, порядок миграций, риски) и модель текстовой ИИ-цензуры: сервис проверки текста, оценка качества, подключение к постам и комментариям, вкладка «ИИ-проверка» для модераторов (S6-R1…R4, S7-R)
 **Репозиторий проекта:** https://github.com/marufkhm/projectmendflow
 
 ---
@@ -18,7 +18,73 @@
 
 ### 2.0. База данных
 
-151 таблица по разделам, порядок миграций и риски схемы — в [отчёте по ролям](https://github.com/marufkhm/projectmendflow/blob/main/docs/role-reports/renata.md). Цепочка ИИ-проверки по шагам, таблица `ai_moderation_checks` и роли доступа в БД — в [подробном описании](https://github.com/marufkhm/projectmendflow/blob/main/docs/role-reports/renata-ai-moderation.md).
+Моя вторая зона, кроме ИИ-цензуры, — база данных: схема, порядок миграций, ограничения целостности и риски. СУБД — MariaDB 11, движок InnoDB, кодировка `utf8mb4`. Сервер ходит в базу только через PDO с подготовленными запросами.
+
+**Объём.** 150 таблиц: столько разных имён в `CREATE TABLE` в `sql/` и `api/`. Часть таблиц создаёт сам API при первом обращении к модулю (статьи, курсы, вакансии и др.), поэтому на пустой базе их меньше. В `00_schema.sql` описано 64 внешних ключа.
+
+| Раздел | Таблиц | Основные таблицы |
+|---|---|---|
+| Идентичность и вход | 6 | `users`, `sessions`, `known_devices`, `email_verifications`, `password_resets`, `rate_limits` |
+| Профиль, граф, организации | 11 | `friendships`, `friend_requests`, `profile_views`, `user_blocks`, `company_profiles`, `university_profiles` |
+| Лента и опросы | 12 | `posts`, `likes`, `comments`, `post_signal_events`, `post_engagement`, `polls`, `poll_votes` |
+| Чаты и реальное время | 6 | `messages`, `voice_notes`, `realtime_events`, `typing_indicators` |
+| Уведомления | 5 | `notifications`, `notification_reads`, `push_subscriptions` |
+| Проекты | 24 | `projects`, `project_members`, `project_tasks`, `project_milestones`, `project_roles` |
+| Карьера, вузы, обучение, события, идеи | 35 | `job_vacancies`, `uni_clubs`, `mf_courses`, `articles`, `events`, `event_checkins`, `feature_requests` |
+| Поддержка, модерация, Trust & Safety | 9 | `support_tickets`, `reports`, `moderation_logs`, `ai_moderation_checks`, `trust_events` |
+| «Развитие» | 42 | `pd_*`: навыки, попытки, повторы, учёт вызовов LLM |
+
+Полный список по разделам — в [отчёте по ролям](https://github.com/marufkhm/projectmendflow/blob/main/docs/role-reports/renata.md).
+
+**ER-диаграмма ядра** (нотация Crow's Foot: PK — первичный ключ, FK — внешний ключ, пунктир — связь без ограничения FOREIGN KEY). Показаны 15 ключевых таблиц. Подпись «из 55+ таблиц» на рисунке устарела: всего в схеме 150 таблиц.
+
+![ER-диаграмма ядра базы данных](../diagrams/renata_er.png)
+
+**Целостность на уровне базы.** Ограничения стоят в схеме, а не только в коде, поэтому повтор не появится даже при двух одновременных запросах:
+
+| Правило | Ограничение | Файл |
+|---|---|---|
+| Один аккаунт на адрес почты | `users.email UNIQUE` | `sql/00_schema.sql` |
+| Один лайк от человека на пост | `UNIQUE KEY unique_like (user_id, post_id)` | `sql/00_schema.sql` |
+| Одна связь между двумя людьми | `UNIQUE KEY uq_friendship (sender_id, receiver_id)` | `sql/00_schema.sql` |
+| Уникальный адрес проекта | `UNIQUE INDEX idx_projects_slug (slug)` | `sql/00_schema.sql` |
+| Одна отметка на мероприятии | первичный ключ `(event_id, user_id)` | `sql/46_event_checkins.sql` |
+| Один голос в опросе | первичный ключ `(poll_id, user_id)` | `sql/43_polls.sql` |
+
+**Порядок миграций.** Файлы пронумерованы и идемпотентны: их можно запускать повторно.
+
+```
+Новая база:   00_schema.sql
+Живая база:   10_upgrade_existing.sql → 20_friendships.sql
+«Развитие»:   30_growth.sql → 31…37_growth_sprint2…8.sql
+Модули:       38_support → 39_friend_recommendations → 40_growth_autopilot → 41_ai_moderation
+              → 42_rec_privacy → 43_polls → 44_sessions → 45_trust_safety
+              → 46_event_checkins → 47_voice_notes
+Проверка:     90_check.sql (./db-check.sh)
+```
+
+Каждый участник добавляет свои таблицы своей миграцией с новым номером. Моя миграция — `41_ai_moderation.sql`: таблица `ai_moderation_checks` и три индекса под запросы вкладки: `(review_status, created_at)` для очереди, `(target_type, target_id)` для поиска по посту и `(created_at)` для сводки.
+
+**Роли доступа к данным.**
+
+| Кто | Что может в базе |
+|---|---|
+| PHP API | единственный, кто подключается к MariaDB; права проверяет до запроса |
+| Студент, компания, университет | только через API: свои посты, сообщения, профиль |
+| Модератор | через API с паролем панели: очереди жалоб, «ИИ-проверка», «Фейки и боты»; решения пишутся в `moderation_logs` |
+| Сервис ИИ-модерации | в базу не ходит: получает текст и возвращает решение |
+
+**Риски схемы и что с ними делать.**
+
+| Риск | Чем грозит | Что сделать |
+|---|---|---|
+| Схема в двух местах (`sql/` и `CREATE TABLE` в PHP) | структура разных баз расходится | перенести всё в `sql/` |
+| Номер 37 занят двумя файлами | путаница в порядке миграций | перенумеровать, договариваться о номерах заранее |
+| `40_growth_autopilot.sql` удаляет таблицы групп | безвозвратная потеря данных | бэкап перед каждой миграцией |
+| Нет индексов по `created_at` в `likes`, `comments`, `messages` | «Обзор» модерации замедлится на большой базе | добавить индексы или кэш |
+| Жёсткое удаление постов и сообщений | графики прошлых дней меняются задним числом | мягкое удаление |
+| Дубли `friend_requests` / `friendships`, `task_comments` / `project_task_comments` | двойная логика | оставить по одной таблице |
+| Персональные данные (`profile_views`, `trust_*`, `voice_notes`) | нужен срок хранения | задать сроки; `profile_views` уже хранится 90 дней |
 
 ### 2.1. Сервис проверки текста (S6-R1 → S7)
 

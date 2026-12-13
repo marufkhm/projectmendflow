@@ -35,7 +35,8 @@
 
 | Компонент | Версия | Лицензия | Где | Ссылка |
 |-----------|--------|----------|-----|--------|
-| qrcode-generator (Kazuhiko Arase) | 1.4.4 | MIT | QR-код отметки на мероприятии, `js/event-checkin.js` | https://github.com/kazuhikoarase/qrcode-generator |
+| qrcode-generator (Kazuhiko Arase) | 1.4.4 | MIT | QR-код отметки на мероприятии, `js/event-checkin.js`; подключена с unpkg с проверкой целостности (SRI) | https://github.com/kazuhikoarase/qrcode-generator |
+| Leaflet | 1.9.4 | BSD-2-Clause | Карта мероприятий, `js/events-map.js`; подключена с unpkg с проверкой целостности (SRI) | https://github.com/Leaflet/Leaflet |
 | Google Gemini API | `gemini-3.5-flash-lite` (настраивается) | коммерческий API, условия Google | Расшифровка голосовых по кнопке «Текст», `api/voice_notes_lib.php` | https://ai.google.dev/gemini-api/docs/audio |
 | Web Speech API (`SpeechRecognition`, `speechSynthesis`) | встроен в браузер | API браузера, без библиотек и ключей | Голосовое управление и диктовка, `js/voice.js` | https://developer.mozilla.org/docs/Web/API/Web_Speech_API |
 

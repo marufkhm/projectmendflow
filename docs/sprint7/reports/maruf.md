@@ -16,6 +16,24 @@
 
 ## 2. Индивидуальный вклад и реализованные результаты
 
+### 2.0. Что моё, а что нет
+
+В отчёте много пунктов, потому что у меня две роли: свои функции и работа тимлида. Работа тимлида — сборка и проверка чужих веток, а не их написание. Ниже граница по каждому пункту.
+
+| Что | Чьё | Что делал я |
+|---|---|---|
+| Ядро рекомендаций (друзья, умная лента), S6-M1…M5 | **моё** | написал целиком |
+| Ядро помощи: помощник поддержки и обращения | **моё** | написал целиком |
+| S7-M1 голосовое управление, S7-M2 прогон 250 агентов, S7-M3 шесть исправлений | **моё** | написал целиком |
+| Архитектура, серверный каркас (`api/db.php`, `verifyToken()`, `mfPublicError()`), выкладка | **моё** | написал и поддерживаю |
+| Trust & Safety, вход, код почты, сброс пароля, сессии, заголовки | Абылай | слил ветку, прогнал тесты на слитом коде, перенёс его заголовки в конфиг nginx при выкладке |
+| ИИ-модерация: сервис, оценка качества, вкладка | Рената | слил ветку и выложил на прод |
+| База данных: схема, миграции | Рената | мои функции добавляют свои миграции (`39_friend_recommendations.sql`, `42_rec_privacy.sql`, `38_support.sql`) |
+| QR-отметка, голосовые сообщения, дизайн и экраны | Аделя | слил ветку и выложил на прод |
+| Кнопка «?» и статьи справки | Абылай | кнопка и мой помощник берут статьи из одной базы справки `api/support_kb.php` |
+
+Чужие функции в разделах 3–5 упоминаются, только когда мой прогон агентов или мои исправления их задевали. Например, `mfPublicError()` прошла по 37 файлам API всех участников, поэтому я перезапускал их тесты.
+
 ### 2.1. Роль тимлида
 
 **Что сделано.** После спринта 5 преподаватель отметил, что задачи участников не разграничены. Я составил план спринта 6 ([docs/sprint-6-plan.md](https://github.com/marufkhm/projectmendflow/blob/main/docs/sprint-6-plan.md)): каждый отвечает за свою функцию целиком — от таблицы в базе до экрана, у каждого файла один владелец, у каждой задачи номер (`S6-M1`, `S7-A` …). В спринте 7 я сливал ветки участников (`feature/s7-r-ai-moderation`, `feature/s7-a-trust-safety`, `feature/s7-d-events-voice`) в `main`, прогонял тесты на слитом коде, выкладывал на прод скриптом [deploy-gcp.sh](https://github.com/marufkhm/projectmendflow/blob/main/deploy-gcp.sh) и проверял результат на https://mendflow.us. Каждый этап записан в [docs/status.md](https://github.com/marufkhm/projectmendflow/blob/main/docs/status.md): что сделано, что проверено, риски.
@@ -128,7 +146,7 @@ if (expect && !expect.includes(code) && code < 500 && code !== 0)
 
 ## 4. Подтверждение выполненной работы
 
-Коммиты в текущей истории сделаны с аккаунта `marvinkhm` (мой аккаунт). Работа спринта 7 оформляется отдельным коммитом «S7-M».
+Коммиты в текущей истории сделаны с аккаунта `marvinkhm` (мой аккаунт). Работа спринта 7 — коммит `4519b83` «S7-M: голосовое управление, прогон 250 агентов, исправления».
 
 | Компонент / результат | Подтверждение |
 |---|---|
@@ -137,7 +155,7 @@ if (expect && !expect.includes(code) && code < 500 && code !== 0)
 | S6-M1…M7: приватность, «Не интересно», общие друзья, метрики | [api/rec_settings_lib.php](https://github.com/marufkhm/projectmendflow/blob/main/api/rec_settings_lib.php), [api/rec_metrics_lib.php](https://github.com/marufkhm/projectmendflow/blob/main/api/rec_metrics_lib.php), [scripts/rec_metrics.php](https://github.com/marufkhm/projectmendflow/blob/main/scripts/rec_metrics.php); коммит `c21045e` «зона Маруфа» |
 | S6-M4: фильтры «Сети» | [api/network_filters_lib.php](https://github.com/marufkhm/projectmendflow/blob/main/api/network_filters_lib.php), [js/network-filters.js](https://github.com/marufkhm/projectmendflow/blob/main/js/network-filters.js), [tests/network_filters_test.php](https://github.com/marufkhm/projectmendflow/blob/main/tests/network_filters_test.php); коммит `6e4ce8d` |
 | Тест рекомендаций, 44 проверки | [tests/friend_recommendations_test.php](https://github.com/marufkhm/projectmendflow/blob/main/tests/friend_recommendations_test.php) |
-| S7-M1: голосовое управление | [js/voice-intents.js](https://github.com/marufkhm/projectmendflow/blob/main/js/voice-intents.js), [js/voice.js](https://github.com/marufkhm/projectmendflow/blob/main/js/voice.js), [css/voice.css](https://github.com/marufkhm/projectmendflow/blob/main/css/voice.css), [tests/voice_intents_test.mjs](https://github.com/marufkhm/projectmendflow/blob/main/tests/voice_intents_test.mjs); коммит S7-M |
+| S7-M1: голосовое управление | [js/voice-intents.js](https://github.com/marufkhm/projectmendflow/blob/main/js/voice-intents.js), [js/voice.js](https://github.com/marufkhm/projectmendflow/blob/main/js/voice.js), [css/voice.css](https://github.com/marufkhm/projectmendflow/blob/main/css/voice.css), [tests/voice_intents_test.mjs](https://github.com/marufkhm/projectmendflow/blob/main/tests/voice_intents_test.mjs); коммит `4519b83` |
 | S7-M2: агентный прогон и отчёты | [scripts/agents/swarm.mjs](https://github.com/marufkhm/projectmendflow/blob/main/scripts/agents/swarm.mjs), [reports/sprint7/](https://github.com/marufkhm/projectmendflow/tree/main/reports/sprint7) |
 | S7-M3: исправления | [api/db.php](https://github.com/marufkhm/projectmendflow/blob/main/api/db.php), [api/messages.php](https://github.com/marufkhm/projectmendflow/blob/main/api/messages.php), [api/feed_ranking.php](https://github.com/marufkhm/projectmendflow/blob/main/api/feed_ranking.php), [api/project_slug.php](https://github.com/marufkhm/projectmendflow/blob/main/api/project_slug.php), [tests/s7_regression_test.php](https://github.com/marufkhm/projectmendflow/blob/main/tests/s7_regression_test.php), [tests/feed_ranking_batch_test.php](https://github.com/marufkhm/projectmendflow/blob/main/tests/feed_ranking_batch_test.php) |
 | Отчёт спринта 7 и проверки | [docs/sprint-7-maruf.md](https://github.com/marufkhm/projectmendflow/blob/main/docs/sprint-7-maruf.md), раздел в [TESTING.md](https://github.com/marufkhm/projectmendflow/blob/main/TESTING.md) |
@@ -184,12 +202,12 @@ if (expect && !expect.includes(code) && code < 500 && code !== 0)
 
 - Система выдерживает вдвое больше запросов на том же стенде, HTTP 500 исчезли, ошибки SQL больше не утекают клиенту.
 - Голосовое управление встроено в интерфейс и не передаёт аудио на сервер.
-- Все ветки спринта 7 слиты, проверены вместе и (кроме моей) выложены на прод.
+- Все ветки спринта 7 слиты, проверены вместе и выложены на прод; моя — 11.12.2026 (`7ee5cff`).
 
 ### 5.5. Ограничения и доработка к экзамену
 
 - Нагрузку мерил на `php -S`, а не на nginx + PHP-FPM: 70 тайм-аутов — очередь стенда. Предел прода не измерен; к экзамену повторить прогон на стенде nginx + PHP-FPM.
-- Работа S7-M на прод ещё не выложена; голос на телефоне и в Safari не проверен.
+- S7-M выложена на прод 11.12.2026. После слияния тесты с базой (`s7_regression`, `security_regression`, `trust_safety`) на слитом коде не перезапускались: Docker на машине не поднялся. Голос на телефоне и в Safari не проверен.
 - Прогон агентов после слияния ветки Адели не повторялся (автотесты пройдены).
 - Режим агентов `--brain llm` не запускался: нет ключа.
 - Следующие узкие места: лента рекомендаций (p50 928 мс), рекомендации друзей, фильтры «Сети» — нужны индексы и кэш.
