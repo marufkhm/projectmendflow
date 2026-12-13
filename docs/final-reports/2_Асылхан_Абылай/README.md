@@ -36,6 +36,14 @@
 | [js/sessions.js](https://github.com/marufkhm/projectmendflow/blob/main/js/sessions.js) | 82 |
 | [sql/44_sessions.sql](https://github.com/marufkhm/projectmendflow/blob/main/sql/44_sessions.sql) | 14 |
 
+## Умная лента, Спринт 3: сбор сигналов и формула (в Спринте 7 Маруф ускорил чтение данных)
+
+| Файл | Строк |
+|---|---:|
+| [api/feed_ranking.php](https://github.com/marufkhm/projectmendflow/blob/main/api/feed_ranking.php) | 471 |
+| [api/post_signals.php](https://github.com/marufkhm/projectmendflow/blob/main/api/post_signals.php) | 57 |
+| [js/feed-ranking.js](https://github.com/marufkhm/projectmendflow/blob/main/js/feed-ranking.js) | 169 |
+
 ## Заголовки безопасности
 
 | Файл | Строк |

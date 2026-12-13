@@ -17,7 +17,7 @@
 | [deploy-gcp.sh](https://github.com/marufkhm/projectmendflow/blob/main/deploy-gcp.sh) | 80 |
 | [check-server-ready.sh](https://github.com/marufkhm/projectmendflow/blob/main/check-server-ready.sh) | 250 |
 
-## Рекомендации друзей и умная лента
+## Рекомендации друзей; ускорение чтения данных умной ленты в Спринте 7 (саму ленту в Спринте 3 сделал Абылай)
 
 | Файл | Строк |
 |---|---:|
